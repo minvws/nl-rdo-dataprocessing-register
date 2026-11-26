@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\SnapshotResource;
 
+use App\Filament\Resources\SnapshotResource;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\SnapshotStateColumn;
@@ -41,6 +42,9 @@ class SnapshotResourceTable
             ->emptyStateDescription(null)
             ->recordActions([
                 ViewAction::make()
+                    ->visible(static function (Snapshot $snapshot): bool {
+                        return SnapshotResource::canView($snapshot);
+                    })
                     ->url(static function (Snapshot $snapshot): string {
                         return route(ViewSnapshot::getRouteName(), [
                             'tenant' => Filament::getTenant(),

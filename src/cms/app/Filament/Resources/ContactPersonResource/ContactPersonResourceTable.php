@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\ContactPersonResource;
 
+use App\Filament\Tables\Actions\RecordRowActions;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -40,11 +40,8 @@ class ContactPersonResourceTable
             ->defaultSort('contact_persons.updated_at', 'desc')
             ->emptyStateHeading(__('contact_person.table_empty_heading'))
             ->emptyStateDescription(null)
-            ->recordActionsColumnLabel(__('general.edit'))
             ->recordActions([
-                EditAction::make()
-                    ->hiddenLabel()
-                    ->tooltip(static fn (EditAction $action) => $action->getLabel()),
+                ...RecordRowActions::make(),
             ])
             ->toolbarActions([
                 DeleteBulkAction::make(),

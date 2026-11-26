@@ -34,7 +34,6 @@ use function __;
 
 class AvgProcessorProcessingRecordResource extends Resource
 {
-    protected static bool $hasNavigationBadge = true;
     protected static ?string $model = AvgProcessorProcessingRecord::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-chart-bar';
     protected static ?int $navigationSort = 2;

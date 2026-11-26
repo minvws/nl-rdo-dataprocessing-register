@@ -9,8 +9,8 @@ use App\Filament\Infolists\Components\EntityNumberEntry;
 use App\Filament\Infolists\Components\ImportNumberEntry;
 use App\Filament\Infolists\Components\ParentSelectEntry;
 use App\Filament\Infolists\Components\RemarksEntry;
-use App\Filament\Infolists\Components\Section\InformationBlockSection;
 use App\Filament\Infolists\Components\SelectMultipleEntry;
+use App\Filament\Infolists\Components\StakeholdersRepeatableEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
 use App\Filament\Infolists\Components\ToggleEntry;
 use App\Filament\Infolists\Components\WpgGoalsRepeatableEntry;
@@ -47,12 +47,9 @@ class WpgProcessingRecordResourceInfolistSchemas
                 ->label(__('tag.model_plural')),
             DateEntry::make('review_at')
                 ->label(__('general.review_at')),
+            TextEntry::make('priority')
+                ->label(__('processing_record.priority')),
             ParentSelectEntry::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_processing_name_title'),
-                __('information_blocks.wpg_processing_record.step_processing_name_info'),
-                __('information_blocks.wpg_processing_record.step_processing_name_extra_info'),
-            ),
         ];
     }
 
@@ -64,11 +61,6 @@ class WpgProcessingRecordResourceInfolistSchemas
         return [
             SelectMultipleEntry::make('responsibles.name')
                 ->label(__('responsible.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_responsible_title'),
-                __('information_blocks.wpg_processing_record.step_responsible_info'),
-                __('information_blocks.wpg_processing_record.step_responsible_extra_info'),
-            ),
         ];
     }
 
@@ -83,11 +75,6 @@ class WpgProcessingRecordResourceInfolistSchemas
             SelectMultipleEntry::make('processors.name')
                 ->label(__('processor.model_plural'))
                 ->visible(InfolistHelper::isFieldEnabled('has_processors')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_processor_title'),
-                __('information_blocks.wpg_processing_record.step_processor_info'),
-                __('information_blocks.wpg_processing_record.step_processor_extra_info'),
-            ),
         ];
     }
 
@@ -135,11 +122,6 @@ class WpgProcessingRecordResourceInfolistSchemas
                         ->label(__('wpg_processing_record.explanation_transfer'))
                         ->visible(InfolistHelper::isFieldEnabled('article_17_a')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_receiver_title'),
-                __('information_blocks.wpg_processing_record.step_receiver_info'),
-                __('information_blocks.wpg_processing_record.step_receiver_extra_info'),
-            ),
         ];
     }
 
@@ -150,10 +132,6 @@ class WpgProcessingRecordResourceInfolistSchemas
     {
         return [
             WpgGoalsRepeatableEntry::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_wpg_goal_title'),
-                __('information_blocks.wpg_processing_record.step_wpg_goal_info'),
-            ),
         ];
     }
 
@@ -182,10 +160,6 @@ class WpgProcessingRecordResourceInfolistSchemas
                     ToggleEntry::make('police_sexual_life')
                         ->label(__('wpg_processing_record.police_sexual_life')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_special_police_data_title'),
-                __('information_blocks.wpg_processing_record.step_special_police_data_info'),
-            ),
         ];
     }
 
@@ -208,11 +182,6 @@ class WpgProcessingRecordResourceInfolistSchemas
                                 ->label(__('wpg_processing_record.consequences')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_decision_making_title'),
-                __('information_blocks.wpg_processing_record.step_decision_making_info'),
-                __('information_blocks.wpg_processing_record.step_decision_making_extra_info'),
-            ),
         ];
     }
 
@@ -227,11 +196,6 @@ class WpgProcessingRecordResourceInfolistSchemas
             SelectMultipleEntry::make('systems.description')
                 ->label(__('system.model_plural'))
                 ->visible(InfolistHelper::isFieldEnabled('has_systems')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_system_application_title'),
-                __('information_blocks.wpg_processing_record.step_system_application_info'),
-                __('information_blocks.wpg_processing_record.step_system_application_extra_info'),
-            ),
         ];
     }
 
@@ -264,11 +228,6 @@ class WpgProcessingRecordResourceInfolistSchemas
                                 ->visible(InfolistHelper::isFieldEnabled('has_pseudonymization')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_security_title'),
-                __('information_blocks.wpg_processing_record.step_security_info'),
-                __('information_blocks.wpg_processing_record.step_security_extra_info'),
-            ),
         ];
     }
 
@@ -280,11 +239,6 @@ class WpgProcessingRecordResourceInfolistSchemas
         return [
             ToggleEntry::make('geb_pia')
                 ->label(__('wpg_processing_record.geb_pia')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_geb_dpia_title'),
-                __('information_blocks.wpg_processing_record.step_geb_dpia_info'),
-                __('information_blocks.wpg_processing_record.step_geb_dpia_extra_info'),
-            ),
         ];
     }
 
@@ -295,10 +249,6 @@ class WpgProcessingRecordResourceInfolistSchemas
     {
         return [
             ProcessingRecordContactPersons::makeGroup(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_contact_person_title'),
-                __('information_blocks.wpg_processing_record.step_contact_person_info'),
-            ),
         ];
     }
 
@@ -310,10 +260,6 @@ class WpgProcessingRecordResourceInfolistSchemas
         return [
             SelectMultipleEntry::make('documents.name')
                 ->label(__('document.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_attachments_title'),
-                __('information_blocks.wpg_processing_record.step_attachments_info'),
-            ),
         ];
     }
 
@@ -324,11 +270,6 @@ class WpgProcessingRecordResourceInfolistSchemas
     {
         return [
             RemarksEntry::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_remarks_title'),
-                __('information_blocks.wpg_processing_record.step_remarks_info'),
-                __('information_blocks.wpg_processing_record.step_remarks_extra_info'),
-            ),
         ];
     }
 
@@ -354,10 +295,16 @@ class WpgProcessingRecordResourceInfolistSchemas
                         ->label(__('wpg_processing_record.third_party_explanation'))
                         ->visible(InfolistHelper::isFieldEnabled('third_parties')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_categories_involved_title'),
-                __('information_blocks.wpg_processing_record.step_categories_involved_info'),
-            ),
+        ];
+    }
+
+    /**
+     * @return array<Component>
+     */
+    public static function getStakeholder(): array
+    {
+        return [
+            StakeholdersRepeatableEntry::make(),
         ];
     }
 }

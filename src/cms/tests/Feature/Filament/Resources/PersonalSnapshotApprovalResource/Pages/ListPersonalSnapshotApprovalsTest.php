@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Filament\Resources\PersonalSnapshotApprovalResource;
 use App\Filament\Resources\PersonalSnapshotApprovalResource\Pages\ListPersonalSnapshotApprovalItems;
+use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
 use App\Models\States\Snapshot\Approved;
@@ -37,7 +38,7 @@ it('loads the list items', function (): void {
     });
 
     $this->asFilamentUser($user)
-        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class, ['activeTab' => ListPersonalSnapshotApprovalItems::TAB_ID_ALL])
         ->assertCanSeeTableRecords($snapshots);
 });
 
@@ -102,7 +103,7 @@ it('can bulk approve', function (): void {
         ]);
 
     $this->asFilamentUser($user)
-        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class, ['activeTab' => ListPersonalSnapshotApprovalItems::TAB_ID_ALL])
         ->assertCountTableRecords(3)
         ->assertCanSeeTableRecords([
             $snapshotApprovalApproved->snapshot,
@@ -119,4 +120,87 @@ it('can bulk approve', function (): void {
         'id' => $snapshotApprovalUnknown->id,
         'status' => SnapshotApprovalStatus::APPROVED, // updated
     ]);
+});
+
+it('opens on the unsigned tab', function (): void {
+    $this->asFilamentUser()
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->assertSet('activeTab', ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED);
+});
+
+it('shows an introduction for each tab below the tabs', function (string $activeTab): void {
+    $this->asFilamentUser()
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class, ['activeTab' => $activeTab])
+        ->assertSeeInOrder([
+            __('general.all'),
+            __(sprintf('snapshot_approval.tab_intro.%s', $activeTab)),
+        ]);
+})->with([
+    ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED,
+    ListPersonalSnapshotApprovalItems::TAB_ID_REVIEWED,
+    ListPersonalSnapshotApprovalItems::TAB_ID_ALL,
+]);
+
+it('starts signing at the first unsigned snapshot in the list', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    $older = Snapshot::factory()->recycle($organisation)->create(['created_at' => now()->subDays(2)]);
+    $newer = Snapshot::factory()->recycle($organisation)->create(['created_at' => now()->subDay()]);
+    $signed = Snapshot::factory()->recycle($organisation)->create(['created_at' => now()]);
+
+    foreach ([$older, $newer] as $snapshot) {
+        SnapshotApproval::factory()->for($snapshot)->for($user, 'assignedTo')->create(['status' => SnapshotApprovalStatus::UNKNOWN]);
+    }
+    SnapshotApproval::factory()->for($signed)->for($user, 'assignedTo')->create(['status' => SnapshotApprovalStatus::APPROVED]);
+
+    $this->asFilamentUser($user)
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->assertActionHasUrl('start_signing', ViewSnapshot::getUrl(['record' => $newer]));
+});
+
+it('hides the start button when nothing is left to sign', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    SnapshotApproval::factory()
+        ->for(Snapshot::factory()->recycle($organisation))
+        ->for($user, 'assignedTo')
+        ->create(['status' => SnapshotApprovalStatus::APPROVED]);
+
+    $this->asFilamentUser($user)
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->assertActionHidden('start_signing');
+});
+
+it('falls back to the unsigned tab for an unknown tab', function (): void {
+    $this->asFilamentUser()
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class, ['activeTab' => 'unknown'])
+        ->assertSet('activeTab', ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED)
+        ->assertSee(__('snapshot_approval.tab_intro.unreviewed'));
+});
+
+it('counts the snapshots still to sign on the first tab', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    foreach ([SnapshotApprovalStatus::UNKNOWN, SnapshotApprovalStatus::UNKNOWN, SnapshotApprovalStatus::APPROVED] as $status) {
+        SnapshotApproval::factory()
+            ->for(Snapshot::factory()->recycle($organisation))
+            ->for($user, 'assignedTo')
+            ->create(['status' => $status]);
+    }
+
+    $tabs = $this->asFilamentUser($user)
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->instance()
+        ->getCachedTabs();
+
+    expect($tabs[ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED]->getBadge())->toBe('2');
+});
+
+it('shows no count on the first tab when nothing is left to sign', function (): void {
+    $tabs = $this->asFilamentUser()
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class)
+        ->instance()
+        ->getCachedTabs();
+
+    expect($tabs[ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED]->getBadge())->toBeNull();
 });

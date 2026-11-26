@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Webmozart\Assert\Assert;
 
 use function array_filter;
+use function array_intersect;
 use function array_values;
 use function floor;
 use function mb_strtolower;
@@ -22,6 +23,38 @@ use const PREG_SPLIT_NO_EMPTY;
 
 class NameSimilarityService
 {
+    private const SIMILAR_MINIMUM_PERCENTAGE = 90.0;
+    private const SIMILAR_MINIMUM_WORD_LENGTH = 4;
+
+    /**
+     * Returns the existing names that are similar to the given name, keys are preserved.
+     * A name is similar when it is nearly identical after normalisation, or shares a word of at least four characters.
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, string> $existingNames
+     *
+     * @return array<TKey, string>
+     */
+    public static function findSimilar(string $name, array $existingNames): array
+    {
+        $normalizedName = self::normalize($name);
+        if ($normalizedName === '') {
+            return [];
+        }
+
+        $words = self::words($name, self::SIMILAR_MINIMUM_WORD_LENGTH);
+
+        return array_filter($existingNames, static function (string $existingName) use ($normalizedName, $words): bool {
+            $similarity = self::compare($normalizedName, self::normalize($existingName), self::SIMILAR_MINIMUM_PERCENTAGE);
+            if ($similarity !== null) {
+                return true;
+            }
+
+            return array_intersect($words, self::words($existingName, self::SIMILAR_MINIMUM_WORD_LENGTH)) !== [];
+        });
+    }
+
     /**
      * Names are reduced to letters and digits only, so "Acme B.V.", "acme bv" and "Acme-BV" are all identical.
      * Legal forms are deliberately kept: "Acme B.V." and "Acme N.V." are different legal entities.

@@ -7,6 +7,7 @@ namespace App\Filament\Forms\Components;
 use App\Facades\Authentication;
 use App\Filament\TenantScoped;
 use App\Rules\CurrentOrganisation;
+use Closure;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Component;
@@ -20,8 +21,6 @@ use Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough;
 use InvalidArgumentException;
 use Webmozart\Assert\Assert;
 
-use function array_merge;
-
 class SelectMultipleWithLookup extends Select
 {
     public static function makeForRelationship(
@@ -34,25 +33,29 @@ class SelectMultipleWithLookup extends Select
             ->relationship($relationshipName, $titleAttribute, TenantScoped::getAsClosure())
             ->multiple()
             ->rules([CurrentOrganisation::forModel($model)])
-            ->searchable([$titleAttribute]);
+            ->searchable([$titleAttribute])
+            ->preload();
     }
 
     /**
-     * @param array<Component> $formSchema
+     * @param array<Component>|Closure(Select): array<Component> $formSchema a closure receives the select the option is created for
      */
     public static function makeForRelationshipWithCreate(
         string $name,
         string $relationshipName,
         string $model,
-        array $formSchema,
+        array|Closure $formSchema,
         string $titleAttribute,
     ): static {
         return parent::make($name)
             ->relationship($relationshipName, $titleAttribute, TenantScoped::getAsClosure())
-            ->createOptionForm(array_merge($formSchema, [
-                Hidden::make('organisation_id')
-                    ->default(Authentication::organisation()->id->toString()),
-            ]))
+            ->createOptionForm(static function (Select $component) use ($formSchema): array {
+                return [
+                    ...($formSchema instanceof Closure ? $formSchema($component) : $formSchema),
+                    Hidden::make('organisation_id')
+                        ->default(Authentication::organisation()->id->toString()),
+                ];
+            })
             ->createOptionUsing(static function (Select $component, array $data, Schema $schema): string {
                 Assert::isMap($data);
                 $relationship = self::getEloquentRelationship($component);
@@ -70,7 +73,8 @@ class SelectMultipleWithLookup extends Select
             })
             ->rules([CurrentOrganisation::forModel($model)])
             ->multiple()
-            ->searchable([$titleAttribute]);
+            ->searchable([$titleAttribute])
+            ->preload();
     }
 
     /**

@@ -143,52 +143,81 @@
         x-ref="stepLabelsData"
     />
 
-    <style>
-        .wizzard-layout {
-            display: flex;
-            gap: 20px;
-            width: 100%;
-            align-items: flex-start;
-        }
-
-        .wizzard-layout__content {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .wizzard-layout__steps {
-            flex-shrink: 0;
-        }
-
-        .wizzard-layout__steps > ol {
-            display: flex;
-            flex-direction: column;
-            width: 300px;
-        }
-
-        .wizzard-layout__steps .fi-fo-wizard-header-step-label {
-            text-align: left;
-        }
-
-        .wizzard-layout__content .fi-sc-wizard-step.fi-active {
-            margin-top: 0;
-            padding: 1.5rem;
-        }
-        @media (max-width: 1024px) {
-            .wizzard-layout {
-                flex-direction: column;
-            }
-
-            .wizzard-layout__steps,
-            .wizzard-layout__steps > ol {
-                width: 100%;
-            }
-        }
-    </style>
-
-    <div class="wizzard-layout">
+    <div class="wizzard-layout rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
         <div
-            class="wizzard-layout__content fi-contained rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
+            class="wizzard-layout__steps border-gray-200 max-lg:border-b lg:self-stretch lg:border-e dark:border-white/10">
+            <ol
+                @if (filled($label = $getLabel()))
+                    aria-label="{{ $label }}"
+                @endif
+                role="list"
+                class="fi-fo-wizard-header grid divide-y divide-gray-200 dark:divide-white/5 md:grid-flow-col md:divide-y-0 px-4 py-3"
+            >
+                @foreach ($getChildComponentContainer()->getComponents() as $step)
+                    <li
+                        class="fi-fo-wizard-header-step relative flex"
+                        x-bind:class="{
+                    'fi-active': getStepIndex(step) === {{ $loop->index }},
+                    'fi-completed': getStepIndex(step) > {{ $loop->index }},
+                }"
+                    >
+                        <button
+                            type="button"
+                            x-bind:aria-current="getStepIndex(step) === {{ $loop->index }} ? 'step' : null"
+                            x-on:click="step = @js($step->getKey())"
+                            x-bind:disabled="! isStepAccessible(@js($step->getKey()))"
+                            x-bind:class="{ 'bg-gray-100 dark:bg-white/10': getStepIndex(step) === {{ $loop->index }} }"
+                            class="fi-fo-wizard-header-step-button flex h-full w-full items-center gap-x-2 px-3 py-2 rounded-lg"
+                        >
+                            <div
+                                class="fi-fo-wizard-header-step-icon-ctn flex h-5 w-5 shrink-0 items-center justify-center"
+                            >
+                                @php
+                                    $stepStatus = $getStepStatus($loop->index);
+                                @endphp
+                                <x-filament::icon
+                                    :icon="match ($stepStatus) {
+                                        'complete' => 'tabler-circle-check',
+                                        'incomplete' => 'tabler-progress',
+                                        'empty' => 'tabler-circle',
+                                    }"
+                                    @class([
+                                        'fi-fo-wizard-header-step-icon h-6 w-6',
+                                        'text-success-600 dark:text-success-400' => $stepStatus === 'complete',
+                                        'text-warning-600 dark:text-warning-400' => $stepStatus === 'incomplete',
+                                        'text-gray-400 dark:text-gray-500' => $stepStatus === 'empty',
+                                    ])
+                                />
+                                <span class="sr-only">{{ __('general.step_status.' . $stepStatus) }}</span>
+                            </div>
+
+                            <div class="grid justify-items-start">
+                                @if (! $step->isLabelHidden())
+                                    <span
+                                        class="fi-fo-wizard-header-step-label text-sm font-medium"
+                                        x-bind:class="{
+                                            'font-semibold text-gray-950 dark:text-white': getStepIndex(step) === {{ $loop->index }},
+                                            'text-gray-700 dark:text-gray-200': getStepIndex(step) !== {{ $loop->index }},
+                                        }"
+                                    >
+                                {{ $step->getLabel() }}
+                            </span>
+                                @endif
+
+                                @if (filled($description = $step->getDescription()))
+                                    <span
+                                        class="fi-fo-wizard-header-step-description text-start text-sm text-gray-500 dark:text-gray-400"
+                                    >
+                                {{ $description }}
+                            </span>
+                                @endif
+                            </div>
+                        </button>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+        <div class="wizzard-layout__content">
 
             @foreach ($getChildComponentContainer()->getComponents() as $step)
                 {{ $step }}
@@ -228,74 +257,6 @@
         </span>
             </div>
 
-        </div>
-        <div
-            class="wizzard-layout__steps fi-contained rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
-            <ol
-                @if (filled($label = $getLabel()))
-                    aria-label="{{ $label }}"
-                @endif
-                role="list"
-                @class([
-                    'fi-fo-wizard-header grid divide-y divide-gray-200 dark:divide-white/5 md:grid-flow-col md:divide-y-0 px-4 py-3',
-                    'border-b border-gray-200 dark:border-white/10' => $isContained,
-                    'rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10' => ! $isContained,
-                ])
-            >
-                @foreach ($getChildComponentContainer()->getComponents() as $step)
-                    <li
-                        class="fi-fo-wizard-header-step relative flex"
-                        x-bind:class="{
-                    'fi-active': getStepIndex(step) === {{ $loop->index }},
-                    'fi-completed': getStepIndex(step) > {{ $loop->index }},
-                }"
-                    >
-                        <button
-                            type="button"
-                            x-bind:aria-current="getStepIndex(step) === {{ $loop->index }} ? 'step' : null"
-                            x-on:click="step = @js($step->getKey())"
-                            x-bind:disabled="! isStepAccessible(@js($step->getKey()))"
-                            x-bind:class="{ 'bg-gray-300 dark:bg-gray-700': getStepIndex(step) === {{ $loop->index }} }"
-                            class="fi-fo-wizard-header-step-button flex h-full w-full items-center gap-x-2 px-3 py-2 rounded-lg"
-                        >
-                            <div
-                                class="fi-fo-wizard-header-step-icon-ctn flex h-5 w-5 shrink-0 items-center justify-center"
-                            >
-                                <x-filament::icon
-                                    alias="forms::components.wizard.completed-step"
-                                    :icon="$step->hasRequiredFieldsFilled() ? 'tabler-circle' : 'tabler-progress'"
-                                    x-cloak="x-cloak"
-                                    x-show="getStepIndex(step) > {{ $loop->index }}"
-                                    class="fi-fo-wizard-header-step-icon h-6 w-6 dark:text-primary-600 text-gray-900"
-                                />
-                            </div>
-
-                            <div class="grid justify-items-start">
-                                @if (! $step->isLabelHidden())
-                                    <span
-                                        class="fi-fo-wizard-header-step-label text-sm font-medium"
-                                        x-bind:class="{
-                                    'text-gray-500 dark:text-gray-400':
-                                        getStepIndex(step) < {{ $loop->index }},
-                                    'text-gray-950 dark:text-white': getStepIndex(step) > {{ $loop->index }},
-                                }"
-                                    >
-                                {{ $step->getLabel() }}
-                            </span>
-                                @endif
-
-                                @if (filled($description = $step->getDescription()))
-                                    <span
-                                        class="fi-fo-wizard-header-step-description text-start text-sm text-gray-500 dark:text-gray-400"
-                                    >
-                                {{ $description }}
-                            </span>
-                                @endif
-                            </div>
-                        </button>
-                    </li>
-                @endforeach
-            </ol>
         </div>
     </div>
 </div>

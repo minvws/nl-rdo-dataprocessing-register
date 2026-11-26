@@ -20,6 +20,7 @@ use App\Filament\Resources\DataBreachRecord\Pages\EditDataBreachRecord;
 use App\Filament\Resources\WpgProcessingRecordResource\Pages\CreateWpgProcessingRecord;
 use App\Filament\Resources\WpgProcessingRecordResource\Pages\EditWpgProcessingRecord;
 use App\Filament\SimpleAvatarProvider;
+use App\Filament\Tables\SnapshotStateFilter;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\EnforceOneTimePassword;
 use App\Http\Middleware\IPAllowFilter;
@@ -38,13 +39,22 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup as FilamentNavigationGroup;
 use Filament\Navigation\NavigationItem;
+use Filament\Notifications\Notification;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Group;
 use Filament\Support\Assets\Js;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\ColumnManagerLayout;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -68,6 +78,7 @@ use Webmozart\Assert\Assert;
 use function __;
 use function abort;
 use function app_path;
+use function array_values;
 use function asset;
 use function base_path;
 use function request;
@@ -112,8 +123,79 @@ class FilamentServiceProvider extends PanelProvider
             });
         }
 
+        Notification::configureUsing(static function (Notification $notification): void {
+            $notification->color(static function (Notification $notification): ?string {
+                return $notification->getStatus();
+            });
+        });
+
         Form::configureUsing(static function (Form $form): void {
             $form->extraAttributes(['novalidate' => 'novalidate'], merge: true);
+        });
+
+        Table::configureUsing(static function (Table $table): void {
+            $table
+                ->filtersLayout(FiltersLayout::AboveContent)
+                ->deferFilters(false)
+                ->columnManagerLayout(ColumnManagerLayout::Modal)
+                ->filtersFormSchema(static function (array $filters): array {
+                    Assert::allIsInstanceOf($filters, Group::class);
+
+                    return [
+                        Group::make([
+                            Flex::make([
+                                Group::make(array_values(Arr::only($filters, SnapshotStateFilter::NAME))),
+                                Actions::make([
+                                    Action::make('toggleFilters')
+                                        ->label(__('general.filter'))
+                                        ->color('gray')
+                                        ->alpineClickHandler('open = ! open')
+                                        ->extraAttributes(['x-bind:aria-expanded' => 'open']),
+                                ])->grow(false),
+                            ]),
+                            Group::make([
+                                ...array_values(Arr::except($filters, SnapshotStateFilter::NAME)),
+                                Actions::make([
+                                    Action::make('resetFilterPanel')
+                                        ->label(__('filament-tables::table.filters.actions.reset.label'))
+                                        ->color('danger')
+                                        ->link()
+                                        ->action(static function (HasTable $livewire): void {
+                                            Assert::methodExists($livewire, 'resetTableFiltersForm');
+                                            $livewire->resetTableFiltersForm();
+                                        }),
+                                ])
+                                    ->key('filterActions')
+                                    ->columnSpanFull(),
+                            ])
+                                ->columns(4)
+                                ->gap()
+                                ->extraAttributes(['x-show' => 'open', 'class' => 'mt-6']),
+                        ])
+                            ->gap(false)
+                            ->columnSpanFull()
+                            ->extraAttributes([
+                                'x-data' => "{ open: localStorage.getItem('tableFiltersOpen') === 'true' }",
+                                'x-init' => "\$watch('open', (open) => localStorage.setItem('tableFiltersOpen', open))",
+                            ]),
+                    ];
+                })
+                ->emptyStateActions([
+                    Action::make('removeAllFilters')
+                        ->label(__('filament-tables::table.filters.actions.remove_all.label'))
+                        ->color('gray')
+                        ->visible(static function (HasTable $livewire): bool {
+                            return $livewire->getTable()->isFiltered();
+                        })
+                        ->action(static function (HasTable $livewire): void {
+                            Assert::methodExists($livewire, 'removeTableFilters');
+                            $livewire->removeTableFilters();
+                        }),
+                ]);
+        });
+
+        SelectFilter::configureUsing(static function (SelectFilter $filter): void {
+            $filter->preload();
         });
 
         EditAction::configureUsing(static function (EditAction $action): void {
@@ -297,7 +379,7 @@ class FilamentServiceProvider extends PanelProvider
                 FilamentInfoWidget::class,
             ])
             ->databaseNotifications()
-            ->databaseNotificationsPolling(null)
+            ->databaseNotificationsPollingInterval(null)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

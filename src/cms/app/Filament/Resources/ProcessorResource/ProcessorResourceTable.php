@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\ProcessorResource;
 
+use App\Filament\Tables\Actions\RecordRowActions;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -37,11 +37,8 @@ class ProcessorResourceTable
             ->defaultSort('processors.updated_at', 'desc')
             ->emptyStateHeading(__('processor.table_empty_heading'))
             ->emptyStateDescription(null)
-            ->recordActionsColumnLabel(__('general.edit'))
             ->recordActions([
-                EditAction::make()
-                    ->hiddenLabel()
-                    ->tooltip(static fn (EditAction $action) => $action->getLabel()),
+                ...RecordRowActions::make(),
             ])
             ->toolbarActions([
                 DeleteBulkAction::make(),

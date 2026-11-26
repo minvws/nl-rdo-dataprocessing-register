@@ -7,13 +7,11 @@ return [
     'model_plural' => 'Versie Statuswijzigingen',
 
     'creator' => 'Aangemaakt door',
+    'table_empty_heading' => 'Nog geen statuswijzigingen',
 
     'establish' => [
-        'step_1' => 'Stap 1',
-        'step_2' => 'Stap 2',
-
-        'validate_related_snapshot_sources' => 'Valideer componenten',
-        'related_snapshot_sources_approved' => 'Geen componenten zonder goedkeuring',
-        'validate_approvals' => 'Valideer ondertekeningen',
+        'related_snapshot_sources_not_approved' => '{1} Er is 1 gekoppeld onderdeel zonder vastgestelde versie. Stel dat eerst vast.|[2,*] Er zijn :count gekoppelde onderdelen zonder vastgestelde versie. Stel die eerst vast.',
+        'approvals_incomplete' => 'Nog niet alle mandaathouders hebben akkoord gegeven (:approved van :total).',
+        'approvals_missing' => 'Er zijn geen mandaathouders uitgenodigd.',
     ],
 ];

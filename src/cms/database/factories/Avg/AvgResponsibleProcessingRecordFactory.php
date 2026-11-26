@@ -6,6 +6,7 @@ namespace Database\Factories\Avg;
 
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\EntityNumberType;
+use App\Enums\ProcessingRecordPriority;
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
@@ -42,6 +43,7 @@ class AvgResponsibleProcessingRecordFactory extends Factory
             'import_id' => $this->faker->optional()->importId(),
 
             'data_collection_source' => $this->faker->randomElement(CoreEntityDataCollectionSource::cases()),
+            'priority' => $this->faker->optional()->randomElement(ProcessingRecordPriority::cases()),
             'name' => $this->faker->word(),
             'responsibility_distribution' => $this->faker->optional()->sentence(),
             'has_pseudonymization' => $this->faker->boolean(),

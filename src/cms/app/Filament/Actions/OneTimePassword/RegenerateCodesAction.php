@@ -18,6 +18,9 @@ class RegenerateCodesAction extends Action
         return parent::make('regenerateCodes')
             ->label(__('user.profile.one_time_password.regenerate_codes.action'))
             ->requiresConfirmation()
+            ->modalHeading(__('user.profile.one_time_password.regenerate_codes.confirm_heading'))
+            ->modalDescription(__('user.profile.one_time_password.regenerate_codes.confirm_description'))
+            ->modalSubmitActionLabel(__('user.profile.one_time_password.regenerate_codes.confirm_submit'))
             ->action(static function () use ($user): void {
                 Otp::disable($user);
                 Otp::enable($user);

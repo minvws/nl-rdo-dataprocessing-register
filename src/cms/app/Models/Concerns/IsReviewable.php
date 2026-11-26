@@ -6,6 +6,9 @@ namespace App\Models\Concerns;
 
 use App\Models\Casts\CalendarDateCast;
 use App\ValueObjects\CalendarDate;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webmozart\Assert\Assert;
 
 /**
@@ -30,5 +33,30 @@ trait IsReviewable
     final public function setReviewAt(?CalendarDate $reviewAt): void
     {
         $this->setAttribute('review_at', $reviewAt);
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param Builder<TModel> $query
+     */
+    final public function whereReviewExpired(Builder $query): void
+    {
+        $query->whereDate($this->qualifyColumn('review_at'), '<', CalendarDate::instance(CarbonImmutable::now())->format('Y-m-d'));
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param Builder<TModel> $query
+     */
+    final public function whereReviewNotExpired(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereNull($this->qualifyColumn('review_at'))
+                ->orWhereNot(function (Builder $query): void {
+                    $this->whereReviewExpired($query);
+                });
+        });
     }
 }

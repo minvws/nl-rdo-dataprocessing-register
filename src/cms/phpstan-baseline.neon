@@ -49,12 +49,6 @@ parameters:
 			path: app/Filament/Resources/OrganisationSnapshotApprovalResource/OrganisationSnapshotApprovalResourceTable.php
 
 		-
-			message: '#^Dynamic call to static method App\\Models\\Builders\\SnapshotBuilder\:\:whereIn\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: app/Filament/Resources/OrganisationSnapshotApprovalResource/Pages/ListOrganisationSnapshotApprovalItems.php
-
-		-
 			message: '#^Dynamic call to static method App\\Models\\Builders\\UserBuilder\:\:exists\(\)\.$#'
 			identifier: staticMethod.dynamicCall
 			count: 1
@@ -77,12 +71,6 @@ parameters:
 			identifier: staticMethod.dynamicCall
 			count: 1
 			path: app/Filament/Resources/PersonalSnapshotApprovalResource/PersonalSnapshotApprovalResourceTable.php
-
-		-
-			message: '#^Dynamic call to static method App\\Models\\Builders\\SnapshotApprovalBuilder\:\:whereNotIn\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: app/Filament/Resources/SnapshotResource/Pages/ViewSnapshot.php
 
 		-
 			message: '#^Dynamic call to static method App\\Models\\Builders\\UserBuilder\:\:whereNotIn\(\)\.$#'
@@ -221,6 +209,12 @@ parameters:
 			identifier: staticMethod.dynamicCall
 			count: 1
 			path: app/Models/Wpg/WpgProcessingRecord.php
+
+		-
+			message: '#^Dynamic call to static method App\\Models\\Builders\\SnapshotApprovalBuilder\:\:exists\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: app/Policies/BasePolicy.php
 
 		-
 			message: '#^Dynamic call to static method App\\Models\\Builders\\SnapshotBuilder\:\:max\(\)\.$#'

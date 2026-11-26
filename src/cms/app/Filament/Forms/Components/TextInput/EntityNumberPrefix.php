@@ -46,6 +46,9 @@ class EntityNumberPrefix extends TextInput
                         $organisation->save();
                     })
                     ->requiresConfirmation()
+                    ->modalHeading(__('organisation.entity_number_prefix_confirm_heading'))
+                    ->modalDescription(__('organisation.entity_number_prefix_confirm_description'))
+                    ->modalSubmitActionLabel(__('organisation.entity_number_prefix_confirm_submit'))
                     ->schema([
                         TextInput::make('prefix')
                             ->model(EntityNumberCounter::class)

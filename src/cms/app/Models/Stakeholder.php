@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Collections\Avg\AvgResponsibleProcessingRecordCollection;
 use App\Collections\StakeholderCollection;
 use App\Collections\StakeholderDataItemCollection;
+use App\Collections\Wpg\WpgProcessingRecordCollection;
 use App\Models\Avg\AvgProcessorProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Concerns\HasOrganisation;
@@ -15,6 +16,7 @@ use App\Models\Concerns\HasTimestamps;
 use App\Models\Concerns\HasUuidAsId;
 use App\Models\Concerns\IsSortable;
 use App\Models\Contracts\TenantAware;
+use App\Models\Wpg\WpgProcessingRecord;
 use Database\Factories\StakeholderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
  *
  * @property-read AvgResponsibleProcessingRecordCollection $avgResponsibleProcessingRecords
  * @property-read StakeholderDataItemCollection $stakeholderDataItems
+ * @property-read WpgProcessingRecordCollection $wpgProcessingRecords
  */
 class Stakeholder extends Model implements TenantAware
 {
@@ -84,6 +87,14 @@ class Stakeholder extends Model implements TenantAware
     public function avgResponsibleProcessingRecords(): MorphToMany
     {
         return $this->morphedByMany(AvgResponsibleProcessingRecord::class, 'stakeholder_relatable');
+    }
+
+    /**
+     * @return MorphToMany<WpgProcessingRecord, $this>
+     */
+    public function wpgProcessingRecords(): MorphToMany
+    {
+        return $this->morphedByMany(WpgProcessingRecord::class, 'stakeholder_relatable');
     }
 
     /**

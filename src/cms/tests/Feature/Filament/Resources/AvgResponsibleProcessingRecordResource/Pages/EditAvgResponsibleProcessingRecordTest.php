@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Enums\Authorization\Permission;
 use App\Enums\RegisterLayout;
 use App\Filament\Forms\Components\Select\ParentSelect;
-use App\Filament\RelationManagers\SnapshotsRelationManager;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
@@ -39,6 +38,24 @@ it('loads the edit page with all layouts', function (RegisterLayout $registerLay
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
+it('shows the help texts at the fields and an information button per step', function (RegisterLayout $registerLayout): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => $registerLayout]);
+
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentUser($user)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('edit', [
+            'record' => $avgResponsibleProcessingRecord,
+        ]))
+        ->assertSee(__('processing_record.help_name'))
+        ->assertSee(__('general.more_information'))
+        ->assertSee(__('information_blocks.avg_responsible_processing_record.step_processor_info'))
+        ->assertDontSee('Informatie over Naam Verwerking');
+})->with(RegisterLayout::cases());
+
 it('can create a snapshot', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
@@ -53,7 +70,7 @@ it('can create a snapshot', function (): void {
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, ['record' => $avgResponsibleProcessingRecord->id])
         ->callAction('snapshot_create')
         ->assertNotified(__('snapshot.created'))
-        ->assertDispatched(SnapshotsRelationManager::REFRESH_TABLE_EVENT);
+        ->assertRedirect();
 
     expect($avgResponsibleProcessingRecord->refresh()->snapshots->count())
         ->toBe(1);

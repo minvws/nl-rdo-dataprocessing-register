@@ -129,3 +129,11 @@ html:not(.dark) .fi-body {
 .fi-body .fi-fo-repeater-item:not(.fi-collapsed) .fi-fo-repeater-item-header-expand-action {
     visibility: hidden;
 }
+
+/*
+ * Text on green buttons is black (WCAG 1.4.3)
+ */
+.fi-body .fi-btn.fi-color.fi-color-success {
+    --text: var(--color-gray-950);
+    --hover-text: var(--color-gray-950);
+}

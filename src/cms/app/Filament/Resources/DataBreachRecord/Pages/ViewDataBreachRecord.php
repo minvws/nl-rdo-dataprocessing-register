@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\DataBreachRecord\Pages;
 
+use App\Filament\Actions\ViewPageHeaderActions;
+use App\Filament\Pages\ProcessingRecordViewRecord;
 use App\Filament\Resources\DataBreachRecordResource;
-use App\Filament\Widgets\FgRemarksWidget;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\ViewRecord;
 
-class ViewDataBreachRecord extends ViewRecord
+use function __;
+
+class ViewDataBreachRecord extends ProcessingRecordViewRecord
 {
     protected static string $resource = DataBreachRecordResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [
+        return ViewPageHeaderActions::make([
             DeleteAction::make(),
-        ];
+        ], $this->getEditLabel());
     }
 
-    protected function getHeaderWidgets(): array
+    protected function getEditLabel(): string
     {
-        return [
-            FgRemarksWidget::class,
-        ];
+        return __('data_breach_record.edit');
     }
 }

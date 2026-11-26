@@ -8,5 +8,6 @@ return [
     'table_empty_heading' => 'Geen systemen / applicaties',
 
     'description' => 'Omschrijving',
-    'similar_descriptions' => 'Er bestaan al systemen/applicaties die hierop lijken: :descriptions. Kies bij voorkeur een bestaande.',
+    'use_similar_name' => 'Er bestaan al systemen/applicaties die hierop lijken. Kies een van de onderstaande in plaats van een nieuwe aan te maken:',
+    'similar_names' => 'Er bestaan al systemen/applicaties die hierop lijken: :names. Kies bij voorkeur een bestaande.',
 ];

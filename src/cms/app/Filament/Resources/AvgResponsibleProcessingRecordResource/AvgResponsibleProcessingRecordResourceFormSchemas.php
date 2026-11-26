@@ -11,12 +11,13 @@ use App\Filament\Forms\Components\PublicFromField;
 use App\Filament\Forms\Components\Radio\CoreEntityDataCollectionSource;
 use App\Filament\Forms\Components\RemarksField;
 use App\Filament\Forms\Components\Repeater\AvgGoalsRepeater;
-use App\Filament\Forms\Components\Section\InformationBlockSection;
 use App\Filament\Forms\Components\Section\StaticWebsiteCheckSection;
 use App\Filament\Forms\Components\Select\ParentSelect;
+use App\Filament\Forms\Components\Select\PrioritySelect;
 use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
 use App\Filament\Forms\Components\SelectMultipleWithLookup;
 use App\Filament\Forms\Components\StakeholdersRepeater;
+use App\Filament\Forms\Components\StepIntro;
 use App\Filament\Forms\Components\TagsInput;
 use App\Filament\Forms\Components\TextInput\EntityNumber;
 use App\Filament\Forms\Components\TextInput\ImportNumber;
@@ -52,6 +53,9 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getProcessingName(): array
     {
         return [
+            StepIntro::make(
+                extraInfo: __('information_blocks.avg_responsible_processing_record.step_processing_name_extra_info'),
+            ),
             Grid::make()
                 ->schema([
                     EntityNumber::make(),
@@ -59,6 +63,7 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 ]),
             TextInput::make('name')
                 ->label(__('processing_record.name'))
+                ->helperText(__('processing_record.help_name'))
                 ->required()
                 ->maxLength(255),
             CoreEntityDataCollectionSource::make(),
@@ -71,13 +76,9 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 ->label(__('avg_responsible_processing_record_service.model_singular')),
             TagsInput::make(),
             PeriodicReviewField::make(),
+            PrioritySelect::make(),
             ParentSelect::make()
                 ->hintIcon('heroicon-o-information-circle', __('general.parent_hint_icon_text')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_processing_name_title'),
-                __('information_blocks.avg_responsible_processing_record.step_processing_name_info'),
-                __('information_blocks.avg_responsible_processing_record.step_processing_name_extra_info'),
-            ),
         ];
     }
 
@@ -87,6 +88,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getResponsible(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_responsible_info'),
+                __('information_blocks.avg_responsible_processing_record.step_responsible_extra_info'),
+            ),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'responsible_id',
                 'responsibles',
@@ -98,11 +103,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 ->required(),
             Textarea::make('responsibility_distribution')
                 ->label(__('avg_responsible_processing_record.responsibility_distribution')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_responsible_title'),
-                __('information_blocks.avg_responsible_processing_record.step_responsible_info'),
-                __('information_blocks.avg_responsible_processing_record.step_responsible_extra_info'),
-            ),
         ];
     }
 
@@ -112,6 +112,7 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getProcessor(): array
     {
         return [
+            StepIntro::make(__('information_blocks.avg_responsible_processing_record.step_processor_info')),
             Toggle::make('has_processors')
                 ->helperText(__('avg_responsible_processing_record.help_has_processors'))
                 ->label(__('avg_responsible_processing_record.has_processors'))
@@ -121,16 +122,12 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 'processors',
                 'processors',
                 Processor::class,
-                ProcessorResourceForm::getSchema(),
+                ProcessorResourceForm::getSchema(...),
                 'name',
             )
                 ->label(__('processor.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_processors')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_processor_title'),
-                __('information_blocks.avg_responsible_processing_record.step_processor_info'),
-            ),
         ];
     }
 
@@ -140,6 +137,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getReceiver(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_receiver_info'),
+                __('information_blocks.avg_responsible_processing_record.step_receiver_extra_info'),
+            ),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'receivers',
                 'receivers',
@@ -148,11 +149,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 'description',
             )
                 ->label(__('receiver.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_receiver_title'),
-                __('information_blocks.avg_responsible_processing_record.step_receiver_info'),
-                __('information_blocks.avg_responsible_processing_record.step_receiver_extra_info'),
-            ),
         ];
     }
 
@@ -162,12 +158,11 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getProcessingGoal(): array
     {
         return [
-            AvgGoalsRepeater::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_processing_goal_title'),
+            StepIntro::make(
                 __('information_blocks.avg_responsible_processing_record.step_processing_goal_info'),
                 __('information_blocks.avg_responsible_processing_record.step_processing_goal_extra_info'),
             ),
+            AvgGoalsRepeater::make(),
         ];
     }
 
@@ -177,12 +172,11 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getStakeholder(): array
     {
         return [
-            StakeholdersRepeater::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_stakeholder_data_title'),
+            StepIntro::make(
                 __('information_blocks.avg_responsible_processing_record.step_stakeholder_data_info'),
                 __('information_blocks.avg_responsible_processing_record.step_stakeholder_data_extra_info'),
             ),
+            StakeholdersRepeater::make(),
         ];
     }
 
@@ -192,6 +186,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getDecisionMaking(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_decision_making_info'),
+                __('information_blocks.avg_responsible_processing_record.step_decision_making_extra_info'),
+            ),
             Toggle::make('decision_making')
                 ->label(__('avg_responsible_processing_record.decision_making'))
                 ->live(),
@@ -207,11 +205,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                         ->label(__('avg_responsible_processing_record.importance_consequences'))
                         ->required(FormHelper::isFieldEnabled('decision_making')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_decision_making_title'),
-                __('information_blocks.avg_responsible_processing_record.step_decision_making_info'),
-                __('information_blocks.avg_responsible_processing_record.step_decision_making_extra_info'),
-            ),
         ];
     }
 
@@ -221,6 +214,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getSystem(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_system_info'),
+                __('information_blocks.avg_responsible_processing_record.step_system_extra_info'),
+            ),
             Toggle::make('has_systems')
                 ->helperText(__('avg_responsible_processing_record.help_has_systems'))
                 ->label(__('avg_responsible_processing_record.has_systems'))
@@ -231,17 +228,12 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 'systems',
                 'systems',
                 System::class,
-                SystemResourceForm::getSchema(),
+                SystemResourceForm::getSchema(...),
                 'description',
             )
                 ->label(__('system.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_systems')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_system_title'),
-                __('information_blocks.avg_responsible_processing_record.step_system_info'),
-                __('information_blocks.avg_responsible_processing_record.step_system_extra_info'),
-            ),
         ];
     }
 
@@ -251,6 +243,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getSecurity(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_security_info'),
+                __('information_blocks.avg_responsible_processing_record.step_security_extra_info'),
+            ),
             Toggle::make('has_security')
                 ->helperText(__('avg_responsible_processing_record.help_has_security'))
                 ->label(__('avg_responsible_processing_record.has_security'))
@@ -281,11 +277,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                                 ->visible(FormHelper::isFieldEnabled('has_pseudonymization')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_security_title'),
-                __('information_blocks.avg_responsible_processing_record.step_security_info'),
-                __('information_blocks.avg_responsible_processing_record.step_security_extra_info'),
-            ),
         ];
     }
 
@@ -295,6 +286,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getPassthrough(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_passthrough_info'),
+                __('information_blocks.avg_responsible_processing_record.step_passthrough_extra_info'),
+            ),
             Toggle::make('outside_eu')
                 ->label(__('avg_responsible_processing_record.outside_eu'))
                 ->helperText(__('avg_responsible_processing_record.help_outside_eu'))
@@ -321,11 +316,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                                 ->label(__('avg_responsible_processing_record.outside_eu_description')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_passthrough_title'),
-                __('information_blocks.avg_responsible_processing_record.step_passthrough_info'),
-                __('information_blocks.avg_responsible_processing_record.step_passthrough_extra_info'),
-            ),
         ];
     }
 
@@ -335,6 +325,10 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getGebDpia(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_responsible_processing_record.step_geb_dpia_info'),
+                __('information_blocks.avg_responsible_processing_record.step_geb_dpia_extra_info'),
+            ),
             Toggle::make('geb_dpia_executed')
                 ->label(__('avg_responsible_processing_record.geb_dpia_executed'))
                 ->live(),
@@ -387,11 +381,6 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                     'geb_dpia_list_required' => false,
                     'geb_dpia_criteria_wp248' => false,
                 ])),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_geb_dpia_title'),
-                __('information_blocks.avg_responsible_processing_record.step_geb_dpia_info'),
-                __('information_blocks.avg_responsible_processing_record.step_geb_dpia_extra_info'),
-            ),
         ];
     }
 
@@ -401,11 +390,8 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getContactPerson(): array
     {
         return [
+            StepIntro::make(__('information_blocks.avg_responsible_processing_record.step_contact_person_info')),
             ProcessingRecordContactPersons::makeGroup(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_contact_person_title'),
-                __('information_blocks.avg_responsible_processing_record.step_contact_person_info'),
-            ),
         ];
     }
 
@@ -422,11 +408,8 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
                 DocumentResourceForm::getSchema(),
                 'name',
             )
-                ->label(__('document.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_attachments_title'),
-                __('information_blocks.avg_responsible_processing_record.step_attachments_info'),
-            ),
+                ->label(__('document.model_plural'))
+                ->helperText(__('general.help_documents')),
         ];
     }
 
@@ -437,12 +420,9 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     {
         return [
             RemarksField::make()
+                ->helperText(__('general.help_remarks'))
                 ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addAuthFields())
                 ->mutateRelationshipDataBeforeSaveUsing(FormHelper::addAuthFields()),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_remarks_title'),
-                __('information_blocks.avg_responsible_processing_record.step_remarks_info'),
-            ),
         ];
     }
 
@@ -452,12 +432,9 @@ class AvgResponsibleProcessingRecordResourceFormSchemas
     public static function getPublish(): array
     {
         return [
-            PublicFromField::makeForModel(AvgResponsibleProcessingRecord::class),
+            PublicFromField::makeForModel(AvgResponsibleProcessingRecord::class)
+                ->helperText(__('general.help_public_from')),
             StaticWebsiteCheckSection::makeTable(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_responsible_processing_record.step_publish_title'),
-                __('information_blocks.avg_responsible_processing_record.step_publish_info'),
-            ),
         ];
     }
 }

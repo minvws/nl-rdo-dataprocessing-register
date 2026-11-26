@@ -17,9 +17,14 @@ abstract class SnapshotTransitionAction extends Action
 {
     public static function makeForSnapshotState(Snapshot $snapshot, SnapshotState $snapshotState): static
     {
+        $label = __(sprintf('snapshot_state.transition.%s', $snapshotState::$name));
+
         return parent::make(sprintf('snapshot_transition_to_%s', $snapshotState::$name))
             ->color($snapshotState::$color->value)
-            ->label(__(sprintf('snapshot_state.transition.%s', $snapshotState::$name)))
+            ->label($label)
+            ->modalHeading(__(sprintf('snapshot_state.confirm_heading.%s', $snapshotState::$name)))
+            ->modalDescription(__(sprintf('snapshot_state.confirm_description.%s', $snapshotState::$name)))
+            ->modalSubmitActionLabel($label)
             ->visible(Authorization::hasPermission($snapshotState::$requiredPermission))
             ->action(static function (SnapshotStateTransitionService $snapshotStateTransitionService) use (
                 $snapshot,

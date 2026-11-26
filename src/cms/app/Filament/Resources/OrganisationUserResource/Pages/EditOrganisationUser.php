@@ -32,8 +32,7 @@ class EditOrganisationUser extends EditRecord
                 ->color('danger')
                 ->requiresConfirmation(static function (Action $action): void {
                     $action->modalDescription(__('user.organisation_role_detach_description'));
-                    $action->modalSubmitActionLabel(__('general.yes'));
-                    $action->modalCancelActionLabel(__('general.no'));
+                    $action->modalSubmitActionLabel(__('user.organisation_role_detach'));
                 })
                 ->schema([
                     Select::make('alternate_user_id')

@@ -14,6 +14,7 @@ use App\Collections\SystemCollection;
 use App\Collections\TagCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\ProcessingRecordPriority;
 use App\Models\Casts\UuidCast;
 use App\Models\Concerns\HasAvgGoals;
 use App\Models\Concerns\HasChildren;
@@ -79,6 +80,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $geb_dpia_high_risk_freedoms
  * @property string|null $measures_description
  * @property CoreEntityDataCollectionSource $data_collection_source
+ * @property ProcessingRecordPriority|null $priority
  * @property string|null $published_at
  *
  * @property-read AvgResponsibleProcessingRecordService|null $avgResponsibleProcessingRecordService
@@ -124,6 +126,7 @@ class AvgResponsibleProcessingRecord extends Model implements Cloneable, EntityN
         'avg_responsible_processing_record_service_id',
 
         'data_collection_source',
+        'priority',
         'name',
         'service',
         'responsibility_distribution',
@@ -177,6 +180,7 @@ class AvgResponsibleProcessingRecord extends Model implements Cloneable, EntityN
             'geb_dpia_high_risk_freedoms' => 'bool',
             'public_from' => 'datetime',
             'data_collection_source' => CoreEntityDataCollectionSource::class,
+            'priority' => ProcessingRecordPriority::class,
         ];
     }
 

@@ -19,10 +19,9 @@ return [
     'organisation_attach_description' => 'Zoek de organisatie door (een deel van) de naam op te geven. Reeds gekoppelde organisations worden niet opgenomen in de resultaten.',
     'organisation_role_attach' => 'Gebruiker toevoegen aan organisatie',
     'organisation_role_attach_exists' => 'Deze gebruiker is al toegevoegd aan deze organisatie',
-    'organisation_role_attach_description' => 'U gaat deze gebruiker verwijderen uit deze organisatie: weet u het zeker?',
     'organisation_role_detach' => 'Gebruiker verwijderen',
     'organisation_role_detach_alternate_primary_contact' => 'Alternatief Primair Contact',
-    'organisation_role_detach_description' => 'U gaat deze gebruiker verwijderen uit deze organisatie: weet u het zeker?',
+    'organisation_role_detach_description' => 'De gebruiker verliest de toegang tot deze organisatie. Kies hieronder wie het primaire contact overneemt.',
 
     'name' => 'Naam',
     'password' => 'Wachtwoord',
@@ -33,6 +32,8 @@ return [
         'code' => 'Code',
         'disable' => '2FA resetten',
         'disabled' => '2FA is gereset',
+        'disable_confirm_heading' => 'Tweefactorauthenticatie van :name resetten?',
+        'disable_confirm_description' => ':name moet bij de volgende keer inloggen tweefactorauthenticatie opnieuw instellen.',
         'heading' => 'Tweefactorauthenticatie',
         'description' => 'Bevestig de toegang tot je account door de authenticatiecode in te voeren die door je authenticatietoepassing is verstrekt. Indien u niet beschikt over authenticatiecodes, neem contact op met de privacy officer of beheer.',
         'back_to_login_link' => 'Terug naar Inloggen',
@@ -67,6 +68,8 @@ return [
             ],
             'disabling' => [
                 'notify' => 'Tweefactorauthenticatie gereset',
+                'confirm_heading' => 'Tweefactorauthenticatie resetten?',
+                'confirm_description' => 'De koppeling met je authenticatie-app vervalt. Daarna stel je tweefactorauthenticatie opnieuw in.',
             ],
             'finish_enabling' => [
                 'title' => 'Voltooi het inschakelen van tweefactorauthenticatie.',
@@ -79,6 +82,9 @@ return [
             'regenerate_codes' => [
                 'action' => 'Codes opnieuw genereren',
                 'notify' => 'De codes zijn opnieuw gegenereerd en opgeslagen',
+                'confirm_heading' => 'Codes opnieuw genereren?',
+                'confirm_description' => 'Je krijgt een nieuwe sleutel. De codes in je huidige authenticatie-app werken daarna niet meer.',
+                'confirm_submit' => 'Opnieuw genereren',
             ],
             'confirmation' => [
                 'success_notification' => 'Code geverifieerd. Tweefactorauthenticatie ingeschakeld.',
@@ -110,7 +116,7 @@ return [
             'layout' => 'Layout',
             'register_layout' => 'Layout van registers',
             'register_layout_options' => [
-                RegisterLayout::STEPS->value => 'Stapsgewijs met navigatie rechts',
+                RegisterLayout::STEPS->value => 'Stapsgewijs',
                 RegisterLayout::ONE_PAGE->value => 'Alle gegevens onder elkaar',
             ],
         ],

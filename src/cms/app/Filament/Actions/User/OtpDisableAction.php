@@ -20,6 +20,13 @@ class OtpDisableAction extends Action
         return parent::make($name)
             ->label(__('user.one_time_password.disable'))
             ->requiresConfirmation()
+            ->modalHeading(static function (User $record): string {
+                return __('user.one_time_password.disable_confirm_heading', ['name' => $record->name]);
+            })
+            ->modalDescription(static function (User $record): string {
+                return __('user.one_time_password.disable_confirm_description', ['name' => $record->name]);
+            })
+            ->modalSubmitActionLabel(__('user.profile.one_time_password.actions.disable'))
             ->action(static function (User $record, OtpService $otpService): void {
                 $otpService->disable($record);
 

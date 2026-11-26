@@ -47,6 +47,8 @@
 
 @forelse ($record->wpgGoals as $goal)
 - **{{ __('wpg_goal.description') }}**: {!! Str::toSingleLineEscapedString($goal->description, '-') !!}
+  - **{{ __('wpg_goal.article_2') }}**: {{ $goal->article_2 ? 'ja' : 'nee' }}
+  - **{{ __('wpg_goal.article_5') }}**: {{ $goal->article_5 ? 'ja' : 'nee' }}
   - **{{ __('wpg_goal.article_8') }}**: {{ $goal->article_8 ? 'ja' : 'nee' }}
   - **{{ __('wpg_goal.article_9') }}**: {{ $goal->article_9 ? 'ja' : 'nee' }}
   - **{{ __('wpg_goal.article_10_1a') }}**: {{ $goal->article_10_1a ? 'ja' : 'nee' }}
@@ -57,6 +59,45 @@
   - **{{ __('wpg_goal.article_13_2') }}**: {{ $goal->article_13_2 ? 'ja' : 'nee' }}
   - **{{ __('wpg_goal.article_13_3') }}**: {{ $goal->article_13_3 ? 'ja' : 'nee' }}
   - **{{ __('wpg_goal.explanation') }}**: {!! Str::toSingleLineEscapedString($goal->explanation, '-') !!}
+@empty
+- Geen
+@endforelse
+
+## {{ __('wpg_processing_record.step_categories_involved') }}
+
+- **{{ __('wpg_processing_record.suspects') }}**: {{ $record->suspects ? 'ja' : 'nee' }}
+- **{{ __('wpg_processing_record.victims') }}**: {{ $record->victims ? 'ja' : 'nee' }}
+- **{{ __('wpg_processing_record.convicts') }}**: {{ $record->convicts ? 'ja' : 'nee' }}
+- **{{ __('wpg_processing_record.police_justice') }}**: {{ $record->police_justice ? 'ja' : 'nee' }}
+- **{{ __('wpg_processing_record.third_parties') }}**: {{ $record->third_parties ? 'ja' : 'nee' }}
+- **{{ __('wpg_processing_record.third_party_explanation') }}**: {!! Str::toSingleLineEscapedString($record->third_party_explanation, '-') !!}
+
+## {{ __('wpg_processing_record.step_stakeholder_data') }}
+
+@forelse ($record->stakeholders as $stakeholder)
+- **{{ __('general.description') }}**: {!! Str::toSingleLineEscapedString($stakeholder->description, '-') !!}
+  - **{{ __('stakeholder.special_collected_data') }}**
+    - **{{ __('stakeholder.biometric') }}**: {{ $stakeholder->biometric ? 'ja' : 'nee'}}
+    - **{{ __('stakeholder.faith_or_belief') }}**: {{ $stakeholder->faith_or_belief ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.genetic') }}**: {{ $stakeholder->genetic ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.health') }}**: {{ $stakeholder->health ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.political_attitude') }}**: {{ $stakeholder->political_attitude ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.race_or_ethnicity') }}**: {{ $stakeholder->race_or_ethnicity ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.sexual_life') }}**: {{ $stakeholder->sexual_life ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.trade_association_membership') }}**: {{ $stakeholder->trade_association_membership ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.special_collected_data_explanation') }}**: {!! Str::toSingleLineEscapedString($stakeholder->special_collected_data_explanation, '-') !!}
+  - **{{ __('stakeholder.sensitive_data') }}**
+    - **{{ __('stakeholder.criminal_law') }}**: {{ $stakeholder->criminal_law ? 'ja' : 'nee' }}
+    - **{{ __('stakeholder.citizen_service_numbers') }}**: {{ $stakeholder->citizen_service_numbers ? 'ja' : 'nee' }}
+  - **{{ __('stakeholder_data_item.model_plural') }}**
+@foreach($stakeholder->stakeholderDataItems as $stakeholderDataItem)
+    - **{{ __('general.description') }}**: {!! Str::toSingleLineEscapedString($stakeholderDataItem->description, '-') !!}
+      - **{{ __('stakeholder_data_item.collection_purpose') }}**: {!! Str::toSingleLineEscapedString($stakeholderDataItem->collection_purpose, '-') !!}
+      - **{{ __('stakeholder_data_item.retention_period') }}**: {!! Str::toSingleLineEscapedString($stakeholderDataItem->retention_period, '-') !!}
+      - **{{ __('stakeholder_data_item.source_description') }}**: {!! Str::toSingleLineEscapedString($stakeholderDataItem->source_description, '-') !!}
+      - **{{ __('stakeholder_data_item.is_stakeholder_mandatory') }}**: {{ $stakeholderDataItem->is_stakeholder_mandatory ? 'ja' : 'nee' }}
+      - **{{ __('stakeholder_data_item.stakeholder_consequences') }}**: {!! Str::toSingleLineEscapedString($stakeholderDataItem->stakeholder_consequences, '-') !!}
+@endforeach
 @empty
 - Geen
 @endforelse
@@ -113,15 +154,6 @@
 @empty
 - Geen
 @endforelse
-
-## {{ __('wpg_processing_record.step_categories_involved') }}
-
-- **{{ __('wpg_processing_record.suspects') }}**: {{ $record->suspects ? 'ja' : 'nee' }}
-- **{{ __('wpg_processing_record.victims') }}**: {{ $record->victims ? 'ja' : 'nee' }}
-- **{{ __('wpg_processing_record.convicts') }}**: {{ $record->convicts ? 'ja' : 'nee' }}
-- **{{ __('wpg_processing_record.police_justice') }}**: {{ $record->police_justice ? 'ja' : 'nee' }}
-- **{{ __('wpg_processing_record.third_parties') }}**: {{ $record->third_parties ? 'ja' : 'nee' }}
-- **{{ __('wpg_processing_record.third_party_explanation') }}**: {!! Str::toSingleLineEscapedString($record->third_party_explanation, '-') !!}
 
 ## {{ __('wpg_processing_record.step_publish') }}
 

@@ -7,7 +7,7 @@ return [
     'model_plural' => 'Verwerkingen AVG Verwerker',
     'table_empty_heading' => 'Geen Verwerkingen AVG Verwerkers',
 
-    'step_processing_name' => 'Naam verwerking',
+    'step_processing_name' => 'Algemene informatie',
     'step_responsible' => 'Verwerkingsverantwoordelijke',
     'step_processor' => 'Subverwerker',
     'step_categories' => 'Categorie',

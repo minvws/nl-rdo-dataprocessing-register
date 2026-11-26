@@ -7,6 +7,7 @@ namespace App\Filament\Resources\PersonalSnapshotApprovalResource;
 use App\Collections\SnapshotCollection;
 use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Facades\Authentication;
+use App\Facades\Snapshot as SnapshotFacade;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\SnapshotSourceTypeColumn;
 use App\Filament\Tables\Columns\SnapshotStateColumn;
@@ -90,24 +91,22 @@ class PersonalSnapshotApprovalResourceTable
                     ->label(__('snapshot_approval.approve'))
                     ->color('success')
                     ->requiresConfirmation()
+                    ->modalHeading(__('snapshot_approval.bulk_approve_confirm_heading'))
+                    ->modalDescription(__('snapshot_approval.bulk_approve_confirm_description'))
+                    ->modalSubmitActionLabel(__('snapshot_approval.approve_submit'))
                     ->deselectRecordsAfterCompletion()
                     ->action(static function (SnapshotCollection $records, SnapshotApprovalService $snapshotApprovalService): void {
                         $records->each(static function (Snapshot $snapshot) use ($snapshotApprovalService): void {
-                            /** @var SnapshotApproval $snapshotApproval */
-                            $snapshotApproval = $snapshot->snapshotApprovals()
-                                ->firstOrCreate([
-                                    'assigned_to' => Authentication::user()->id,
-                                ]);
-                            $snapshotApprovalService->setStatus(
+                            $snapshotApprovalService->sign(
+                                $snapshot,
                                 Authentication::user(),
-                                $snapshotApproval,
                                 SnapshotApprovalStatus::APPROVED,
                             );
                         });
                     }),
             ])
             ->checkIfRecordIsSelectableUsing(static function (Snapshot $record): bool {
-                return $record->snapshotApprovals()
+                return SnapshotFacade::canBeSigned($record) && $record->snapshotApprovals()
                     ->where('assigned_to', Authentication::user()->id)
                     ->whereNot('status', SnapshotApprovalStatus::signed())
                     ->exists();

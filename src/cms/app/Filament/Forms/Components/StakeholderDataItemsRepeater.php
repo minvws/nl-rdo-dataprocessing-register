@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Forms\Components;
 
 use App\Facades\Authentication;
+use App\Filament\Forms\Components\Repeater\ConfirmRepeaterItemDelete;
 use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -36,9 +36,7 @@ class StakeholderDataItemsRepeater extends Repeater
                 return $state['description'];
             })
             ->addActionLabel(__('stakeholder_data_item.add_action_label'))
-            ->deleteAction(static function (Action $action) {
-                return $action->requiresConfirmation();
-            });
+            ->deleteAction(ConfirmRepeaterItemDelete::configure(...));
     }
 
     /**

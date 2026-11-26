@@ -14,7 +14,6 @@ it('has the correct content', function (): void {
     $link = ViewSnapshot::getUrl([
         'record' => $snapshot,
         'tenant' => $snapshot->organisation,
-        'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_INFO),
     ]);
 
     $mailable->assertHasSubject(

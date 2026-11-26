@@ -14,7 +14,6 @@ it('has the correct content', function (): void {
     $link = ViewSnapshot::getUrl([
         'record' => $snapshotApproval->snapshot,
         'tenant' => $snapshotApproval->snapshot->organisation,
-        'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_APPROVAL),
     ]);
 
     $status = __(sprintf('snapshot_approval_status.%s', $snapshotApproval->status->value));

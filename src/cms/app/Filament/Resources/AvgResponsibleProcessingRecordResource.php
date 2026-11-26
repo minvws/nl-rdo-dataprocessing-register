@@ -38,7 +38,6 @@ use function __;
  */
 class AvgResponsibleProcessingRecordResource extends Resource
 {
-    protected static bool $hasNavigationBadge = true;
     protected static ?string $model = AvgResponsibleProcessingRecord::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
     protected static ?int $navigationSort = 1;

@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AlgorithmRecordResource;
 
+use App\Filament\Infolists\Components\CheckboxEntry;
 use App\Filament\Infolists\Components\DateEntry;
 use App\Filament\Infolists\Components\EntityNumberEntry;
 use App\Filament\Infolists\Components\ParentSelectEntry;
-use App\Filament\Infolists\Components\Section\InformationBlockSection;
 use App\Filament\Infolists\Components\SelectMultipleEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
+use App\Models\Algorithm\AlgorithmRecord;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Section;
 
 use function __;
 
@@ -28,6 +30,25 @@ class AlgorithmRecordResourceInfolistSchemas
                 ->label(__('general.name')),
             TextareaEntry::make('description')
                 ->label(__('algorithm_record.description')),
+            Section::make(__('algorithm_record.type'))
+                ->columns(3)
+                ->schema([
+                    CheckboxEntry::make('type_algorithm')
+                        ->label(__('algorithm_record.type_algorithm')),
+                    CheckboxEntry::make('type_ai_system')
+                        ->label(__('algorithm_record.type_ai_system')),
+                    TextareaEntry::make('type_explanation')
+                        ->label(__('algorithm_record.type_explanation'))
+                        ->columnSpanFull(),
+                ]),
+            TextareaEntry::make('process')
+                ->label(__('algorithm_record.process')),
+            TextareaEntry::make('process_influence')
+                ->label(__('algorithm_record.process_influence')),
+            TextEntry::make('meta_owner_algorithm')
+                ->label(__('algorithm_record.meta_owner_algorithm')),
+            TextEntry::make('meta_product_owner_algorithm')
+                ->label(__('algorithm_record.meta_product_owner_algorithm')),
             TextEntry::make('algorithmTheme.name')
                 ->label(__('algorithm_record.theme')),
             TextEntry::make('algorithmStatus.name')
@@ -36,19 +57,17 @@ class AlgorithmRecordResourceInfolistSchemas
                 ->label(__('algorithm_record.start_date')),
             DateEntry::make('end_date')
                 ->label(__('algorithm_record.end_date')),
-            TextEntry::make('contact_data')
-                ->label(__('algorithm_record.contact_data')),
-            TextEntry::make('public_page_link')
-                ->label(__('algorithm_record.public_page_link')),
+            Section::make(__('algorithm_record.contact'))
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('contact_data')
+                        ->label(__('algorithm_record.contact_data')),
+                    TextEntry::make('public_page_link')
+                        ->label(__('algorithm_record.public_page_link')),
+                ]),
             TextEntry::make('algorithmPublicationCategory.name')
                 ->label(__('algorithm_record.publication_category')),
-            TextEntry::make('source_link')
-                ->label(__('algorithm_record.source_link')),
             ParentSelectEntry::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_processing_name_title'),
-                __('information_blocks.algorithm_record.step_processing_name_info'),
-            ),
         ];
     }
 
@@ -78,10 +97,6 @@ class AlgorithmRecordResourceInfolistSchemas
                 ->label(__('algorithm_record.resp_impact_test_links')),
             TextareaEntry::make('resp_impact_tests_description')
                 ->label(__('algorithm_record.resp_impact_tests_description')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_responsible_use_title'),
-                __('information_blocks.algorithm_record.step_responsible_use_info'),
-            ),
         ];
     }
 
@@ -101,10 +116,6 @@ class AlgorithmRecordResourceInfolistSchemas
                 ->label(__('algorithm_record.oper_supplier')),
             TextEntry::make('oper_source_code_link')
                 ->label(__('algorithm_record.oper_source_code_link')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_mechanics_title'),
-                __('information_blocks.algorithm_record.step_mechanics_info'),
-            ),
         ];
     }
 
@@ -124,16 +135,10 @@ class AlgorithmRecordResourceInfolistSchemas
                 ->label(__('algorithm_record.meta_source_id')),
             TextareaEntry::make('meta_tags')
                 ->label(__('algorithm_record.meta_tags')),
+            TextEntry::make('source_link')
+                ->label(__('algorithm_record.source_link')),
             DateEntry::make('meta_date_of_development')
                 ->label(__('algorithm_record.meta_date_of_development')),
-            TextEntry::make('meta_owner_algorithm')
-                ->label(__('algorithm_record.meta_owner_algorithm')),
-            TextEntry::make('meta_product_owner_algorithm')
-                ->label(__('algorithm_record.meta_product_owner_algorithm')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_meta_title'),
-                __('information_blocks.algorithm_record.step_meta_info'),
-            ),
         ];
     }
 
@@ -143,13 +148,32 @@ class AlgorithmRecordResourceInfolistSchemas
     public static function getImpact(): array
     {
         return [
-            self::makeTextEntry('impact_with_consequences'),
-            self::makeTextEntry('impact_more_algorithms_applied'),
-            self::makeTextEntry('impact_effect_on_outcome'),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_impact_title'),
-                __('information_blocks.algorithm_record.step_impact_info'),
-            ),
+            Section::make(__('algorithm_record.risk_ai_system'))
+                ->schema([
+                    self::makeTextEntry('risk_high_risk_ai_system'),
+                    TextareaEntry::make('risk_high_risk_ai_system_explanation')
+                        ->label(__('algorithm_record.risk_high_risk_ai_system_explanation')),
+                    self::makeTextEntry('risk_transparency_obligations'),
+                    TextareaEntry::make('risk_transparency_obligations_explanation')
+                        ->label(__('algorithm_record.risk_transparency_obligations_explanation')),
+                ]),
+            Section::make(__('algorithm_record.risk_algorithm'))
+                ->schema([
+                    self::makeTextEntry('impact_with_consequences'),
+                    TextareaEntry::make('impact_with_consequences_explanation')
+                        ->label(__('algorithm_record.impact_with_consequences_explanation')),
+                    self::makeTextEntry('impact_more_algorithms_applied'),
+                    TextareaEntry::make('impact_more_algorithms_applied_explanation')
+                        ->label(__('algorithm_record.impact_more_algorithms_applied_explanation')),
+                    self::makeTextEntry('impact_effect_on_outcome'),
+                    TextareaEntry::make('impact_effect_on_outcome_explanation')
+                        ->label(__('algorithm_record.impact_effect_on_outcome_explanation')),
+                    TextEntry::make('impactful')
+                        ->label(__('algorithm_record.impactful'))
+                        ->state(static fn (AlgorithmRecord $record): string => $record->isImpactful()
+                            ? __('general.yes')
+                            : __('general.no')),
+                ]),
         ];
     }
 
@@ -160,10 +184,6 @@ class AlgorithmRecordResourceInfolistSchemas
     {
         return [
             self::makeTextEntry('validation_answers_checked_by_product_owner'),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_validation_title'),
-                __('information_blocks.algorithm_record.step_validation_info'),
-            ),
         ];
     }
 
@@ -175,10 +195,6 @@ class AlgorithmRecordResourceInfolistSchemas
         return [
             SelectMultipleEntry::make('documents.name')
                 ->label(__('document.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.algorithm_record.step_attachments_title'),
-                __('information_blocks.algorithm_record.step_attachments_info'),
-            ),
         ];
     }
 

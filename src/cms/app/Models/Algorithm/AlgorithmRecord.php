@@ -27,6 +27,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+use function array_all;
+use function in_array;
+
 /**
  * @property ?UuidInterface $algorithm_theme_id
  * @property ?UuidInterface $algorithm_status_id
@@ -37,6 +40,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $description
  * @property string|null $start_date
  * @property string|null $end_date
+ * @property bool|null $type_algorithm
+ * @property bool|null $type_ai_system
+ * @property string|null $type_explanation
+ * @property string|null $process
+ * @property string|null $process_influence
  * @property string|null $contact_data
  * @property string|null $source_link
  * @property string|null $public_page_link
@@ -64,9 +72,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $meta_date_of_development
  * @property string|null $meta_owner_algorithm
  * @property string|null $meta_product_owner_algorithm
+ * @property bool|null $risk_high_risk_ai_system
+ * @property string|null $risk_high_risk_ai_system_explanation
+ * @property bool|null $risk_transparency_obligations
+ * @property string|null $risk_transparency_obligations_explanation
  * @property bool|null $impact_with_consequences
  * @property bool|null $impact_more_algorithms_applied
  * @property bool|null $impact_effect_on_outcome
+ * @property string|null $impact_with_consequences_explanation
+ * @property string|null $impact_more_algorithms_applied_explanation
+ * @property string|null $impact_effect_on_outcome_explanation
  * @property bool|null $validation_answers_checked_by_product_owner
  * @property CarbonImmutable|null $public_from
  *
@@ -100,6 +115,11 @@ class AlgorithmRecord extends Model implements Cloneable, EntityNumerable, Snaps
 
         'name',
         'description',
+        'type_algorithm',
+        'type_ai_system',
+        'type_explanation',
+        'process',
+        'process_influence',
         'start_date',
         'end_date',
         'contact_data',
@@ -132,10 +152,17 @@ class AlgorithmRecord extends Model implements Cloneable, EntityNumerable, Snaps
         'meta_date_of_development',
         'meta_owner_algorithm',
         'meta_product_owner_algorithm',
+        'risk_high_risk_ai_system',
+        'risk_high_risk_ai_system_explanation',
+        'risk_transparency_obligations',
+        'risk_transparency_obligations_explanation',
 
         'impact_with_consequences',
         'impact_more_algorithms_applied',
         'impact_effect_on_outcome',
+        'impact_with_consequences_explanation',
+        'impact_more_algorithms_applied_explanation',
+        'impact_effect_on_outcome_explanation',
         'validation_answers_checked_by_product_owner',
     ];
 
@@ -147,7 +174,11 @@ class AlgorithmRecord extends Model implements Cloneable, EntityNumerable, Snaps
             'algorithm_publication_category_id' => UuidCast::class,
             'algorithm_meta_schema_id' => UuidCast::class,
             'public_from' => 'datetime',
+            'type_algorithm' => 'boolean',
+            'type_ai_system' => 'boolean',
             'meta_date_of_development' => 'date',
+            'risk_transparency_obligations' => 'boolean',
+            'risk_high_risk_ai_system' => 'boolean',
             'impact_with_consequences' => 'boolean',
             'impact_more_algorithms_applied' => 'boolean',
             'impact_effect_on_outcome' => 'boolean',
@@ -185,5 +216,25 @@ class AlgorithmRecord extends Model implements Cloneable, EntityNumerable, Snaps
     public function algorithmMetaSchema(): BelongsTo
     {
         return $this->belongsTo(AlgorithmMetaSchema::class, 'algorithm_meta_schema_id');
+    }
+
+    public static function impactAnswersAreAllYes(
+        mixed $withConsequences,
+        mixed $moreAlgorithmsApplied,
+        mixed $effectOnOutcome,
+    ): bool {
+        return array_all(
+            [$withConsequences, $moreAlgorithmsApplied, $effectOnOutcome],
+            static fn (mixed $answer): bool => in_array($answer, [true, 1, '1'], true),
+        );
+    }
+
+    public function isImpactful(): bool
+    {
+        return self::impactAnswersAreAllYes(
+            $this->impact_with_consequences,
+            $this->impact_more_algorithms_applied,
+            $this->impact_effect_on_outcome,
+        );
     }
 }

@@ -7,6 +7,7 @@ namespace App\Enums\Snapshot;
 use Filament\Support\Contracts\HasLabel;
 
 use function __;
+use function in_array;
 use function sprintf;
 
 enum SnapshotApprovalStatus: string implements HasLabel
@@ -18,6 +19,11 @@ enum SnapshotApprovalStatus: string implements HasLabel
     public function getLabel(): string
     {
         return __(sprintf('snapshot_approval_status.%s', $this->value));
+    }
+
+    public function isSigned(): bool
+    {
+        return in_array($this, self::signed(), true);
     }
 
     /**

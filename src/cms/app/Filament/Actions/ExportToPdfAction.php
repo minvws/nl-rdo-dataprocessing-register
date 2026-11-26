@@ -24,6 +24,7 @@ class ExportToPdfAction extends Action
     {
         return parent::make($name)
             ->label(__('snapshot.export_to_pdf'))
+            ->color('gray')
             ->visible(static function (Snapshot $record): bool {
                 return $record->snapshotData !== null;
             })

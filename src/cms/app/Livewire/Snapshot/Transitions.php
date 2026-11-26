@@ -43,6 +43,8 @@ class Transitions extends Component implements HasActions, HasForms, HasTable
                     ->sortable(false)
                     ->toggleable(false),
             ])
+            ->heading(__('snapshot.history_transitions'))
+            ->emptyStateHeading(__('snapshot_transition.table_empty_heading'))
             ->paginated(false);
     }
 

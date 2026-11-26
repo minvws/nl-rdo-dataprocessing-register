@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
+use App\Models\Stakeholder;
+use App\Models\StakeholderDataItem;
 use App\Models\Wpg\WpgGoal;
 use App\Models\Wpg\WpgProcessingRecord;
 use App\Models\Wpg\WpgProcessingRecordService;
@@ -70,6 +72,8 @@ it('can generate private markdown', function (): void {
         ->hasAttached($wpgProcessingRecord)
         ->create([
             'description' => 'Velit eius itaque distinctio tempore. Quam commodi a minus cumque placeat voluptatem impedit et.',
+            'article_2' => true,
+            'article_5' => false,
             'article_8' => true,
             'article_9' => false,
             'article_10_1a' => true,
@@ -80,6 +84,33 @@ it('can generate private markdown', function (): void {
             'article_13_2' => false,
             'article_13_3' => true,
             'explanation' => 'Quam commodi a minus cumque placeat voluptatem impedit et.',
+        ]);
+
+    $stakeholder = Stakeholder::factory()
+        ->hasAttached($wpgProcessingRecord)
+        ->create([
+            'description' => 'Verdachten',
+            'biometric' => false,
+            'faith_or_belief' => false,
+            'genetic' => false,
+            'health' => true,
+            'political_attitude' => false,
+            'race_or_ethnicity' => false,
+            'sexual_life' => false,
+            'trade_association_membership' => false,
+            'special_collected_data_explanation' => 'Medische gegevens bij aanhouding.',
+            'criminal_law' => true,
+            'citizen_service_numbers' => true,
+        ]);
+    StakeholderDataItem::factory()
+        ->hasAttached($stakeholder)
+        ->create([
+            'description' => 'Naam en adres',
+            'collection_purpose' => 'Opsporing',
+            'retention_period' => '5 jaar na afsluiten onderzoek',
+            'source_description' => 'Proces-verbaal',
+            'is_stakeholder_mandatory' => false,
+            'stakeholder_consequences' => null,
         ]);
 
     $snapshot = Snapshot::factory()

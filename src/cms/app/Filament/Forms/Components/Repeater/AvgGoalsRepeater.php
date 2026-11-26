@@ -7,7 +7,6 @@ namespace App\Filament\Forms\Components\Repeater;
 use App\Facades\Authentication;
 use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -36,9 +35,7 @@ class AvgGoalsRepeater extends Repeater
                 return $state['goal'];
             })
             ->addActionLabel(__('avg_goal.add_action_label'))
-            ->deleteAction(static function (Action $action): Action {
-                return $action->requiresConfirmation();
-            });
+            ->deleteAction(ConfirmRepeaterItemDelete::configure(...));
     }
 
     /**

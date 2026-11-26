@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Enums\RegisterLayout;
-use App\Filament\RelationManagers\SnapshotsRelationManager;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\ViewAvgResponsibleProcessingRecord;
+use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
+use App\Models\FgRemark;
 use App\Models\Snapshot;
 use App\Models\States\Snapshot\Established;
+use App\Models\States\Snapshot\InReview;
 use App\Models\StaticWebsiteCheck;
 use App\Models\StaticWebsiteSnapshotEntry;
 use App\Services\DateFormatService;
@@ -32,10 +34,99 @@ it('can load the page with all layouts', function (RegisterLayout $registerLayou
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
-it('can create a snapshot', function (): void {
+it('shows the step title above each step', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => RegisterLayout::STEPS]);
+
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentUser($user)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('view', [
+            'record' => $avgResponsibleProcessingRecord,
+        ]))
+        ->assertSeeHtml(__('avg_responsible_processing_record.step_responsible') . '</h2>');
+});
+
+it('shows the same step status as the edit page', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => RegisterLayout::STEPS]);
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    $getStepStatuses = static function (string $html): array {
+        preg_match_all('/fi-fo-wizard-header-step-icon-ctn.*?<span class="sr-only">(.*?)<\/span>/s', $html, $matches);
+
+        return $matches[1];
+    };
+
+    $this->asFilamentUser($user);
+    $viewStatuses = $getStepStatuses($this->get(AvgResponsibleProcessingRecordResource::getUrl('view', [
+        'record' => $avgResponsibleProcessingRecord,
+    ]))->getContent());
+    $editStatuses = $getStepStatuses($this->get(AvgResponsibleProcessingRecordResource::getUrl('edit', [
+        'record' => $avgResponsibleProcessingRecord,
+    ]))->getContent());
+
+    expect($viewStatuses)
+        ->toHaveCount(15)
+        ->toBe($editStatuses)
+        ->toContain(__('general.step_status.complete'));
+});
+
+it('lists the versions with a link to each version', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
+        ->create();
+    $established = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['state' => Established::class, 'version' => 1]);
+    $inReview = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['state' => InReview::class, 'version' => 2]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $avgResponsibleProcessingRecord]))
+        ->assertSuccessful()
+        ->assertSeeInOrder([
+            __('snapshot.model_plural'),
+            ViewSnapshot::getUrl(['record' => $inReview]),
+            __('snapshot.version_number', ['version' => 2]),
+            ViewSnapshot::getUrl(['record' => $established]),
+            __('snapshot.version_number', ['version' => 1]),
+        ], false);
+});
+
+it('shows the fg remark as text instead of an editable field', function (?string $body): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    if ($body !== null) {
+        FgRemark::factory()
+            ->for($avgResponsibleProcessingRecord, 'avgResponsibleProcessingRecord')
+            ->create(['body' => $body]);
+    }
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $avgResponsibleProcessingRecord]))
+        ->assertSuccessful()
+        ->assertSee($body ?? __('general.fg_remarks_empty'))
+        ->assertDontSee(__('general.fg_remarks_save'));
+})->with([
+    'with a remark' => ['Opmerking van de FG'],
+    'without a remark' => [null],
+]);
+
+it('can create the first snapshot', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
         ->create();
 
     expect($avgResponsibleProcessingRecord->snapshots->count())
@@ -43,9 +134,9 @@ it('can create a snapshot', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewAvgResponsibleProcessingRecord::class, ['record' => $avgResponsibleProcessingRecord->id])
-        ->callAction('snapshot_create')
+        ->callAction('snapshot_create_first')
         ->assertNotified(__('snapshot.created'))
-        ->assertDispatched(SnapshotsRelationManager::REFRESH_TABLE_EVENT);
+        ->assertRedirect();
 
     expect($avgResponsibleProcessingRecord->refresh()->snapshots->count())
         ->toBe(1);

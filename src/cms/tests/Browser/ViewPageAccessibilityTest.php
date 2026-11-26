@@ -22,6 +22,6 @@ it('has no accessibility issues', function (): void {
 
     $this->loginAs($user, $url)
         ->assertPathIs($url)
-        ->assertScript('document.querySelectorAll(".fi-tabs").length > 0')
+        ->assertScript('document.querySelectorAll(".fi-sc-wizard, .fi-section").length > 0')
         ->assertScript($this->wcagViolations(), '');
 });

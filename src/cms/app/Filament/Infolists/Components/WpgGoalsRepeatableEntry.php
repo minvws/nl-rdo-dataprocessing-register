@@ -18,6 +18,10 @@ class WpgGoalsRepeatableEntry extends RepeatableEntry
             ->schema([
                 TextareaEntry::make('description')
                     ->label(__('wpg_goal.description')),
+                ToggleEntry::make('article_2')
+                    ->label(__('wpg_goal.article_2')),
+                ToggleEntry::make('article_5')
+                    ->label(__('wpg_goal.article_5')),
                 ToggleEntry::make('article_8')
                     ->label(__('wpg_goal.article_8')),
                 ToggleEntry::make('article_9')

@@ -9,6 +9,8 @@ return [
     'add_action_label' => 'Doel toevoegen',
 
     'description' => 'Omschrijving',
+    'article_2' => 'Art. 2: Reikwijdte',
+    'article_5' => 'Art. 5: Bijzondere categorieën van politiegegevens',
     'article_8' => 'Art. 8: Uitvoering dagelijkse politietaak (signaalafhandeling)',
     'article_9' => 'Art. 9: Onderzoek i.v.m. handhaving rechtsorde',
     'article_10_1a' => 'Art. 10, lid 1a: Register zware criminaliteit',

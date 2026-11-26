@@ -11,7 +11,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailables\Content;
 
 use function __;
-use function sprintf;
 
 class ApprovalRequest extends Mailable
 {
@@ -25,7 +24,6 @@ class ApprovalRequest extends Mailable
         $this->link = ViewSnapshot::getUrl([
             'record' => $snapshot,
             'tenant' => $snapshot->organisation,
-            'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_INFO),
         ]);
     }
 

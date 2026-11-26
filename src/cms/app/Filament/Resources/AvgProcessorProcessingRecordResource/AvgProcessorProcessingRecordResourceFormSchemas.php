@@ -10,11 +10,12 @@ use App\Filament\Forms\Components\PeriodicReviewField;
 use App\Filament\Forms\Components\Radio\CoreEntityDataCollectionSource;
 use App\Filament\Forms\Components\RemarksField;
 use App\Filament\Forms\Components\Repeater\AvgGoalsRepeater;
-use App\Filament\Forms\Components\Section\InformationBlockSection;
 use App\Filament\Forms\Components\Select\ParentSelect;
+use App\Filament\Forms\Components\Select\PrioritySelect;
 use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
 use App\Filament\Forms\Components\SelectMultipleWithLookup;
 use App\Filament\Forms\Components\StakeholdersRepeater;
+use App\Filament\Forms\Components\StepIntro;
 use App\Filament\Forms\Components\TagsInput;
 use App\Filament\Forms\Components\TextInput\EntityNumber;
 use App\Filament\Forms\Components\TextInput\ImportNumber;
@@ -49,6 +50,9 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getProcessingName(): array
     {
         return [
+            StepIntro::make(
+                extraInfo: __('information_blocks.avg_processor_processing_record.step_processing_name_extra_info'),
+            ),
             Grid::make()
                 ->schema([
                     EntityNumber::make(),
@@ -56,6 +60,7 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 ]),
             TextInput::make('name')
                 ->label(__('processing_record.name'))
+                ->helperText(__('processing_record.help_name'))
                 ->required()
                 ->maxLength(255),
             CoreEntityDataCollectionSource::make(),
@@ -68,13 +73,9 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 ->label(__('avg_processor_processing_record_service.model_singular')),
             TagsInput::make(),
             PeriodicReviewField::make(),
+            PrioritySelect::make(),
             ParentSelect::make()
                 ->hintIcon('heroicon-o-information-circle', __('general.parent_hint_icon_text')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_processing_name_title'),
-                __('information_blocks.avg_processor_processing_record.step_processing_name_info'),
-                __('information_blocks.avg_processor_processing_record.step_processing_name_extra_info'),
-            ),
         ];
     }
 
@@ -84,6 +85,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getResponsible(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_responsible_info'),
+                __('information_blocks.avg_processor_processing_record.step_responsible_extra_info'),
+            ),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'responsible_id',
                 'responsibles',
@@ -93,11 +98,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
             )
                 ->label(__('responsible.model_plural'))
                 ->required(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_responsible_title'),
-                __('information_blocks.avg_processor_processing_record.step_responsible_info'),
-                __('information_blocks.avg_processor_processing_record.step_responsible_extra_info'),
-            ),
         ];
     }
 
@@ -107,6 +107,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getProcessors(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_processor_info'),
+                __('information_blocks.avg_processor_processing_record.step_processor_extra_info'),
+            ),
             Toggle::make('has_processors')
                 ->label(__('avg_processor_processing_record.has_subprocessors'))
                 ->default(false)
@@ -116,16 +120,11 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 'processors',
                 'processors',
                 Processor::class,
-                ProcessorResourceForm::getSchema(),
+                ProcessorResourceForm::getSchema(...),
                 'name',
             )
                 ->label(__('avg_processor_processing_record.subprocessors'))
                 ->visible(FormHelper::isFieldEnabled('has_processors')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_processor_title'),
-                __('information_blocks.avg_processor_processing_record.step_processor_info'),
-                __('information_blocks.avg_processor_processing_record.step_processor_extra_info'),
-            ),
         ];
     }
 
@@ -135,6 +134,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getReceiver(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_receiver_info'),
+                __('information_blocks.avg_processor_processing_record.step_receiver_extra_info'),
+            ),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'receivers',
                 'receivers',
@@ -143,11 +146,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 'description',
             )
                 ->label(__('receiver.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_receiver_title'),
-                __('information_blocks.avg_processor_processing_record.step_receiver_info'),
-                __('information_blocks.avg_processor_processing_record.step_receiver_extra_info'),
-            ),
         ];
     }
 
@@ -157,17 +155,16 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getProcessingGoal(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_processing_goal_info'),
+                __('information_blocks.avg_processor_processing_record.step_processing_goal_extra_info'),
+            ),
             Toggle::make('has_goal')
                 ->label(__('avg_processor_processing_record.has_goal'))
                 ->default(false)
                 ->live(),
             AvgGoalsRepeater::make()
                 ->visible(FormHelper::isFieldEnabled('has_goal')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_processing_goal_title'),
-                __('information_blocks.avg_processor_processing_record.step_processing_goal_info'),
-                __('information_blocks.avg_processor_processing_record.step_processing_goal_extra_info'),
-            ),
         ];
     }
 
@@ -177,6 +174,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getInvolvedData(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_stakeholder_data_info'),
+                __('information_blocks.avg_processor_processing_record.step_stakeholder_data_extra_info'),
+            ),
             Toggle::make('has_involved')
                 ->label(__('avg_processor_processing_record.has_involved'))
                 ->default(false)
@@ -185,11 +186,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
 
             StakeholdersRepeater::make()
                 ->visible(FormHelper::isFieldEnabled('has_involved')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_stakeholder_data_title'),
-                __('information_blocks.avg_processor_processing_record.step_stakeholder_data_info'),
-                __('information_blocks.avg_processor_processing_record.step_stakeholder_data_extra_info'),
-            ),
         ];
     }
 
@@ -199,6 +195,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getDecisionMaking(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_decision_making_info'),
+                __('information_blocks.avg_processor_processing_record.step_decision_making_extra_info'),
+            ),
             Toggle::make('decision_making')
                 ->label(__('avg_processor_processing_record.decision_making'))
                 ->default(false)
@@ -216,11 +216,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                         ->required(FormHelper::isFieldEnabled('decision_making'))
                         ->label(__('avg_processor_processing_record.importance_consequences')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_decision_making_title'),
-                __('information_blocks.avg_processor_processing_record.step_decision_making_info'),
-                __('information_blocks.avg_processor_processing_record.step_decision_making_extra_info'),
-            ),
         ];
     }
 
@@ -230,6 +225,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getSystem(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_system_info'),
+                __('information_blocks.avg_processor_processing_record.step_system_extra_info'),
+            ),
             Toggle::make('has_systems')
                 ->helperText(__('avg_processor_processing_record.help_has_systems'))
                 ->label(__('avg_processor_processing_record.has_systems'))
@@ -240,17 +239,12 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 'systems',
                 'systems',
                 System::class,
-                SystemResourceForm::getSchema(),
+                SystemResourceForm::getSchema(...),
                 'description',
             )
                 ->label(__('system.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_systems')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_system_title'),
-                __('information_blocks.avg_processor_processing_record.step_system_info'),
-                __('information_blocks.avg_processor_processing_record.step_system_extra_info'),
-            ),
         ];
     }
 
@@ -260,6 +254,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getSecurity(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_security_info'),
+                __('information_blocks.avg_processor_processing_record.step_security_extra_info'),
+            ),
             Toggle::make('has_security')
                 ->helperText(__('avg_processor_processing_record.help_has_security'))
                 ->label(__('avg_processor_processing_record.has_security'))
@@ -292,11 +290,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                                 ->visible(FormHelper::isFieldEnabled('has_pseudonymization')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_security_title'),
-                __('information_blocks.avg_processor_processing_record.step_security_info'),
-                __('information_blocks.avg_processor_processing_record.step_security_extra_info'),
-            ),
         ];
     }
 
@@ -306,6 +299,10 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getPassthrough(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.avg_processor_processing_record.step_passthrough_info'),
+                __('information_blocks.avg_processor_processing_record.step_passthrough_extra_info'),
+            ),
             Toggle::make('outside_eu')
                 ->helperText(__('avg_processor_processing_record.help_outside_eu'))
                 ->label(__('avg_processor_processing_record.outside_eu'))
@@ -330,11 +327,6 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                     Textarea::make('outside_eu_description')
                         ->label(__('avg_processor_processing_record.outside_eu_description')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_passthrough_title'),
-                __('information_blocks.avg_processor_processing_record.step_passthrough_info'),
-                __('information_blocks.avg_processor_processing_record.step_passthrough_extra_info'),
-            ),
         ];
     }
 
@@ -344,14 +336,13 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getGebPia(): array
     {
         return [
-            Toggle::make('geb_pia')
-                ->label(__('avg_processor_processing_record.geb_pia'))
-                ->helperText(__('avg_processor_processing_record.help_geb_pia')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_geb_dpia_title'),
+            StepIntro::make(
                 __('information_blocks.avg_processor_processing_record.step_geb_dpia_info'),
                 __('information_blocks.avg_processor_processing_record.step_geb_dpia_extra_info'),
             ),
+            Toggle::make('geb_pia')
+                ->label(__('avg_processor_processing_record.geb_pia'))
+                ->helperText(__('avg_processor_processing_record.help_geb_pia')),
         ];
     }
 
@@ -361,11 +352,8 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     public static function getContactPerson(): array
     {
         return [
+            StepIntro::make(__('information_blocks.avg_processor_processing_record.step_contact_person_info')),
             ProcessingRecordContactPersons::makeGroup(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_contact_person_title'),
-                __('information_blocks.avg_processor_processing_record.step_contact_person_info'),
-            ),
         ];
     }
 
@@ -382,11 +370,8 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 DocumentResourceForm::getSchema(),
                 'name',
             )
-                ->label(__('document.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_attachments_title'),
-                __('information_blocks.avg_processor_processing_record.step_attachments_info'),
-            ),
+                ->label(__('document.model_plural'))
+                ->helperText(__('general.help_documents')),
         ];
     }
 
@@ -397,13 +382,9 @@ class AvgProcessorProcessingRecordResourceFormSchemas
     {
         return [
             RemarksField::make()
+                ->helperText(__('general.help_remarks'))
                 ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addAuthFields())
                 ->mutateRelationshipDataBeforeSaveUsing(FormHelper::addAuthFields()),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.avg_processor_processing_record.step_remarks_title'),
-                __('information_blocks.avg_processor_processing_record.step_remarks_info'),
-                __('information_blocks.avg_processor_processing_record.step_remarks_extra_info'),
-            ),
         ];
     }
 }

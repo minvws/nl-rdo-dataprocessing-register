@@ -29,6 +29,7 @@ class TagsInput extends Select
             ->relationship('tags', 'name', TenantScoped::getAsClosure())
             ->rules([CurrentOrganisation::forModel(Tag::class)])
             ->searchable(['name'])
+            ->preload()
             ->createOptionForm(self::createTagOptionsForm())
             ->createOptionUsing(static function (array $data): string {
                 $tagData = array_merge($data, ['organisation_id' => Authentication::organisation()->id->toString()]);

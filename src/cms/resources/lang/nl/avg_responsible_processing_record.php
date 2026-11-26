@@ -7,7 +7,7 @@ return [
     'model_plural' => 'Verwerkingen AVG Verantwoordelijke',
     'table_empty_heading' => 'Geen Verwerkingen AVG Verantwoordelijke',
 
-    'step_processing_name' => 'Naam verwerking',
+    'step_processing_name' => 'Algemene informatie',
     'step_responsible' => 'Verwerkingsverantwoordelijke',
     'step_processor' => 'Verwerker',
     'step_receiver' => 'Ontvanger',

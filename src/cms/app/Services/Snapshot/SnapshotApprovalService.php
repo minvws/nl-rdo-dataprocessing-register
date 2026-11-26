@@ -14,10 +14,12 @@ use App\Models\SnapshotApprovalLog;
 use App\Models\User;
 use App\Services\User\UserByRoleService;
 use Illuminate\Support\Facades\Mail;
+use Webmozart\Assert\Assert;
 
 class SnapshotApprovalService
 {
     public function __construct(
+        private readonly SnapshotService $snapshotService,
         private readonly UserByRoleService $userByRoleService,
     ) {
     }
@@ -54,7 +56,20 @@ class SnapshotApprovalService
         $snapshotApproval->delete();
     }
 
-    public function setStatus(User $user, SnapshotApproval $snapshotApproval, SnapshotApprovalStatus $status, ?string $notes = null): void
+    public function sign(Snapshot $snapshot, User $user, SnapshotApprovalStatus $status, ?string $notes = null): void
+    {
+        Assert::true($this->snapshotService->canBeSigned($snapshot));
+
+        /** @var SnapshotApproval $snapshotApproval */
+        $snapshotApproval = $snapshot->snapshotApprovals()
+            ->firstOrCreate([
+                'assigned_to' => $user->id,
+            ]);
+
+        $this->setStatus($user, $snapshotApproval, $status, $notes);
+    }
+
+    private function setStatus(User $user, SnapshotApproval $snapshotApproval, SnapshotApprovalStatus $status, ?string $notes = null): void
     {
         $snapshotApproval->status = $status;
         $snapshotApproval->save();

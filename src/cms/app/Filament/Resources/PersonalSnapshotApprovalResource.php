@@ -11,6 +11,7 @@ use App\Filament\NavigationGroups\NavigationGroup;
 use App\Filament\Resources\PersonalSnapshotApprovalResource\Pages\ListPersonalSnapshotApprovalItems;
 use App\Filament\Resources\PersonalSnapshotApprovalResource\PersonalSnapshotApprovalResourceTable;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
+use App\Models\Scopes\OrderByCreatedAtAscScope;
 use App\Models\Snapshot;
 use BackedEnum;
 use Filament\Tables\Table;
@@ -47,6 +48,18 @@ class PersonalSnapshotApprovalResource extends Resource
             ->whereHas('snapshotApprovals', static function (Builder $query): void {
                 $query->where('assigned_to', Authentication::user()->id);
             });
+    }
+
+    /**
+     * @return Builder<Snapshot>
+     */
+    public static function getAttentionQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScope(OrderByCreatedAtAscScope::class)
+            ->whereUnsignedBy(Authentication::user())
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
     }
 
     public static function table(Table $table): Table

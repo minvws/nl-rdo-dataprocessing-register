@@ -4,26 +4,27 @@ declare(strict_types=1);
 
 namespace App\Filament\Actions\SnapshotTransition;
 
-use App\Filament\Forms\Components\NotEstablishedRelatedSnapshotSourcesCallout;
-use App\Models\Contracts\SnapshotSource;
-use App\Models\RelatedSnapshotSource;
+use App\Facades\Snapshot as SnapshotFacade;
+use App\Filament\Infolists\Snapshot\ViewSnapshotSections;
 use App\Models\Snapshot;
 use App\Models\States\SnapshotState;
-use Illuminate\Support\Collection;
 
 class ApproveAction extends SnapshotTransitionAction
 {
     public static function makeForSnapshotState(Snapshot $snapshot, SnapshotState $snapshotState): static
     {
-        return parent::makeForSnapshotState($snapshot, $snapshotState)
+        $action = parent::makeForSnapshotState($snapshot, $snapshotState)
+            ->icon('heroicon-o-check-badge')
             ->schema([
-                NotEstablishedRelatedSnapshotSourcesCallout::makeForSnapshotSources(static function () use ($snapshot): Collection {
-                    return $snapshot->relatedSnapshotSourcesWithoutEstablishedSnapshot()
-                        ->get()
-                        ->map(static function (RelatedSnapshotSource $relatedSnapshotSource): SnapshotSource {
-                            return $relatedSnapshotSource->snapshotSource;
-                        });
-                }),
+                ViewSnapshotSections::approveNotReadyNotice(),
             ]);
+
+        if (SnapshotFacade::isReadyToApprove($snapshot)) {
+            return $action;
+        }
+
+        return $action
+            ->color('warning')
+            ->icon('heroicon-o-exclamation-triangle');
     }
 }

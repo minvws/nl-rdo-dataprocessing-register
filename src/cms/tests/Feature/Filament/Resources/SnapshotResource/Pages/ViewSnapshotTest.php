@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Authorization\Permission;
 use App\Enums\Snapshot\SnapshotApprovalStatus;
+use App\Filament\Resources\ResponsibleResource;
 use App\Filament\Resources\SnapshotResource;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
@@ -19,6 +20,7 @@ use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
 use App\Models\StaticWebsiteSnapshotEntry;
 use App\Models\Wpg\WpgProcessingRecord;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -26,7 +28,7 @@ it('loads the snapshot', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, [
@@ -39,7 +41,7 @@ it('loads the view page', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     SnapshotApproval::factory()
         ->create(['snapshot_id' => $snapshot->id]);
     SnapshotApprovalLog::factory()
@@ -81,7 +83,7 @@ it('displays the snapshot approval count', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     SnapshotApproval::factory([
         'snapshot_id' => $snapshot->id,
         'status' => SnapshotApprovalStatus::APPROVED,
@@ -104,7 +106,7 @@ it('can approve a snapshotApproval', function (): void {
     $user = UserTestHelper::createForOrganisation($organisation);
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     $snapshotApproval = SnapshotApproval::factory()
         ->create([
             'snapshot_id' => $snapshot->id,
@@ -130,7 +132,7 @@ it('can approve a snapshotApproval and view next', function (): void {
     $user = UserTestHelper::createForOrganisation($organisation);
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     $snapshotApproval = SnapshotApproval::factory()
         ->for($snapshot)
         ->for($user, 'assignedTo')
@@ -166,7 +168,7 @@ it('can decline a snapshotApproval', function (): void {
     $user = UserTestHelper::createForOrganisation($organisation);
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     $snapshotApproval = SnapshotApproval::factory()
         ->create([
             'snapshot_id' => $snapshot->id,
@@ -192,7 +194,7 @@ it('can decline a snapshotApproval and view next', function (): void {
     $user = UserTestHelper::createForOrganisation($organisation);
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     $snapshotApproval = SnapshotApproval::factory()
         ->for($snapshot)
         ->for($user, 'assignedTo')
@@ -239,38 +241,61 @@ it('can transition to a new state with all approved', function (): void {
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->callAction('snapshot_transition_to_approved');
+        ->callAction(TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'));
 
     $this->assertDatabaseHas(Snapshot::class, [
         'state' => Approved::$name,
     ]);
 });
 
-it('can transition to a new state with not all approved', function (): void {
+it('reloads the page after a transition', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
         ->create([
             'state' => InReview::class,
         ]);
-    SnapshotApproval::factory()->create([
-        'snapshot_id' => $snapshot->id,
-        'status' => SnapshotApprovalStatus::DECLINED,
-    ]);
-    SnapshotApproval::factory()->create([
-        'snapshot_id' => $snapshot->id,
-        'status' => SnapshotApprovalStatus::APPROVED,
-    ]);
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->callAction('snapshot_transition_to_approved');
+        ->callAction(TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'))
+        ->assertRedirect(ViewSnapshot::getUrl(['record' => $snapshot]));
+});
 
-    $this->assertDatabaseHas(Snapshot::class, [
-        'state' => Approved::$name,
-    ]);
+it('shows the approve button below the version content', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => InReview::class,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionExists(TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'))
+        ->assertActionDoesNotExist('snapshot_transition_to_approved');
+});
+
+it('shows the establish button below the signatures', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => Approved::class,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionExists(
+            TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'),
+        )
+        ->assertActionDoesNotExist('snapshot_transition_to_established');
 });
 
 it('shows the transition button for all states', function (string $currentState, string $expectedState): void {
@@ -285,10 +310,11 @@ it('shows the transition button for all states', function (string $currentState,
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->assertActionExists(sprintf('snapshot_transition_to_%s', $expectedState));
+        ->assertActionExists(
+            TestAction::make(sprintf('snapshot_transition_to_%s', $expectedState))
+                ->schemaComponent('snapshot_properties_actions', 'infolist'),
+        );
 })->with([
-    [InReview::$name, Approved::$name],
-    [Approved::$name, Established::$name],
     [InReview::$name, Obsolete::$name],
     [Approved::$name, Obsolete::$name],
     [Established::$name, Obsolete::$name],
@@ -300,7 +326,7 @@ it('displays approval-data of the current user', function (): void {
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
         ->create([
-            'state' => InReview::class,
+            'state' => Approved::class,
         ]);
     SnapshotApproval::factory()
         ->for($snapshot)
@@ -361,7 +387,7 @@ it('can render the page if snapshot has no snapshot-data', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, [
@@ -374,7 +400,7 @@ it('can render the page if snapshot-data has no public_markdown', function (): v
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
     SnapshotData::factory()
         ->for($snapshot)
         ->create([
@@ -552,7 +578,7 @@ it('can export to pdf', function (): void {
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->callAction('export_to_pdf')
+        ->callAction(TestAction::make('export_to_pdf')->schemaComponent('snapshot_properties_actions', 'infolist'))
         ->assertFileDownloaded();
 });
 
@@ -568,7 +594,7 @@ it('can not export to pdf is no snapshot-data available', function (): void {
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->assertActionDisabled('export_to_pdf');
+        ->assertActionDoesNotExist(TestAction::make('export_to_pdf')->schemaComponent('snapshot_properties_actions', 'infolist'));
 });
 
 it('has a next button if available', function (): void {
@@ -659,37 +685,6 @@ it('has no next button if no permission', function (): void {
         ->assertActionDisabled('approve_view_next');
 });
 
-it('shows button to view all snapshot approvals', function (): void {
-    $organisation = OrganisationTestHelper::create();
-    $snapshot = Snapshot::factory()
-        ->recycle($organisation)
-        ->create([
-            'state' => InReview::class,
-        ]);
-
-    $this->asFilamentOrganisationUser($organisation)
-        ->createLivewireTestable(ViewSnapshot::class, [
-            'record' => $snapshot->getRouteKey(),
-        ])
-        ->assertActionEnabled('approve_view_all');
-});
-
-it('does not show button to view all snapshot approvales if no permission', function (): void {
-    $organisation = OrganisationTestHelper::create();
-    $user = UserTestHelper::createForOrganisationWithPermissions($organisation, [Permission::SNAPSHOT_VIEW]);
-    $snapshot = Snapshot::factory()
-        ->recycle($organisation)
-        ->create([
-            'state' => InReview::class,
-        ]);
-
-    $this->withFilamentSession($user, $organisation)
-        ->createLivewireTestable(ViewSnapshot::class, [
-            'record' => $snapshot->getRouteKey(),
-        ])
-        ->assertActionDisabled('approve_view_all');
-});
-
 it('warns in the approve modal about related entities that are not established yet', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
@@ -711,39 +706,309 @@ it('warns in the approve modal about related entities that are not established y
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->mountAction('snapshot_transition_to_approved')
+        ->mountAction(TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'))
         ->assertMountedActionModalSee([
-            __('snapshot.related_snapshot_sources_not_established'),
-            __('responsible.model_plural'),
-            $responsible->name,
+            __('snapshot.approve_not_ready'),
+            trans_choice('snapshot_transition.establish.related_snapshot_sources_not_approved', 1),
         ]);
 });
 
-it('does not warn in the approve modal when all related entities are established', function (): void {
+it('walks through all unsigned snapshots in list order when skipping', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    $snapshots = collect([3, 2, 1])->map(static function (int $daysAgo) use ($organisation, $user): Snapshot {
+        $snapshot = Snapshot::factory()->recycle($organisation)->create(['created_at' => now()->subDays($daysAgo)]);
+        SnapshotApproval::factory()->for($snapshot)->for($user, 'assignedTo')->create(['status' => SnapshotApprovalStatus::UNKNOWN]);
+
+        return $snapshot;
+    });
+    [$oldest, $middle, $newest] = $snapshots->all();
+
+    $this->asFilamentUser($user);
+
+    expect(ViewSnapshot::getNext($newest)->id->toString())->toBe($middle->id->toString())
+        ->and(ViewSnapshot::getNext($middle)->id->toString())->toBe($oldest->id->toString())
+        ->and(ViewSnapshot::getNext($oldest)->id->toString())->toBe($newest->id->toString());
+});
+
+it('shows a snapshot with related sources without a link when the user cannot open them', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisationWithPermissions($organisation, [Permission::SNAPSHOT_VIEW]);
+    $responsible = Responsible::factory()->recycle($organisation)->create(['name' => 'Verantwoordelijke X']);
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for(AvgResponsibleProcessingRecord::factory()->recycle($organisation), 'snapshotSource')
+        ->create(['state' => Approved::class]);
+    SnapshotData::factory()->for($snapshot)->create();
+    RelatedSnapshotSource::factory()->create([
+        'snapshot_id' => $snapshot->id,
+        'snapshot_source_id' => $responsible->id,
+        'snapshot_source_type' => $responsible::class,
+    ]);
+
+    $this->withFilamentSession($user, $organisation);
+
+    $this->get(ViewSnapshot::getUrl(['record' => $snapshot]))
+        ->assertSuccessful()
+        ->assertSee($responsible->getDisplayName())
+        ->assertDontSee(ResponsibleResource::getUrl('view', ['record' => $responsible]));
+});
+
+it('walks through unsigned snapshots created in the same second', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    $createdAt = now()->startOfSecond();
+    $snapshots = collect(range(1, 3))->map(static function () use ($organisation, $user, $createdAt): Snapshot {
+        $snapshot = Snapshot::factory()->recycle($organisation)->create(['created_at' => $createdAt]);
+        SnapshotApproval::factory()->for($snapshot)->for($user, 'assignedTo')->create(['status' => SnapshotApprovalStatus::UNKNOWN]);
+
+        return $snapshot;
+    });
+
+    $this->asFilamentUser($user);
+
+    $first = ViewSnapshot::getNext($snapshots->first());
+    $second = ViewSnapshot::getNext($first);
+    $third = ViewSnapshot::getNext($second);
+    $visited = [$first->id->toString(), $second->id->toString(), $third->id->toString()];
+
+    expect($visited)->toHaveCount(3)->and(array_unique($visited))->toHaveCount(3);
+});
+
+it('does not warn on approve when no mandate holders are invited', function (): void {
     $organisation = OrganisationTestHelper::create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
         ->create([
             'state' => InReview::class,
         ]);
-    $responsible = Responsible::factory()
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionHasColor(
+            TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'),
+            Approved::$color->value,
+        )
+        ->assertActionDoesNotHaveIcon(
+            TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'),
+            'heroicon-o-exclamation-triangle',
+        )
+        ->mountAction(TestAction::make('snapshot_transition_to_approved')->schemaComponent('snapshot_review_actions', 'infolist'))
+        ->assertMountedActionModalDontSee(__('snapshot.approve_not_ready'));
+});
+
+it('shows how many mandate holders agreed in the progress steps', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
-    Snapshot::factory()
-        ->recycle($organisation)
-        ->for($responsible, 'snapshotSource')
-        ->create(['state' => Established::$name]);
-    RelatedSnapshotSource::factory()
+        ->create([
+            'state' => Approved::class,
+        ]);
+    SnapshotApproval::factory()
         ->for($snapshot)
         ->create([
-            'snapshot_source_id' => $responsible->id,
-            'snapshot_source_type' => Responsible::class,
+            'status' => SnapshotApprovalStatus::UNKNOWN,
         ]);
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ViewSnapshot::class, [
             'record' => $snapshot->getRouteKey(),
         ])
-        ->mountAction('snapshot_transition_to_approved')
-        ->assertMountedActionModalDontSee(__('snapshot.related_snapshot_sources_not_established'));
+        ->assertSee('0 van 1 akkoord van mandaathouder')
+        ->assertDontSee('akkoord van mandaathouders');
+});
+
+it('keeps the progress on signing when a mandate holder declined', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => Approved::class,
+        ]);
+    SnapshotApproval::factory()
+        ->for($snapshot)
+        ->create([
+            'status' => SnapshotApprovalStatus::DECLINED,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSeeInOrder(['aria-current="step"', __('snapshot.workflow_sign'), __('snapshot.workflow_establish')], false);
+});
+
+it('does not offer signing while the version is in review', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => InReview::class,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertDontSee(__('snapshot_approval.not_invited'))
+        ->assertSee(__('snapshot.review_read_first'));
+});
+
+it('names the confirm button in the transition modal after the transition', function (
+    string $currentState,
+    string $transition,
+    string|TestAction $action,
+): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => $currentState,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->mountAction($action)
+        ->assertMountedActionModalSee(__(sprintf('snapshot_state.transition.%s', $transition)))
+        ->assertMountedActionModalDontSee(__('filament-actions::modal.actions.confirm.label'));
+})->with([
+    [
+        InReview::class,
+        Approved::$name, TestAction::make('snapshot_transition_to_approved')->schemaComponent(
+            'snapshot_review_actions',
+            'infolist',
+)],
+    [
+        Approved::class,
+        Established::$name, TestAction::make('snapshot_transition_to_established')->schemaComponent(
+            'snapshot_establish_actions',
+            'infolist',
+)],
+]);
+
+it('shows establish as ready when everything is in order', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => Approved::class,
+        ]);
+    SnapshotApproval::factory()
+        ->for($snapshot)
+        ->create([
+            'status' => SnapshotApprovalStatus::APPROVED,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionHasColor(
+            TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'),
+            'success',
+        )
+        ->assertActionDoesNotHaveIcon(
+            TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'),
+            'heroicon-o-exclamation-triangle',
+        )
+        ->mountAction(TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'))
+        ->assertMountedActionModalDontSee(__('snapshot.establish_not_ready'));
+});
+
+it('shows establish as not ready with what is still missing', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create([
+            'state' => Approved::class,
+        ]);
+    RelatedSnapshotSource::factory()
+        ->for($snapshot)
+        ->for(Responsible::factory()->recycle($organisation), 'snapshotSource')
+        ->create();
+    SnapshotApproval::factory()
+        ->for($snapshot)
+        ->create([
+            'status' => SnapshotApprovalStatus::APPROVED,
+        ]);
+    SnapshotApproval::factory()
+        ->for($snapshot)
+        ->create([
+            'status' => SnapshotApprovalStatus::UNKNOWN,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionHasColor(
+            TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'),
+            'warning',
+        )
+        ->assertActionHasIcon(
+            TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'),
+            'heroicon-o-exclamation-triangle',
+        )
+        ->mountAction(TestAction::make('snapshot_transition_to_established')->schemaComponent('snapshot_establish_actions', 'infolist'))
+        ->assertMountedActionModalSee(trans_choice('snapshot_transition.establish.related_snapshot_sources_not_approved', 1))
+        ->assertMountedActionModalSee(__('snapshot_transition.establish.approvals_incomplete', ['approved' => 1, 'total' => 2]));
+});
+
+it('links to the established version when viewing another version', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    $establishedSnapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['version' => 7, 'state' => Established::class]);
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['version' => 8, 'state' => InReview::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSee(__('snapshot.version_number', ['version' => 7]))
+        ->assertSeeHtml(ViewSnapshot::getUrl(['record' => $establishedSnapshot]));
+});
+
+it('only shows the pdf export in the properties block on an obsolete version', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->withSnapshotData()
+        ->create([
+            'state' => Obsolete::class,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertActionExists(TestAction::make('export_to_pdf')->schemaComponent('snapshot_properties_actions', 'infolist'))
+        ->assertActionDoesNotExist(
+            TestAction::make('snapshot_transition_to_obsolete')->schemaComponent('snapshot_properties_actions', 'infolist'),
+        );
+});
+
+it('refreshes the page when a signature changes', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create(['state' => Approved::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->dispatch(ViewSnapshot::REFRESH_LIVEWIRE_COMPONENT)
+        ->assertOk();
 });

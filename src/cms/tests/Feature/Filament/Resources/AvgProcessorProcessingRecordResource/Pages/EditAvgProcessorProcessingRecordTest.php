@@ -27,6 +27,24 @@ it('loads the edit page with all layouts', function (RegisterLayout $registerLay
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
+it('shows the help texts at the fields and an information button per step', function (RegisterLayout $registerLayout): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => $registerLayout]);
+
+    $avgProcessorProcessingRecord = AvgProcessorProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentUser($user)
+        ->get(AvgProcessorProcessingRecordResource::getUrl('edit', [
+            'record' => $avgProcessorProcessingRecord,
+        ]))
+        ->assertSee(__('processing_record.help_name'))
+        ->assertSee(__('general.more_information'))
+        ->assertSee(__('information_blocks.avg_processor_processing_record.step_processor_info'))
+        ->assertDontSee('Informatie over Naam Verwerking');
+})->with(RegisterLayout::cases());
+
 it('can be saved', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgProcessorProcessingRecord = AvgProcessorProcessingRecord::factory()

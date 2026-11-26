@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Filament\Resources\OrganisationSnapshotApprovalResource\Pages\ListOrganisationSnapshotApprovalItems;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
@@ -33,14 +34,14 @@ it('loads the list page', function (): void {
         ->assertCanSeeTableRecords($snapshots);
 });
 
-it('loads correct list of items in all tabs', function (string $activeTab, int $assertCount): void {
+it('filters the list on state', function (array $states, int $assertCount): void {
     $organisation = OrganisationTestHelper::create();
     Snapshot::factory()
         ->recycle($organisation)
         ->count(5)
         ->state(new Sequence(
             ['state' => Established::$name],
-            ['state' => Established::$name], // only reason to make a second established is to have diffent resultcounts
+            ['state' => Established::$name],
             ['state' => Obsolete::$name],
             ['state' => InReview::$name],
             ['state' => Approved::$name],
@@ -48,10 +49,37 @@ it('loads correct list of items in all tabs', function (string $activeTab, int $
         ->create();
 
     $this->asFilamentOrganisationUser($organisation)
-        ->createLivewireTestable(ListOrganisationSnapshotApprovalItems::class, ['activeTab' => $activeTab])
+        ->createLivewireTestable(ListOrganisationSnapshotApprovalItems::class)
+        ->filterTable('latest_snapshot_state', ['states' => $states])
         ->assertCountTableRecords($assertCount);
 })->with([
-    [ListOrganisationSnapshotApprovalItems::TAB_ID_ALL, 5],
-    [ListOrganisationSnapshotApprovalItems::TAB_ID_ESTABLISHED_OBSOLETE, 3],
-    [ListOrganisationSnapshotApprovalItems::TAB_ID_INREVIEW_APPROVED, 2],
+    'established and obsolete' => [[Established::$name, Obsolete::$name], 3],
+    'in review and approved' => [[InReview::$name, Approved::$name], 2],
 ]);
+
+it('splits approved versions into approved, signed and declined', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $signed = Snapshot::factory()->recycle($organisation)->create(['state' => Approved::class]);
+    SnapshotApproval::factory()->for($signed)->create(['status' => SnapshotApprovalStatus::APPROVED]);
+    $waiting = Snapshot::factory()->recycle($organisation)->create(['state' => Approved::class]);
+    SnapshotApproval::factory()->for($waiting)->create(['status' => SnapshotApprovalStatus::UNKNOWN]);
+    $declined = Snapshot::factory()->recycle($organisation)->create(['state' => Approved::class]);
+    SnapshotApproval::factory()->for($declined)->create(['status' => SnapshotApprovalStatus::DECLINED]);
+    $inReview = Snapshot::factory()->recycle($organisation)->create(['state' => InReview::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListOrganisationSnapshotApprovalItems::class)
+        ->filterTable('latest_snapshot_state', ['states' => ['signed']])
+        ->assertCanSeeTableRecords([$signed])
+        ->assertCanNotSeeTableRecords([$waiting, $declined, $inReview])
+        ->assertSee(__('snapshot_state.label.signed'))
+        ->filterTable('latest_snapshot_state', ['states' => ['signed', InReview::$name]])
+        ->assertCanSeeTableRecords([$signed, $inReview])
+        ->assertCanNotSeeTableRecords([$waiting])
+        ->filterTable('latest_snapshot_state', ['states' => [Approved::$name]])
+        ->assertCanSeeTableRecords([$waiting])
+        ->assertCanNotSeeTableRecords([$signed, $declined, $inReview])
+        ->filterTable('latest_snapshot_state', ['states' => ['declined']])
+        ->assertCanSeeTableRecords([$declined])
+        ->assertCanNotSeeTableRecords([$signed, $waiting, $inReview]);
+});

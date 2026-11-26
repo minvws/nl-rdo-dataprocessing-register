@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Filament\RelationManagers;
 
+use App\Filament\Pages\ProcessingRecordEditRecord;
 use App\Filament\Resources\Resource;
+use Filament\Actions\Action;
 use Filament\Actions\AttachAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager as FilamentRelationManager;
+use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 use function __;
+use function is_a;
 use function sprintf;
 
 abstract class RelationManager extends FilamentRelationManager
@@ -20,6 +25,12 @@ abstract class RelationManager extends FilamentRelationManager
     /** @var class-string<Resource> $resource */
     protected static string $resource;
     protected static string $languageFile;
+
+    protected function makeTable(): Table
+    {
+        return parent::makeTable()
+            ->paginated(!is_a($this->getPageClass(), ProcessingRecordEditRecord::class, true));
+    }
 
     public function table(Table $table): Table
     {
@@ -29,6 +40,16 @@ abstract class RelationManager extends FilamentRelationManager
             ->recordUrl(static function (Model $record) use ($resource): string {
                 return $resource::getUrl($resource::canEdit($record) ? 'edit' : 'view', ['record' => $record]);
             });
+    }
+
+    #[Unexposed]
+    public function getDefaultActionUrl(Action $action): ?string
+    {
+        if ($action instanceof EditAction && static::$resource::hasPage('edit')) {
+            return static::$resource::getUrl('edit', ['record' => $action->getRecord()]);
+        }
+
+        return parent::getDefaultActionUrl($action);
     }
 
     protected function makeAttachAction(string $recordTitleAttribute): AttachAction

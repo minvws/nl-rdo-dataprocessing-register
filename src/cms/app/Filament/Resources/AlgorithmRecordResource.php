@@ -29,7 +29,6 @@ use function __;
 
 class AlgorithmRecordResource extends Resource
 {
-    protected static bool $hasNavigationBadge = true;
     protected static ?string $model = AlgorithmRecord::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
     protected static ?int $navigationSort = 4;

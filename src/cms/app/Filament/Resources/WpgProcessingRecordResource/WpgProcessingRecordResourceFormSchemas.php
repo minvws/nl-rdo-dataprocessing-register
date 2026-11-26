@@ -8,10 +8,12 @@ use App\Filament\Forms\Components\Group\ProcessingRecordContactPersons;
 use App\Filament\Forms\Components\PeriodicReviewField;
 use App\Filament\Forms\Components\Radio\CoreEntityDataCollectionSource;
 use App\Filament\Forms\Components\RemarksField;
-use App\Filament\Forms\Components\Section\InformationBlockSection;
 use App\Filament\Forms\Components\Select\ParentSelect;
+use App\Filament\Forms\Components\Select\PrioritySelect;
 use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
 use App\Filament\Forms\Components\SelectMultipleWithLookup;
+use App\Filament\Forms\Components\StakeholdersRepeater;
+use App\Filament\Forms\Components\StepIntro;
 use App\Filament\Forms\Components\TagsInput;
 use App\Filament\Forms\Components\TextInput\EntityNumber;
 use App\Filament\Forms\Components\TextInput\ImportNumber;
@@ -45,6 +47,9 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getProcessingName(): array
     {
         return [
+            StepIntro::make(
+                extraInfo: __('information_blocks.wpg_processing_record.step_processing_name_extra_info'),
+            ),
             Grid::make()
                 ->schema([
                     EntityNumber::make(),
@@ -54,7 +59,8 @@ class WpgProcessingRecordResourceFormSchemas
                 ->autofocus()
                 ->required()
                 ->maxLength(255)
-                ->label(__('processing_record.name')),
+                ->label(__('processing_record.name'))
+                ->helperText(__('processing_record.help_name')),
             CoreEntityDataCollectionSource::make(),
             SelectSingleWithLookup::makeWithDisabledOptions(
                 'wpg_processing_record_service_id',
@@ -65,13 +71,9 @@ class WpgProcessingRecordResourceFormSchemas
                 ->label(__('wpg_processing_record_service.model_singular')),
             TagsInput::make(),
             PeriodicReviewField::make(),
+            PrioritySelect::make(),
             ParentSelect::make()
                 ->hintIcon('heroicon-o-information-circle', __('general.parent_hint_icon_text')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_processing_name_title'),
-                __('information_blocks.wpg_processing_record.step_processing_name_info'),
-                __('information_blocks.wpg_processing_record.step_processing_name_extra_info'),
-            ),
         ];
     }
 
@@ -81,6 +83,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getResponsible(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_responsible_info'),
+                __('information_blocks.wpg_processing_record.step_responsible_extra_info'),
+            ),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'responsible_id',
                 'responsibles',
@@ -89,11 +95,6 @@ class WpgProcessingRecordResourceFormSchemas
                 'name',
             )
                 ->label(__('responsible.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_responsible_title'),
-                __('information_blocks.wpg_processing_record.step_responsible_info'),
-                __('information_blocks.wpg_processing_record.step_responsible_extra_info'),
-            ),
         ];
     }
 
@@ -103,6 +104,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getProcessor(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_processor_info'),
+                __('information_blocks.wpg_processing_record.step_processor_extra_info'),
+            ),
             Toggle::make('has_processors')
                 ->helperText(__('wpg_processing_record.help_has_processors'))
                 ->label(__('wpg_processing_record.has_processors'))
@@ -113,17 +118,12 @@ class WpgProcessingRecordResourceFormSchemas
                 'processors',
                 'processors',
                 Processor::class,
-                ProcessorResourceForm::getSchema(),
+                ProcessorResourceForm::getSchema(...),
                 'name',
             )
                 ->label(__('processor.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_processors')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_processor_title'),
-                __('information_blocks.wpg_processing_record.step_processor_info'),
-                __('information_blocks.wpg_processing_record.step_processor_extra_info'),
-            ),
         ];
     }
 
@@ -133,6 +133,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getReceiver(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_receiver_info'),
+                __('information_blocks.wpg_processing_record.step_receiver_extra_info'),
+            ),
             Section::make(__('wpg_processing_record.help_receiver_provisioning'))
                 ->schema([
                     Toggle::make('article_15')
@@ -173,11 +177,6 @@ class WpgProcessingRecordResourceFormSchemas
                         ->required()
                         ->visible(FormHelper::isFieldEnabled('article_17_a')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_receiver_title'),
-                __('information_blocks.wpg_processing_record.step_receiver_info'),
-                __('information_blocks.wpg_processing_record.step_receiver_extra_info'),
-            ),
         ];
     }
 
@@ -187,11 +186,8 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getProcessingGoal(): array
     {
         return [
+            StepIntro::make(__('information_blocks.wpg_processing_record.step_wpg_goal_info')),
             WpgGoalsRepeater::make(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_wpg_goal_title'),
-                __('information_blocks.wpg_processing_record.step_wpg_goal_info'),
-            ),
         ];
     }
 
@@ -201,6 +197,7 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getSpecialPoliceData(): array
     {
         return [
+            StepIntro::make(__('information_blocks.wpg_processing_record.step_special_police_data_info')),
             Section::make(__('wpg_processing_record.step_special_police_data'))
                 ->schema([
                     Toggle::make('police_race_or_ethnicity')
@@ -220,10 +217,6 @@ class WpgProcessingRecordResourceFormSchemas
                     Toggle::make('police_sexual_life')
                         ->label(__('wpg_processing_record.police_sexual_life')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_special_police_data_title'),
-                __('information_blocks.wpg_processing_record.step_special_police_data_info'),
-            ),
         ];
     }
 
@@ -233,6 +226,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getDecisionMaking(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_decision_making_info'),
+                __('information_blocks.wpg_processing_record.step_decision_making_extra_info'),
+            ),
             Section::make(__('wpg_processing_record.step_decision_making'))
                 ->schema([
                     Toggle::make('decision_making')
@@ -252,11 +249,6 @@ class WpgProcessingRecordResourceFormSchemas
                                 ->label(__('wpg_processing_record.consequences'))
                                 ->required(),
                         ]),
-                    InformationBlockSection::makeCollapsible(
-                        __('information_blocks.wpg_processing_record.step_decision_making_title'),
-                        __('information_blocks.wpg_processing_record.step_decision_making_info'),
-                        __('information_blocks.wpg_processing_record.step_decision_making_extra_info'),
-                    ),
                 ]),
         ];
     }
@@ -267,6 +259,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getSystems(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_system_application_info'),
+                __('information_blocks.wpg_processing_record.step_system_application_extra_info'),
+            ),
             Toggle::make('has_systems')
                 ->helperText(__('wpg_processing_record.help_has_systems'))
                 ->label(__('wpg_processing_record.has_systems'))
@@ -277,17 +273,12 @@ class WpgProcessingRecordResourceFormSchemas
                 'systems',
                 'systems',
                 System::class,
-                SystemResourceForm::getSchema(),
+                SystemResourceForm::getSchema(...),
                 'description',
             )
                 ->label(__('system.model_plural'))
                 ->required()
                 ->visible(FormHelper::isFieldEnabled('has_systems')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_system_application_title'),
-                __('information_blocks.wpg_processing_record.step_system_application_info'),
-                __('information_blocks.wpg_processing_record.step_system_application_extra_info'),
-            ),
         ];
     }
 
@@ -297,6 +288,10 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getSecurity(): array
     {
         return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_security_info'),
+                __('information_blocks.wpg_processing_record.step_security_extra_info'),
+            ),
             Toggle::make('has_security')
                 ->label(__('wpg_processing_record.has_security'))
                 ->helperText(__('wpg_processing_record.help_has_security'))
@@ -327,11 +322,6 @@ class WpgProcessingRecordResourceFormSchemas
                                 ->visible(FormHelper::isFieldEnabled('has_pseudonymization')),
                         ]),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_security_title'),
-                __('information_blocks.wpg_processing_record.step_security_info'),
-                __('information_blocks.wpg_processing_record.step_security_extra_info'),
-            ),
         ];
     }
 
@@ -341,14 +331,13 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getGebDpia(): array
     {
         return [
-            Toggle::make('geb_pia')
-                ->label(__('wpg_processing_record.geb_pia'))
-                ->helperText(__('wpg_processing_record.help_geb_pia')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_geb_dpia_title'),
+            StepIntro::make(
                 __('information_blocks.wpg_processing_record.step_geb_dpia_info'),
                 __('information_blocks.wpg_processing_record.step_geb_dpia_extra_info'),
             ),
+            Toggle::make('geb_pia')
+                ->label(__('wpg_processing_record.geb_pia'))
+                ->helperText(__('wpg_processing_record.help_geb_pia')),
         ];
     }
 
@@ -358,11 +347,8 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getContactPersons(): array
     {
         return [
+            StepIntro::make(__('information_blocks.wpg_processing_record.step_contact_person_info')),
             ProcessingRecordContactPersons::makeGroup(),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_contact_person_title'),
-                __('information_blocks.wpg_processing_record.step_contact_person_info'),
-            ),
         ];
     }
 
@@ -379,11 +365,8 @@ class WpgProcessingRecordResourceFormSchemas
                 DocumentResourceForm::getSchema(),
                 'name',
             )
-                ->label(__('document.model_plural')),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_attachments_title'),
-                __('information_blocks.wpg_processing_record.step_attachments_info'),
-            ),
+                ->label(__('document.model_plural'))
+                ->helperText(__('general.help_documents')),
         ];
     }
 
@@ -394,13 +377,9 @@ class WpgProcessingRecordResourceFormSchemas
     {
         return [
             RemarksField::make()
+                ->helperText(__('general.help_remarks'))
                 ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addAuthFields())
                 ->mutateRelationshipDataBeforeSaveUsing(FormHelper::addAuthFields()),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_remarks_title'),
-                __('information_blocks.wpg_processing_record.step_remarks_info'),
-                __('information_blocks.wpg_processing_record.step_remarks_extra_info'),
-            ),
         ];
     }
 
@@ -410,6 +389,7 @@ class WpgProcessingRecordResourceFormSchemas
     public static function getCategoriesInvolved(): array
     {
         return [
+            StepIntro::make(__('information_blocks.wpg_processing_record.step_categories_involved_info')),
             Section::make(__('wpg_processing_record.step_categories_involved'))
                 ->schema([
                     Toggle::make('suspects')
@@ -430,10 +410,20 @@ class WpgProcessingRecordResourceFormSchemas
                         ->label(__('wpg_processing_record.third_party_explanation'))
                         ->visible(FormHelper::isFieldEnabled('third_parties')),
                 ]),
-            InformationBlockSection::makeCollapsible(
-                __('information_blocks.wpg_processing_record.step_categories_involved_title'),
-                __('information_blocks.wpg_processing_record.step_categories_involved_info'),
+        ];
+    }
+
+    /**
+     * @return array<Component>
+     */
+    public static function getStakeholder(): array
+    {
+        return [
+            StepIntro::make(
+                __('information_blocks.wpg_processing_record.step_stakeholder_data_info'),
+                __('information_blocks.wpg_processing_record.step_stakeholder_data_extra_info'),
             ),
+            StakeholdersRepeater::make(),
         ];
     }
 }

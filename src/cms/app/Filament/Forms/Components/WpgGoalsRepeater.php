@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Forms\Components;
 
 use App\Facades\Authentication;
+use App\Filament\Forms\Components\Repeater\ConfirmRepeaterItemDelete;
 use App\Filament\TenantScoped;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -38,9 +38,7 @@ class WpgGoalsRepeater extends Repeater
                 return $state['description'];
             })
             ->addActionLabel(__('wpg_goal.add_action_label'))
-            ->deleteAction(static function (Action $action): Action {
-                return $action->requiresConfirmation();
-            });
+            ->deleteAction(ConfirmRepeaterItemDelete::configure(...));
     }
 
     /**
@@ -69,6 +67,8 @@ class WpgGoalsRepeater extends Repeater
     private static function getArticleToggles(): array
     {
         $fields = [
+            'article_2',
+            'article_5',
             'article_8',
             'article_9',
             'article_10_1a',

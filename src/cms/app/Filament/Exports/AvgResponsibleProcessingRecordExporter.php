@@ -36,6 +36,8 @@ class AvgResponsibleProcessingRecordExporter extends Exporter
                 ->label(__('tag.model_plural')),
             ExportColumn::make('review_at')
                 ->label(__('general.review_at')),
+            ExportColumn::make('priority')
+                ->label(__('processing_record.priority')),
             ExportColumn::make('parent.entityNumber.number')
                 ->label(__('general.parent')),
 

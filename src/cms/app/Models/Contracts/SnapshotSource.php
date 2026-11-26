@@ -8,6 +8,7 @@ use App\Collections\SnapshotCollection;
 use App\Models\Organisation;
 use App\Models\Snapshot;
 use App\Models\States\SnapshotState;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
@@ -29,6 +30,13 @@ interface SnapshotSource
      */
     public function getLatestSnapshotWithState(array $snapshotStates): ?Snapshot;
 
+    public function getLatestSnapshot(): ?Snapshot;
+
+    /**
+     * @param Builder<Model> $query
+     */
+    public function whereLatestSnapshotState(Builder $query, ?string $state): void;
+
     public function getOrganisation(): Organisation;
 
     public function getDisplayName(): string;
@@ -39,7 +47,7 @@ interface SnapshotSource
     public function getRelatedSnapshotSources(): Collection;
 
     /**
-     * @return Collection<int, Model&SnapshotSource>
+     * @return list<string>
      */
-    public function getRelatedSnapshotSourcesWithoutEstablishedSnapshot(): Collection;
+    public static function getRelatedSnapshotSourceRelations(): array;
 }

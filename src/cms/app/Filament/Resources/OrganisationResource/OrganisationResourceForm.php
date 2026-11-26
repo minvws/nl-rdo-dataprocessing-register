@@ -50,6 +50,7 @@ class OrganisationResourceForm
                             ->label(__('responsible_legal_entity.model_singular'))
                             ->relationship('responsibleLegalEntity', 'name')
                             ->searchable(['name'])
+                            ->preload()
                             ->required()
                             ->exists(ResponsibleLegalEntity::class, 'id'),
                     ]),

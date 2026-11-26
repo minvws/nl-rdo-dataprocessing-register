@@ -11,6 +11,7 @@ use App\Models\DataBreachRecord;
 use App\Models\Document;
 use App\Models\Wpg\WpgProcessingRecord;
 use App\Services\Notification\DataBreachNotificationService;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -26,6 +27,22 @@ it('loads the edit page with all layouts', function (RegisterLayout $registerLay
     $this->asFilamentUser($user)
         ->get(DataBreachRecordResource::getUrl('edit', ['record' => $dataBreachRecord]))
         ->assertSuccessful();
+})->with(RegisterLayout::cases());
+
+it('shows the help texts at the fields and an information button per step', function (RegisterLayout $registerLayout): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => $registerLayout]);
+
+    $dataBreachRecord = DataBreachRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentUser($user)
+        ->get(DataBreachRecordResource::getUrl('edit', ['record' => $dataBreachRecord]))
+        ->assertSee(__('data_breach_record.help_discovered_at'))
+        ->assertSee(__('general.more_information'))
+        ->assertSee(__('information_blocks.data_breach_record.step_processing_records_info'))
+        ->assertDontSee('Informatie over Data');
 })->with(RegisterLayout::cases());
 
 it('can be saved', function (): void {
@@ -49,6 +66,23 @@ it('can be saved', function (): void {
     $dataBreachRecord->refresh();
     expect($dataBreachRecord->name)
         ->toBe($name);
+});
+
+it('can be deleted', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $dataBreachRecord = DataBreachRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditDataBreachRecord::class, [
+            'record' => $dataBreachRecord->getRouteKey(),
+        ])
+        ->callAction(DeleteAction::class);
+
+    expect(DataBreachRecord::find($dataBreachRecord->id))
+        ->toBeNull();
 });
 
 it('will send notifications if ap_reported', function (): void {

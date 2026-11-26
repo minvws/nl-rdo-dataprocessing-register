@@ -34,11 +34,6 @@ class RelatedSnapshotSourceResourceTable
     {
         return $table
             ->recordUrl(static function (RelatedSnapshotSource $relatedSnapshotSource): ?string {
-                Assert::methodExists($relatedSnapshotSource->snapshotSource, 'trashed');
-                if ($relatedSnapshotSource->snapshotSource->trashed()) {
-                    return null;
-                }
-
                 return self::getRelatedSnapshotSourceUrl($relatedSnapshotSource);
             })
             ->columns([
@@ -69,10 +64,9 @@ class RelatedSnapshotSourceResourceTable
             ->recordActions([
                 ViewAction::make()
                     ->visible(static function (RelatedSnapshotSource $relatedSnapshotSource): bool {
-                        Assert::methodExists($relatedSnapshotSource->snapshotSource, 'trashed');
-                        return !$relatedSnapshotSource->snapshotSource->trashed();
+                        return self::getRelatedSnapshotSourceUrl($relatedSnapshotSource) !== null;
                     })
-                    ->url(static function (RelatedSnapshotSource $relatedSnapshotSource): string {
+                    ->url(static function (RelatedSnapshotSource $relatedSnapshotSource): ?string {
                         return self::getRelatedSnapshotSourceUrl($relatedSnapshotSource);
                     }),
             ])
@@ -88,15 +82,17 @@ class RelatedSnapshotSourceResourceTable
             ->paginated(false);
     }
 
-    private static function getRelatedSnapshotSourceUrl(RelatedSnapshotSource $relatedSnapshotSource): string
+    private static function getRelatedSnapshotSourceUrl(RelatedSnapshotSource $relatedSnapshotSource): ?string
     {
+        Assert::methodExists($relatedSnapshotSource->snapshotSource, 'trashed');
+        if ($relatedSnapshotSource->snapshotSource->trashed() === true) {
+            return null;
+        }
+
         /** @var class-string<Resource> $resource */
         $resource = Filament::getModelResource($relatedSnapshotSource->snapshot_source_type);
 
-        $url = $resource::getGlobalSearchResultUrl($relatedSnapshotSource->snapshotSource);
-        Assert::string($url);
-
-        return $url;
+        return $resource::getGlobalSearchResultUrl($relatedSnapshotSource->snapshotSource);
     }
 
     private static function getSnapshotSourceColumnColor(): Closure
@@ -165,7 +161,7 @@ class RelatedSnapshotSourceResourceTable
                 return __('snapshot_state.label.obsolete');
             }
 
-            return '-';
+            return __('snapshot.no_version');
         };
     }
 }

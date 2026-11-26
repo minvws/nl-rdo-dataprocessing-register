@@ -8,8 +8,10 @@ use App\Filament\Resources\AvgProcessorProcessingRecordResource;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\CreateAvgProcessorProcessingRecord;
 use App\Models\Avg\AvgProcessorProcessingRecord;
 use App\Models\Avg\AvgProcessorProcessingRecordService;
+use App\Models\Processor;
 use App\Models\Responsible;
 use App\Models\Tag;
+use Filament\Actions\Action;
 use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -111,4 +113,26 @@ it('can create an entry with a new tag', function (): void {
     $this->assertDatabaseHas('taggables', [
         'taggable_type' => AvgProcessorProcessingRecord::class,
     ]);
+});
+
+it('can choose an existing processor suggested in the create modal instead of creating a new one', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $processor = Processor::factory()
+        ->recycle($organisation)
+        ->create(['name' => 'Microsoft B.V.']);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateAvgProcessorProcessingRecord::class)
+        ->fillForm(['has_processors' => true])
+        ->mountAction(TestAction::make('createOption')->schemaComponent('processors'))
+        ->set('mountedActions.0.data.name', 'microsoft bv')
+        ->assertActionExists(
+            TestAction::make('useExisting')->schemaComponent('name'),
+            static fn (Action $action): bool => $action->getLabel() === 'Microsoft B.V.',
+        )
+        ->callAction(TestAction::make('useExisting')->schemaComponent('name'), arguments: ['key' => $processor->id->toString()])
+        ->assertActionNotMounted(TestAction::make('createOption')->schemaComponent('processors'))
+        ->assertSchemaStateSet(['processors' => [$processor->id->toString()]]);
+
+    $this->assertDatabaseCount(Processor::class, 1);
 });

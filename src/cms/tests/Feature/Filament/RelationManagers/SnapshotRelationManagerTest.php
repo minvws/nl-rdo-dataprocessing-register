@@ -7,6 +7,7 @@ use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgR
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Snapshot;
 use Tests\Helpers\Model\OrganisationTestHelper;
+use Webmozart\Assert\Assert;
 
 it('loads the table', function (): void {
     $organisation = OrganisationTestHelper::create();
@@ -26,22 +27,26 @@ it('loads the table', function (): void {
         ->assertCanSeeTableRecords([$snapshot]);
 });
 
-it('reloads the snapshots-table', function (): void {
+it('always shows the footer with the number of versions', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
         ->create();
+    Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create();
 
-    $snapshotRelationManager = $this->asFilamentOrganisationUser($organisation)
+    $relationManager = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(SnapshotsRelationManager::class, [
             'ownerRecord' => $avgResponsibleProcessingRecord,
             'pageClass' => EditAvgResponsibleProcessingRecord::class,
         ])
-        ->assertCanSeeTableRecords([]);
+        ->instance();
+    Assert::isInstanceOf($relationManager, SnapshotsRelationManager::class);
 
-    $snapshot = Snapshot::factory()->make();
-    $avgResponsibleProcessingRecord->snapshots()->save($snapshot);
-
-    $snapshotRelationManager->fireEvent(SnapshotsRelationManager::REFRESH_TABLE_EVENT)
-        ->assertCanSeeTableRecords([$snapshot]);
+    expect($relationManager->getTable()->isPaginated())
+        ->toBeTrue()
+        ->and($relationManager->getTable()->getDefaultPaginationPageOption())
+        ->toBe(20);
 });

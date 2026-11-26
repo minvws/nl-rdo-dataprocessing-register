@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 return [
     'model_singular' => 'Datalek',
+    'edit' => 'Datalek bewerken',
     'model_plural' => 'Datalekken',
     'table_empty_heading' => 'Geen datalekken',
 
-    'step_name' => 'Naam datalek',
+    'step_name' => 'Algemene informatie',
     'step_responsible' => 'Verantwoordelijke',
     'step_dates' => 'Data',
     'step_incident' => 'Incident',
@@ -105,4 +106,17 @@ return [
     'mail_notification_subject' => 'Datalek gemeld aan Autoriteit Persoonsgegevens (AP)',
     'mail_notification_text' => 'Er is een datalek gemeld aan de Autoriteit persoonsgegevens (AP):',
     'mail_notification_button_text' => 'Datalek bekijken',
+    'help_name' => 'De naam van het datalek zoals die binnen jouw organisatie bekend is.',
+    'help_discovered_at' => 'De datum waarop het datalek is ontdekt.',
+    'help_started_at' => 'Wanneer de inbreuk vermoedelijk begon.',
+    'help_ended_at' => 'Wanneer de inbreuk eindigde.',
+    'help_ap_reported_at' => 'De datum waarop het datalek is gemeld aan de Autoriteit Persoonsgegevens.',
+    'help_completed_at' => 'De datum waarop de afhandeling van het datalek is afgerond.',
+    'help_summary' => 'Een korte samenvatting van het incident.',
+    'help_involved_people' => 'Welke groepen personen bij het datalek betrokken zijn.',
+    'help_personal_data_categories' => 'Welke categorieën persoonsgegevens zijn gelekt.',
+    'help_personal_data_special_categories' => 'Welke bijzondere categorieën persoonsgegevens zijn gelekt.',
+    'help_estimated_risk' => 'Een inschatting van het risico van het incident.',
+    'help_measures' => 'De maatregelen die zijn genomen.',
+    'help_fg_reported' => 'Of het incident is gemeld aan de Functionaris Gegevensbescherming (FG).',
 ];

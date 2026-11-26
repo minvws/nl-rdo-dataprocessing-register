@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\WpgProcessingRecordResource;
 
-use App\Filament\Infolists\Components\ProcessingRecordTabs;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs\Tab;
+use App\Filament\Forms\Components\ProcessingRecordLayout;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 
 use function __;
@@ -18,37 +17,8 @@ class WpgProcessingRecordResourceInfolist
         return $schema
             ->columns(1)
             ->components([
-                ProcessingRecordTabs::make()
-                    ->tabs([
-                        Tab::make(__('wpg_processing_record.step_processing_name'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessingName()),
-                        Tab::make(__('wpg_processing_record.step_responsible'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getResponsible()),
-                        Tab::make(__('wpg_processing_record.step_processor'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessor()),
-                        Tab::make(__('wpg_processing_record.step_receiver'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getReceiver()),
-                        Tab::make(__('wpg_processing_record.step_wpg_goal'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessingGoal()),
-                        Tab::make(__('wpg_processing_record.step_special_police_data'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getSpecialPoliceData()),
-                        Tab::make(__('wpg_processing_record.step_decision_making'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getDecisionMaking()),
-                        Tab::make(__('wpg_processing_record.step_system_application'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getSystems()),
-                        Tab::make(__('wpg_processing_record.step_security'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getSecurity()),
-                        Tab::make(__('wpg_processing_record.step_geb_dpia'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getGebDpia()),
-                        Tab::make(__('wpg_processing_record.step_contact_person'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getContactPersons()),
-                        Tab::make(__('wpg_processing_record.step_attachments'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getAttachments()),
-                        Tab::make(__('wpg_processing_record.step_remarks'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getRemarks()),
-                        Tab::make(__('wpg_processing_record.step_categories_involved'))
-                            ->schema(WpgProcessingRecordResourceInfolistSchemas::getCategoriesInvolved()),
-                    ]),
+                ProcessingRecordLayout::steps(self::getSteps())
+                    ->stepStatusFromForm(),
             ]);
     }
 
@@ -56,63 +26,30 @@ class WpgProcessingRecordResourceInfolist
     {
         return $schema
             ->columns(1)
-            ->components([
-                Section::make(__('wpg_processing_record.step_processing_name'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessingName())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_responsible'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getResponsible())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_processor'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessor())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_receiver'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getReceiver())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_wpg_goal'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getProcessingGoal())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_special_police_data'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getSpecialPoliceData())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_decision_making'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getDecisionMaking())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_system_application'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getSystems())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_security'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getSecurity())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_geb_dpia'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getGebDpia())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_contact_person'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getContactPersons())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_attachments'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getAttachments())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_remarks'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getRemarks())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('wpg_processing_record.step_categories_involved'))
-                    ->schema(WpgProcessingRecordResourceInfolistSchemas::getCategoriesInvolved())
-                    ->compact()
-                    ->aside(),
-            ]);
+            ->components(ProcessingRecordLayout::sections(self::getSteps()));
+    }
+
+    /**
+     * @return array<string, array<Component>>
+     */
+    private static function getSteps(): array
+    {
+        return [
+            __('wpg_processing_record.step_processing_name') => WpgProcessingRecordResourceInfolistSchemas::getProcessingName(),
+            __('wpg_processing_record.step_responsible') => WpgProcessingRecordResourceInfolistSchemas::getResponsible(),
+            __('wpg_processing_record.step_processor') => WpgProcessingRecordResourceInfolistSchemas::getProcessor(),
+            __('wpg_processing_record.step_receiver') => WpgProcessingRecordResourceInfolistSchemas::getReceiver(),
+            __('wpg_processing_record.step_wpg_goal') => WpgProcessingRecordResourceInfolistSchemas::getProcessingGoal(),
+            __('wpg_processing_record.step_categories_involved') => WpgProcessingRecordResourceInfolistSchemas::getCategoriesInvolved(),
+            __('wpg_processing_record.step_stakeholder_data') => WpgProcessingRecordResourceInfolistSchemas::getStakeholder(),
+            __('wpg_processing_record.step_special_police_data') => WpgProcessingRecordResourceInfolistSchemas::getSpecialPoliceData(),
+            __('wpg_processing_record.step_decision_making') => WpgProcessingRecordResourceInfolistSchemas::getDecisionMaking(),
+            __('wpg_processing_record.step_system_application') => WpgProcessingRecordResourceInfolistSchemas::getSystems(),
+            __('wpg_processing_record.step_security') => WpgProcessingRecordResourceInfolistSchemas::getSecurity(),
+            __('wpg_processing_record.step_geb_dpia') => WpgProcessingRecordResourceInfolistSchemas::getGebDpia(),
+            __('wpg_processing_record.step_contact_person') => WpgProcessingRecordResourceInfolistSchemas::getContactPersons(),
+            __('wpg_processing_record.step_attachments') => WpgProcessingRecordResourceInfolistSchemas::getAttachments(),
+            __('wpg_processing_record.step_remarks') => WpgProcessingRecordResourceInfolistSchemas::getRemarks(),
+        ];
     }
 }

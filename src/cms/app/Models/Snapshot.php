@@ -17,7 +17,6 @@ use App\Models\Concerns\HasUuidAsId;
 use App\Models\Contracts\SnapshotSource;
 use App\Models\Contracts\TenantAware;
 use App\Models\Scopes\OrderByCreatedAtAscScope;
-use App\Models\States\Snapshot\Established;
 use App\Models\States\SnapshotState;
 use Carbon\CarbonImmutable;
 use Database\Factories\SnapshotFactory;
@@ -119,10 +118,8 @@ class Snapshot extends Model implements HasStatesContract, TenantAware
     public function relatedSnapshotSourcesWithoutEstablishedSnapshot(): HasMany
     {
         return $this->relatedSnapshotSources()
-            ->whereDoesntHave('snapshotSource', static function (Builder $query): Builder {
-                return $query->whereHas('snapshots', static function (Builder $query): Builder {
-                    return $query->where(['state' => Established::$name]);
-                });
+            ->whereDoesntHave('snapshotSource', static function (Builder $query): void {
+                $query->whereHasEstablishedSnapshot();
             });
     }
 }

@@ -61,6 +61,7 @@ class FgRemarksWidget extends Widget implements HasActions, HasForms
             ->components([
                 Textarea::make('body')
                     ->label(__('general.fg_remarks'))
+                    ->hiddenLabel()
                     ->columnSpanFull()
                     ->autosize(),
             ]);

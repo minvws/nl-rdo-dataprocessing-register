@@ -10,6 +10,8 @@ return [
     'name' => 'Naam organisatie',
     'email' => 'E-mailadres',
     'phone' => 'Telefoonnummer',
+    'use_similar_name' => 'Er bestaan al verwerkers die hierop lijken. Kies een van de onderstaande in plaats van een nieuwe aan te maken:',
+    'similar_names' => 'Er bestaan al verwerkers die hierop lijken: :names. Kies bij voorkeur een bestaande.',
 
     'measures' => 'Maatregelen',
     'measures_implemented' => 'Vastgesteld beveiligingsbeleid dat ook is geïmplementeerd',

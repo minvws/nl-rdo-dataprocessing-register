@@ -46,6 +46,20 @@ class AlgorithmRecordExporter extends Exporter
                 ->label(__('general.name')),
             ExportColumn::make('description')
                 ->label(__('algorithm_record.description')),
+            ExportColumn::make('type_algorithm')
+                ->label(__('algorithm_record.type_algorithm')),
+            ExportColumn::make('type_ai_system')
+                ->label(__('algorithm_record.type_ai_system')),
+            ExportColumn::make('type_explanation')
+                ->label(__('algorithm_record.type_explanation')),
+            ExportColumn::make('process')
+                ->label(__('algorithm_record.process')),
+            ExportColumn::make('process_influence')
+                ->label(__('algorithm_record.process_influence')),
+            ExportColumn::make('meta_owner_algorithm')
+                ->label(__('algorithm_record.meta_owner_algorithm')),
+            ExportColumn::make('meta_product_owner_algorithm')
+                ->label(__('algorithm_record.meta_product_owner_algorithm')),
             ExportColumn::make('algorithmMetaSchema.name')
                 ->label(__('algorithm_meta_schema.model_singular')),
             ExportColumn::make('algorithmPublicationCategory.name')
@@ -62,8 +76,6 @@ class AlgorithmRecordExporter extends Exporter
                 ->label(__('algorithm_record.contact_data')),
             ExportColumn::make('public_page_link')
                 ->label(__('algorithm_record.public_page_link')),
-            ExportColumn::make('source_link')
-                ->label(__('algorithm_record.source_link')),
         ];
     }
 
@@ -133,12 +145,10 @@ class AlgorithmRecordExporter extends Exporter
                 ->label(__('algorithm_record.meta_source_id')),
             ExportColumn::make('meta_tags')
                 ->label(__('algorithm_record.meta_tags')),
+            ExportColumn::make('source_link')
+                ->label(__('algorithm_record.source_link')),
             ExportColumn::make('meta_date_of_development')
                 ->label(__('algorithm_record.meta_date_of_development')),
-            ExportColumn::make('meta_owner_algorithm')
-                ->label(__('algorithm_record.meta_owner_algorithm')),
-            ExportColumn::make('meta_product_owner_algorithm')
-                ->label(__('algorithm_record.meta_product_owner_algorithm')),
         ];
     }
 
@@ -148,12 +158,26 @@ class AlgorithmRecordExporter extends Exporter
     private static function getImpactColumns(): array
     {
         return [
+            ExportColumn::make('risk_high_risk_ai_system')
+                ->label(__('algorithm_record.risk_high_risk_ai_system')),
+            ExportColumn::make('risk_high_risk_ai_system_explanation')
+                ->label(__('algorithm_record.risk_high_risk_ai_system_explanation')),
+            ExportColumn::make('risk_transparency_obligations')
+                ->label(__('algorithm_record.risk_transparency_obligations')),
+            ExportColumn::make('risk_transparency_obligations_explanation')
+                ->label(__('algorithm_record.risk_transparency_obligations_explanation')),
             ExportColumn::make('impact_with_consequences')
                 ->label(__('algorithm_record.impact_with_consequences')),
+            ExportColumn::make('impact_with_consequences_explanation')
+                ->label(__('algorithm_record.impact_with_consequences_explanation')),
             ExportColumn::make('impact_more_algorithms_applied')
                 ->label(__('algorithm_record.impact_more_algorithms_applied')),
+            ExportColumn::make('impact_more_algorithms_applied_explanation')
+                ->label(__('algorithm_record.impact_more_algorithms_applied_explanation')),
             ExportColumn::make('impact_effect_on_outcome')
                 ->label(__('algorithm_record.impact_effect_on_outcome')),
+            ExportColumn::make('impact_effect_on_outcome_explanation')
+                ->label(__('algorithm_record.impact_effect_on_outcome_explanation')),
         ];
     }
 

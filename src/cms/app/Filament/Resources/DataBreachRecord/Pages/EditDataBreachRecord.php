@@ -9,11 +9,8 @@ use App\Filament\Resources\DataBreachRecordResource;
 use App\Filament\Resources\Pages\Concerns\HasDraftAutosave;
 use App\Models\DataBreachRecord;
 use App\Services\Notification\DataBreachNotificationService;
-use Filament\Actions\DeleteAction;
 use Illuminate\Support\Facades\App;
 use Webmozart\Assert\Assert;
-
-use function sprintf;
 
 class EditDataBreachRecord extends ProcessingRecordEditRecord
 {
@@ -21,19 +18,9 @@ class EditDataBreachRecord extends ProcessingRecordEditRecord
 
     protected static string $resource = DataBreachRecordResource::class;
 
-    protected function getHeaderActions(): array
+    protected function getSecondaryActions(): array
     {
-        return [
-            DeleteAction::make(),
-        ];
-    }
-
-    public function getTitle(): string
-    {
-        $record = $this->getRecord();
-        Assert::isInstanceOf($record, DataBreachRecord::class);
-
-        return sprintf('%s (%s)', $record->name, $record->getNumber());
+        return [];
     }
 
     protected function beforeSave(): void

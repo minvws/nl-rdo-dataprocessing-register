@@ -6,11 +6,12 @@ namespace Filament\Actions;
 
 use App\Enums\Authorization\Role;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\ViewAvgResponsibleProcessingRecord;
+use App\Filament\Resources\ProcessorResource\Pages\ViewProcessor;
+use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Mail\SnapshotApproval\ApprovalRequest;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
-use App\Models\Responsible;
-use App\Models\Snapshot;
-use App\Models\States\Snapshot\Established;
+use App\Models\Processor;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -29,7 +30,7 @@ it('can create a snapshot', function (): void {
     expect($avgResponsibleProcessingRecord->snapshots)
         ->toHaveCount(0);
 
-    $this->asFilamentOrganisationUser($organisation)
+    $livewire = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
             'record' => $avgResponsibleProcessingRecord->id,
         ])
@@ -40,6 +41,7 @@ it('can create a snapshot', function (): void {
     $avgResponsibleProcessingRecord->refresh();
     expect($avgResponsibleProcessingRecord->snapshots)
         ->toHaveCount(1);
+    $livewire->assertRedirect(ViewSnapshot::getUrl(['record' => $avgResponsibleProcessingRecord->snapshots->firstOrFail()]));
 });
 
 it('cannot create a snapshot if validation fails', function (): void {
@@ -61,6 +63,42 @@ it('cannot create a snapshot if validation fails', function (): void {
 
     $avgResponsibleProcessingRecord->refresh();
     expect($avgResponsibleProcessingRecord->snapshots)
+        ->toHaveCount(0);
+});
+
+it('cannot create a snapshot from the view page if validation fails', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create([
+            'avg_responsible_processing_record_service_id' => null,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewAvgResponsibleProcessingRecord::class, [
+            'record' => $avgResponsibleProcessingRecord->id,
+        ])
+        ->callAction('snapshot_create_first')
+        ->assertNotified(__('snapshot.invalid_record'));
+
+    expect($avgResponsibleProcessingRecord->refresh()->snapshots)
+        ->toHaveCount(0);
+});
+
+it('cannot create a snapshot from the view page of a related record if validation fails', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $processor = Processor::factory()
+        ->recycle($organisation)
+        ->create(['email' => 'no-email']);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewProcessor::class, [
+            'record' => $processor->id,
+        ])
+        ->callAction('snapshot_create_first')
+        ->assertNotified(__('snapshot.invalid_record'));
+
+    expect($processor->refresh()->snapshots)
         ->toHaveCount(0);
 });
 
@@ -110,47 +148,4 @@ it('will not notify po if unchecked', function (): void {
         ->assertSuccessful();
 
     Mail::assertNotQueued(ApprovalRequest::class);
-});
-
-it('warns about related entities that are not established yet', function (): void {
-    $organisation = OrganisationTestHelper::create();
-    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
-        ->recycle($organisation)
-        ->withValidState()
-        ->create();
-    $responsible = $avgResponsibleProcessingRecord->responsibles->firstOrFail();
-
-    $this->asFilamentOrganisationUser($organisation)
-        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
-            'record' => $avgResponsibleProcessingRecord->id,
-        ])
-        ->mountAction('snapshot_create')
-        ->assertMountedActionModalSee([
-            __('snapshot.related_snapshot_sources_not_established'),
-            __('responsible.model_plural'),
-            $responsible->name,
-        ]);
-});
-
-it('does not warn when all related entities are established', function (): void {
-    $organisation = OrganisationTestHelper::create();
-    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
-        ->recycle($organisation)
-        ->withValidState()
-        ->create();
-    $avgResponsibleProcessingRecord->responsibles->each(static function (Responsible $responsible) use (
-        $organisation,
-    ): void {
-        Snapshot::factory()
-            ->recycle($organisation)
-            ->for($responsible, 'snapshotSource')
-            ->create(['state' => Established::$name]);
-    });
-
-    $this->asFilamentOrganisationUser($organisation)
-        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
-            'record' => $avgResponsibleProcessingRecord->id,
-        ])
-        ->mountAction('snapshot_create')
-        ->assertMountedActionModalDontSee(__('snapshot.related_snapshot_sources_not_established'));
 });

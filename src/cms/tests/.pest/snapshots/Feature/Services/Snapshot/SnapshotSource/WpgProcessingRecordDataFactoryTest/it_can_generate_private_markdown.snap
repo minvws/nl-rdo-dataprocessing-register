@@ -1,4 +1,4 @@
-## Naam verwerking
+## Algemene informatie
 
 - **Nummer verwerking**: 7cb7c7db\-6e97\-3391\-8153\-477df1e8fde8
 - **Import nummer**: 
@@ -42,6 +42,8 @@
 ## Doel &amp; Grondslag
 
 - **Omschrijving**: Velit eius itaque distinctio tempore\. Quam commodi a minus cumque placeat voluptatem impedit et\.
+  - **Art. 2: Reikwijdte**: ja
+  - **Art. 5: Bijzondere categorieën van politiegegevens**: nee
   - **Art. 8: Uitvoering dagelijkse politietaak (signaalafhandeling)**: ja
   - **Art. 9: Onderzoek i.v.m. handhaving rechtsorde**: nee
   - **Art. 10, lid 1a: Register zware criminaliteit**: ja
@@ -52,6 +54,39 @@
   - **Art. 13, lid 2: Specialistische onderwerpen**: nee
   - **Art. 13, lid 3: Geautomatiseerde vergelijking**: ja
   - **Uitleg**: Quam commodi a minus cumque placeat voluptatem impedit et\.
+
+## Categorieën betrokkenen
+
+- **Verdachten**: ja
+- **Slachtoffers**: nee
+- **Veroordeelden**: ja
+- **Politie/Justitie**: nee
+- **Derden**: ja
+- **Toelichting derden**: Et dicta illo suscipit sint sunt accusamus\.
+
+## Betrokkenen en gegevens
+
+- **Beschrijving**: Verdachten
+  - **Bijzondere gegevens**
+    - **Biometrische gegevens met het oog op de unieke identificatie van een persoon**: nee
+    - **Persoonsgegevens waaruit religieuze of levensbeschouwelijke overtuigingen blijken**: nee
+    - **Genetische gegevens**: nee
+    - **Gegevens over gezondheid**: ja
+    - **Persoonsgegevens waaruit politieke opvattingen blijken**: nee
+    - **Persoonsgegevens waaruit ras of etnische afkomst blijkt**: nee
+    - **Gegevens met betrekking tot iemands seksueel gedrag of seksuele gerichtheid**: nee
+    - **Persoonsgegevens waaruit het lidmaatschap van een vakbond blijkt**: nee
+    - **Uitleg doorbreking verwerkingsverbod**: Medische gegevens bij aanhouding\.
+  - **Gevoelige gegevens**
+    - **Gegevens betreffende strafrechtelijke veroordelingen en strafbare feiten**: ja
+    - **Burgerservicenummers**: ja
+  - **Gegevens**
+    - **Beschrijving**: Naam en adres
+      - **Verzameldoel**: Opsporing
+      - **Bewaartermijn**: 5 jaar na afsluiten onderzoek
+      - **Wie/wat is de bron van gegevens?**: Proces\-verbaal
+      - **Is betrokkene verplicht de gevraagde gegevens aan te leveren?**: nee
+      - **Omschrijf de gevolgen voor de betrokkene als de gegevens niet worden aangeleverd**: -
 
 ## Bijzondere politiegegevens
 
@@ -97,15 +132,6 @@
 ## Opmerkingen
 
 - Geen
-
-## Categorieën betrokkenen
-
-- **Verdachten**: ja
-- **Slachtoffers**: nee
-- **Veroordeelden**: ja
-- **Politie/Justitie**: nee
-- **Derden**: ja
-- **Toelichting derden**: Et dicta illo suscipit sint sunt accusamus\.
 
 ## Publiceren
 

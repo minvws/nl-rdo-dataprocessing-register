@@ -3,15 +3,19 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\ProcessingRecordPriority;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\CreateAvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
+use App\Models\Processor;
 use App\Models\Responsible;
+use App\Models\System;
 use App\Models\Tag;
 use App\Services\EntityNumberService;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
 use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -41,6 +45,7 @@ it('can create an entry', function (): void {
         ->fillForm([
             'data_collection_source' => CoreEntityDataCollectionSource::PRIMARY->value,
             'name' => $name,
+            'priority' => ProcessingRecordPriority::HIGH->value,
             'avg_responsible_processing_record_service_id' => $avgResponsibleProcessingRecordService->id->toString(),
             'responsible_id' => [$responsible->id->toString()],
         ])
@@ -49,6 +54,7 @@ it('can create an entry', function (): void {
 
     $this->assertDatabaseHas(AvgResponsibleProcessingRecord::class, [
         'name' => $name,
+        'priority' => ProcessingRecordPriority::HIGH->value,
     ]);
 });
 
@@ -320,4 +326,48 @@ it('can create an entry using form components', function (): void {
         ->set('data.name', fake()->word())
         ->call('create')
         ->assertHasNoFormErrors();
+});
+
+it('can choose an existing processor suggested in the create modal instead of creating a new one', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $processor = Processor::factory()
+        ->recycle($organisation)
+        ->create(['name' => 'Microsoft B.V.']);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateAvgResponsibleProcessingRecord::class)
+        ->fillForm(['has_processors' => true])
+        ->mountAction(TestAction::make('createOption')->schemaComponent('processors'))
+        ->set('mountedActions.0.data.name', 'microsoft bv')
+        ->assertActionExists(
+            TestAction::make('useExisting')->schemaComponent('name'),
+            static fn (Action $action): bool => $action->getLabel() === 'Microsoft B.V.',
+        )
+        ->callAction(TestAction::make('useExisting')->schemaComponent('name'), arguments: ['key' => $processor->id->toString()])
+        ->assertActionNotMounted(TestAction::make('createOption')->schemaComponent('processors'))
+        ->assertSchemaStateSet(['processors' => [$processor->id->toString()]]);
+
+    $this->assertDatabaseCount(Processor::class, 1);
+});
+
+it('can choose an existing system suggested in the create modal instead of creating a new one', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $system = System::factory()
+        ->recycle($organisation)
+        ->create(['description' => 'SAP HR Portaal']);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateAvgResponsibleProcessingRecord::class)
+        ->fillForm(['has_systems' => true])
+        ->mountAction(TestAction::make('createOption')->schemaComponent('systems'))
+        ->set('mountedActions.0.data.description', 'SAP-HR portaal')
+        ->assertActionExists(
+            TestAction::make('useExisting')->schemaComponent('description'),
+            static fn (Action $action): bool => $action->getLabel() === 'SAP HR Portaal',
+        )
+        ->callAction(TestAction::make('useExisting')->schemaComponent('description'), arguments: ['key' => $system->id->toString()])
+        ->assertActionNotMounted(TestAction::make('createOption')->schemaComponent('systems'))
+        ->assertSchemaStateSet(['systems' => [$system->id->toString()]]);
+
+    $this->assertDatabaseCount(System::class, 1);
 });

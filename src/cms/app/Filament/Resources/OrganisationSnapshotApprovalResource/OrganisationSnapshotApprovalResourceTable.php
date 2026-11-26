@@ -8,9 +8,9 @@ use App\Facades\Snapshot as SnapshotFacade;
 use App\Filament\Tables\Columns\CreatedAtColumn;
 use App\Filament\Tables\Columns\SnapshotSourceTypeColumn;
 use App\Filament\Tables\Columns\SnapshotStateColumn;
+use App\Filament\Tables\SnapshotStateFilter;
 use App\Models\Scopes\OrderByCreatedAtAscScope;
 use App\Models\Snapshot;
-use App\Models\States\SnapshotState;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -18,7 +18,6 @@ use Illuminate\Support\Str;
 
 use function __;
 use function class_basename;
-use function collect;
 use function sprintf;
 
 class OrganisationSnapshotApprovalResourceTable
@@ -62,16 +61,7 @@ class OrganisationSnapshotApprovalResourceTable
                                 return __(sprintf('%s.model_singular', Str::snake(class_basename($snapshot->snapshot_source_type))));
                             })->all();
                     }),
-                SelectFilter::make('state')
-                    ->label(__('snapshot.state'))
-                    ->multiple()
-                    ->options(static function (): array {
-                        return collect(SnapshotState::all())
-                            ->map(static function ($value, $key): string {
-                                return __(sprintf('snapshot_state.label.%s', $key));
-                            })
-                            ->all();
-                    }),
+                SnapshotStateFilter::make(),
             ]);
     }
 }

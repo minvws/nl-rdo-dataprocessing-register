@@ -7,26 +7,26 @@ namespace App\Filament\Actions;
 use App\Enums\Authorization\Permission;
 use App\Enums\Authorization\Role;
 use App\Facades\Authorization;
-use App\Filament\Forms\Components\NotEstablishedRelatedSnapshotSourcesCallout;
-use App\Filament\RelationManagers\SnapshotsRelationManager;
+use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Mail\SnapshotApproval\ApprovalRequest;
 use App\Models\Contracts\SnapshotSource;
+use App\Models\Snapshot;
 use App\Services\Snapshot\SnapshotFactory;
 use App\Services\User\UserByRoleService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
-use Livewire\Component;
 use Webmozart\Assert\Assert;
 
 use function __;
 use function array_key_exists;
+use function collect;
 use function json_encode;
 use function md5;
 use function str;
@@ -41,22 +41,44 @@ class CreateSnapshotAction extends Action
             ->label(__('snapshot.create'))
             ->visible(Authorization::hasPermission(Permission::SNAPSHOT_CREATE))
             ->schema([
-                NotEstablishedRelatedSnapshotSourcesCallout::makeForSnapshotSources(static function (Model $record): Collection {
-                    Assert::isInstanceOf($record, SnapshotSource::class);
-
-                    return $record->getRelatedSnapshotSourcesWithoutEstablishedSnapshot();
-                }),
                 Checkbox::make('notify_po')
                     ->label(__('snapshot_approval.notify_po'))
                     ->default(true),
             ])
             ->requiresConfirmation()
-            ->action(static function (?array $data, Model $record, SnapshotFactory $snapshotFactory): void {
-                Assert::isMap($data);
-                self::createSnapshotAndNotify($data, $record, $snapshotFactory);
+            ->modalHeading(static function (Model $record): string {
+                Assert::isInstanceOf($record, SnapshotSource::class);
+
+                return __('snapshot.create_confirm_heading', ['name' => $record->getDisplayName()]);
             })
-            ->after(static function (Component $livewire): void {
-                $livewire->dispatch(SnapshotsRelationManager::REFRESH_TABLE_EVENT);
+            ->modalDescription(__('snapshot.create_confirm_description'))
+            ->modalSubmitActionLabel(__('snapshot.create'))
+            ->action(static function (
+                ?array $data,
+                CreateSnapshotAction $action,
+                ViewRecord $livewire,
+                Model $record,
+                SnapshotFactory $snapshotFactory,
+            ): void {
+                try {
+                    $livewire->form
+                        ->disabled(false)
+                        ->operation('edit')
+                        ->fill($record->attributesToArray())
+                        ->validate();
+                } catch (ValidationException $validationException) {
+                    Notification::make()
+                        ->title(__('snapshot.invalid_record'))
+                        ->body(collect($validationException->errors())->flatten()->implode(' '))
+                        ->danger()
+                        ->send();
+
+                    $action->cancel();
+                }
+
+                Assert::isMap($data);
+                $snapshot = self::createSnapshotAndNotify($data, $record, $snapshotFactory);
+                $action->redirect(ViewSnapshot::getUrl(['record' => $snapshot]));
             });
     }
 
@@ -95,14 +117,15 @@ class CreateSnapshotAction extends Action
                 }
 
                 Assert::isMap($data);
-                self::createSnapshotAndNotify($data, $record, $snapshotFactory);
+                $snapshot = self::createSnapshotAndNotify($data, $record, $snapshotFactory);
+                $action->redirect(ViewSnapshot::getUrl(['record' => $snapshot]));
             });
     }
 
     /**
      * @param ?array<string, mixed> $data
      */
-    private static function createSnapshotAndNotify(?array $data, Model $record, SnapshotFactory $snapshotFactory): void
+    private static function createSnapshotAndNotify(?array $data, Model $record, SnapshotFactory $snapshotFactory): Snapshot
     {
         Assert::isInstanceOf($record, SnapshotSource::class);
         $snapshot = $snapshotFactory->fromSnapshotSource($record);
@@ -126,6 +149,8 @@ class CreateSnapshotAction extends Action
             ->title(__('snapshot.created'))
             ->success()
             ->send();
+
+        return $snapshot;
     }
 
     /**

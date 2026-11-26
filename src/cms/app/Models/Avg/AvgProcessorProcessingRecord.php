@@ -13,6 +13,7 @@ use App\Collections\ResponsibleCollection;
 use App\Collections\SystemCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\ProcessingRecordPriority;
 use App\Models\Casts\UuidCast;
 use App\Models\Concerns\HasAvgGoals;
 use App\Models\Concerns\HasChildren;
@@ -81,6 +82,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $importance_consequences
  * @property CarbonImmutable|null $public_from
  * @property CoreEntityDataCollectionSource $data_collection_source
+ * @property ProcessingRecordPriority|null $priority
  * @property bool $has_systems
  *
  * @property-read AvgProcessorProcessingRecordService|null $avgProcessorProcessingRecordService
@@ -124,6 +126,7 @@ class AvgProcessorProcessingRecord extends Model implements Cloneable, EntityNum
         'avg_processor_processing_record_service_id',
 
         'data_collection_source',
+        'priority',
         'name',
         'responsibility_distribution',
         'pseudonymization',
@@ -178,6 +181,7 @@ class AvgProcessorProcessingRecord extends Model implements Cloneable, EntityNum
             'public_from' => 'datetime',
             'has_systems' => 'bool',
             'data_collection_source' => CoreEntityDataCollectionSource::class,
+            'priority' => ProcessingRecordPriority::class,
         ];
     }
 

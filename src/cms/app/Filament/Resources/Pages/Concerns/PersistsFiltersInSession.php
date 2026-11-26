@@ -10,6 +10,10 @@ trait PersistsFiltersInSession
 {
     final public function table(Table $table): Table
     {
-        return parent::table($table)->persistFiltersInSession();
+        return parent::table($table)
+            ->persistFiltersInSession()
+            ->persistSortInSession()
+            ->persistSearchInSession()
+            ->persistColumnsInSession();
     }
 }

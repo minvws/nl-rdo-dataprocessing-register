@@ -12,11 +12,11 @@ Dit hoofdstuk beschrijft stap voor stap het goedkeuringsproces voor iedereen bet
 Een versie heeft altijd een status uit de volgende lijst:
 
 1. \textcolor{blue}{"In Review"}: Deze versie is ingediend door een Invoerder en moet nog beoordeeld worden door een Privacy Officer
-2. \textcolor{orange}{"Goedgekeurd"}: Deze versie is goedgekeurd door een Privacy Officer en mag worden aangeboden aan Mandaathouders voor akkoord.
+2. \textcolor{orange}{"Goedgekeurd"}: Deze versie is goedgekeurd door een Privacy Officer en mag worden aangeboden aan Mandaathouders voor akkoord. Zijn er Mandaathouders uitgenodigd die nog niet allemaal akkoord hebben gegeven, dan toont het portaal deze versie als \textcolor{orange}{"Wacht op ondertekening"}. Hebben alle uitgenodigde Mandaathouders akkoord gegeven, dan staat er \textcolor{orange}{"Ondertekend"}. Heeft een Mandaathouder niet akkoord gegeven, dan staat er \textcolor{red}{"Afgewezen"}.
 3. \textcolor{green}{"Vastgesteld"}: Deze versie heeft goedkeuring van een mandaathouder gekregen en is daarmee vastgesteld.
 4. \textcolor{gray}{"Vervallen"}: Deze versie is komen te vervallen, mogelijk omdat een nieuwere versie is aangemaakt die dezelfde status heeft verkregen.
 
-## Versie aanmaken en Mandaathouders koppelen
+## Versie aanmaken
 
 **Beschikbaar voor**: Invoerder, (Chief) Privacy Officer
 
@@ -26,19 +26,11 @@ Een nieuwe versie kan aangemaakt worden door een entiteit te openen en op de kno
 
 ![Versie aanmaken\label{fig:versie_aanmaken}](./imgs/03_goedkeuringsproces/01_avg-responsible-processing-records_edit_versie.png)
 
-Een (nieuwe) versie is te vinden onderaan de pagina bij de tabellen op het eerste tabblad "Versies". De nieuw aangemaakte versie zal de status "In review" hebben (Figuur \ref{fig:versie_selecteren}):
+Na het aanmaken opent de nieuwe versie direct. De versies van een entiteit staan ook op de pagina van die entiteit, in het blok "Versies". De nieuw aangemaakte versie zal de status "In review" hebben (Figuur \ref{fig:versie_selecteren}):
 
 ![Versie selecteren\label{fig:versie_selecteren}](./imgs/03_goedkeuringsproces/02_avg-responsible-processing-records_edit_versie_select.png)
 
-Een klik op de versie zal de detailpagina van deze versie tonen. Hier kunnen Mandaathouders worden toegevoegd aan een versie door op "Ondertekeningen" te klikken (Figuur \ref{fig:ondertekeningen_selecteren}):
-
-![Ondertekeningen selecteren\label{fig:ondertekeningen_selecteren}](./imgs/03_goedkeuringsproces/03_snapshots_ondertekeningen.png)
-
-De knop "Mandaathouders toevoegen" toont een lijst met Mandaathouders: deze zijn te selecteren en kunnen worden toegevoegd met de knop "Toevoegen".
-
-![Mandaathouder toevoegen\label{fig:ondertekeningen_mandaathouder}](./imgs/03_goedkeuringsproces/04_snapshots_mandaathouder.png)
-
-> **Let op**: Is eenmaal een versie aangemaakt, dan is de inhoud van deze versie niet meer aanpasbaar: slechts de status van een versie kan nog aangepast worden door een Privacy Officer. Indien er op een vastgestelde versie van een entiteit wijzigingen moeten worden aangebracht, dan is het de bedoeling dat de wijzigingen worden doorgevoerd in het formulier, de wijzigingen worden opgeslagen en er vervolgens een *nieuwe* versie wordt aangemaakt die door het goedkeuringsproces wordt geleid.
+> **Let op**: De inhoud van een versie staat vast zodra de versie is aangemaakt. Alleen de status kan daarna nog veranderen, en dat doet een Privacy Officer. Moet er toch iets aangepast worden? Wijzig dan de entiteit zelf, sla de wijzigingen op en maak een nieuwe versie aan. Die nieuwe versie doorloopt het goedkeuringsproces opnieuw.
 
 ## Goedkeuren\label{sec:goedkeuren}
 
@@ -48,13 +40,27 @@ Het goedkeuren van een versie kan op de detailpagina van de desbetreffende versi
 
 Er is een overicht van alle versies te vinden in het navigatiemenu links (Figuur \ref{fig:versie_overzicht}). Deze tabel geeft een overzicht van alle versies en is te sorteren en filteren op *Entiteit-type*, *Naam versie*, *Versienummer* en *Status*.
 
-De filter kan ingesteld worden rechtsboven in de tabel (Figuur \ref{fig:versie_overzicht}).
+De status is te filteren met de knoppen boven de tabel; het getal op een knop is het aantal versies met die status. De overige filters staan achter de knop "Filteren" (Figuur \ref{fig:versie_overzicht}).
 
 ![Versie overzicht\label{fig:versie_overzicht}](./imgs/03_goedkeuringsproces/05_organisation-snapshots.png)
 
 > **Hint**: Dit overzicht kan gebruikt worden als To Do lijst. Filter op alle versies die de status "In review" hebben: dit geeft een overzicht van alle nieuwe versies die zijn aangemaakt waar een Invoerder een goedkeuring op wil hebben.
 
-Is eenmaal een versie geselecteerd, dan kan een versie met de status "In review" goedgekeurd worden met de knop "Goedkeuren" rechtsbovenin het scherm. Dit geeft aan dat deze versie is goedgekeurd door een Privacy Officer en mag worden aangeboden aan Mandaathouders voor akkoord.
+Is eenmaal een versie geselecteerd, dan kan een versie met de status "In review" goedgekeurd worden met de knop "Versie goedkeuren" onder de gegevens van de versie. De knop wordt actief nadat de publieke en private gegevens zijn doorgelezen. Dit geeft aan dat deze versie is goedgekeurd door een Privacy Officer en mag worden aangeboden aan Mandaathouders voor akkoord.
+
+## Mandaathouders uitnodigen
+
+**Beschikbaar voor**: Invoerder, (Chief) Privacy Officer
+
+Na het goedkeuren kunnen Mandaathouders worden uitgenodigd om de versie te ondertekenen. Dit gebeurt op de detailpagina van de goedgekeurde versie, bij "Ondertekeningen" (Figuur \ref{fig:ondertekeningen_selecteren}):
+
+![Ondertekeningen selecteren\label{fig:ondertekeningen_selecteren}](./imgs/03_goedkeuringsproces/03_snapshots_ondertekeningen.png)
+
+De knop "Mandaathouders uitnodigen" toont een lijst met Mandaathouders: deze zijn te selecteren en kunnen worden uitgenodigd met de knop "Uitnodigen". Een uitgenodigde Mandaathouder krijgt een verzoek om te ondertekenen, afhankelijk van de eigen voorkeur voor email notificaties.
+
+![Mandaathouder uitnodigen\label{fig:ondertekeningen_mandaathouder}](./imgs/03_goedkeuringsproces/04_snapshots_mandaathouder.png)
+
+Het blok "Voortgang vaststellen" op de detailpagina laat zien hoeveel Mandaathouders al akkoord hebben gegeven, bijvoorbeeld "0 van 1 akkoord van mandaathouder".
 
 ## Akkoord geven
 
@@ -70,6 +76,8 @@ Een Mandaathouder kan akkoord geven op een versie door op de versie detailpagina
 
 **Beschikbaar voor**: (Chief) Privacy Officer
 
-Deze stap is identiek aan Sectie \ref{sec:goedkeuren} "Goedkeuren", met als enige verschil dat het hier "Vaststellen" betreft.
+Het vaststellen van een versie kan op de detailpagina van de desbetreffende versie, zodra de versie is goedgekeurd. De knop "Vaststellen" staat onderaan de pagina. Hebben nog niet alle uitgenodigde Mandaathouders akkoord gegeven, of is een gekoppeld onderdeel nog niet vastgesteld, dan toont het portaal daar een waarschuwing.
 
-> **Hint**: Ook hier kan het overzicht gebruikt worden als To Do lijst. Filter op alle versies die de status "Goedgekeurd" hebben: kijk in de tabel of er al versies zijn met genoeg ondertekeningen om vastgesteld te worden.
+Na het vaststellen is deze versie de actuele versie. Een eerder vastgestelde versie vervalt. Bevat de versie publieke gegevens, dan wordt de publieke website bijgewerkt. De publieke website wordt iedere nacht bijgewerkt.
+
+> **Hint**: Ook hier kan het overzicht gebruikt worden als To Do lijst. Filter op alle versies die de status "Ondertekend" hebben: dit zijn de goedgekeurde versies waarop alle uitgenodigde Mandaathouders akkoord hebben gegeven en die vastgesteld kunnen worden.

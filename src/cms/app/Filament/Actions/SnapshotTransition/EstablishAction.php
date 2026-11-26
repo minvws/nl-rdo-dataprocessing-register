@@ -5,39 +5,21 @@ declare(strict_types=1);
 namespace App\Filament\Actions\SnapshotTransition;
 
 use App\Facades\Snapshot as SnapshotFacade;
+use App\Filament\Infolists\Snapshot\ViewSnapshotSections;
 use App\Models\Snapshot;
 use App\Models\States\SnapshotState;
-use Filament\Schemas\Components\View;
-use Filament\Schemas\Components\Wizard\Step;
-use Filament\Support\Enums\Width;
-
-use function __;
 
 class EstablishAction extends SnapshotTransitionAction
 {
     public static function makeForSnapshotState(Snapshot $snapshot, SnapshotState $snapshotState): static
     {
-        return parent::makeForSnapshotState($snapshot, $snapshotState)
-            ->color(static function () use ($snapshot): string {
-                $isApproved = SnapshotFacade::isApproved($snapshot);
-                $hasAllEstablishedRelatedSnapshotSources = !$snapshot->relatedSnapshotSourcesWithoutEstablishedSnapshot()->exists();
+        $isReady = SnapshotFacade::isReadyToEstablish($snapshot);
 
-                return $isApproved && $hasAllEstablishedRelatedSnapshotSources ? 'success' : 'warning';
-            })
-            ->steps([
-                Step::make(__('snapshot_transition.establish.step_1'))
-                    ->description(__('snapshot_transition.establish.validate_related_snapshot_sources'))
-                    ->schema([
-                        View::make('filament.actions.snapshot_transition.establish_action_step_validate_related_snapshot_sources')
-                            ->view('filament.actions.snapshot_transition.establish_action_step_validate_related_snapshot_sources'),
-                    ]),
-                Step::make(__('snapshot_transition.establish.step_2'))
-                    ->description(__('snapshot_transition.establish.validate_approvals'))
-                    ->schema([
-                        View::make('filament.actions.snapshot_transition.establish_action_step_validate_approvals')
-                            ->view('filament.actions.snapshot_transition.establish_action_step_validate_approvals'),
-                    ]),
-            ])
-            ->modalWidth(Width::FiveExtraLarge);
+        return parent::makeForSnapshotState($snapshot, $snapshotState)
+            ->color($isReady ? 'success' : 'warning')
+            ->icon($isReady ? null : 'heroicon-o-exclamation-triangle')
+            ->schema([
+                ViewSnapshotSections::establishNotReadyNotice(),
+            ]);
     }
 }

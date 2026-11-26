@@ -8,6 +8,8 @@ use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Livewire\Snapshot\Approvals;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
+use App\Models\States\Snapshot\Approved;
+use App\Models\States\Snapshot\InReview;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -24,7 +26,7 @@ it('can request a mandateholder as reviewer', function (): void {
         ->create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
 
     $this->withFilamentSession($user, $organisation)
         ->createLivewireTestable(Approvals::class, [
@@ -41,6 +43,38 @@ it('can request a mandateholder as reviewer', function (): void {
     ]);
 });
 
+it('hides the invite action until the version is approved', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisationWithPermissions($organisation, [
+        Permission::SNAPSHOT_APPROVAL_CREATE,
+    ]);
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create(['state' => InReview::class]);
+
+    $this->withFilamentSession($user, $organisation)
+        ->createLivewireTestable(Approvals::class, [
+            'snapshot' => $snapshot,
+        ])
+        ->assertActionHidden(TestAction::make('snapshot_approval_request_action')->table());
+});
+
+it('hides the invite action when there is nobody left to invite', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisationWithPermissions($organisation, [
+        Permission::SNAPSHOT_APPROVAL_CREATE,
+    ]);
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->create(['state' => Approved::class]);
+
+    $this->withFilamentSession($user, $organisation)
+        ->createLivewireTestable(Approvals::class, [
+            'snapshot' => $snapshot,
+        ])
+        ->assertActionHidden(TestAction::make('snapshot_approval_request_action')->table());
+});
+
 it('can not request a non-mandateholder as reviewer', function (): void {
     $organisation = OrganisationTestHelper::create();
     $user = UserTestHelper::createForOrganisationWithPermissions($organisation, [
@@ -49,9 +83,13 @@ it('can not request a non-mandateholder as reviewer', function (): void {
     $approvalRequestUser = User::factory()
         ->hasAttached($organisation)
         ->create();
+    User::factory()
+        ->hasOrganisationRole(Role::MANDATE_HOLDER, $organisation)
+        ->hasAttached($organisation)
+        ->create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
 
     $this->withFilamentSession($user, $organisation)
         ->createLivewireTestable(Approvals::class, [
@@ -74,9 +112,13 @@ it('can not request a mandateholder from another organisation as reviewer', func
         ->hasOrganisationRole(Role::MANDATE_HOLDER, $otherOrganisation)
         ->hasAttached($otherOrganisation)
         ->create();
+    User::factory()
+        ->hasOrganisationRole(Role::MANDATE_HOLDER, $organisation)
+        ->hasAttached($organisation)
+        ->create();
     $snapshot = Snapshot::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['state' => Approved::class]);
 
     $this->withFilamentSession($user, $organisation)
         ->createLivewireTestable(Approvals::class, [

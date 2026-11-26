@@ -46,5 +46,5 @@ it('does not suggest the system itself as a similar system', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(EditSystem::class, ['record' => $system->id])
-        ->assertDontSee(__('system.similar_descriptions', ['descriptions' => 'SAP HR Portaal']));
+        ->assertDontSee(__('system.similar_names', ['names' => 'SAP HR Portaal']));
 });

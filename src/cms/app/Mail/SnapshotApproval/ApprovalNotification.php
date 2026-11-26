@@ -25,7 +25,6 @@ class ApprovalNotification extends Mailable
         $this->link = ViewSnapshot::getUrl([
             'record' => $snapshotApproval->snapshot,
             'tenant' => $snapshotApproval->snapshot->organisation,
-            'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_APPROVAL),
         ]);
     }
 

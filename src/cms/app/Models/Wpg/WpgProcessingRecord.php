@@ -13,6 +13,7 @@ use App\Collections\Wpg\WpgGoalCollection;
 use App\Collections\Wpg\WpgProcessingRecordCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\ProcessingRecordPriority;
 use App\Models\Casts\UuidCast;
 use App\Models\Concerns\HasChildren;
 use App\Models\Concerns\HasContactPersons;
@@ -26,6 +27,7 @@ use App\Models\Concerns\HasRemarks;
 use App\Models\Concerns\HasResponsibles;
 use App\Models\Concerns\HasSnapshots;
 use App\Models\Concerns\HasSoftDeletes;
+use App\Models\Concerns\HasStakeholders;
 use App\Models\Concerns\HasSystems;
 use App\Models\Concerns\HasTags;
 use App\Models\Concerns\HasTimestamps;
@@ -90,6 +92,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $police_health
  * @property bool $police_sexual_life
  * @property CoreEntityDataCollectionSource $data_collection_source
+ * @property ProcessingRecordPriority|null $priority
  * @property bool $has_systems
  * @property bool $has_pseudonymization
  *
@@ -118,6 +121,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
     use HasResponsibles;
     use HasSnapshots;
     use HasSoftDeletes;
+    use HasStakeholders;
     use HasSystems;
     use HasTags;
     use HasTimestamps;
@@ -134,6 +138,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
         'receiver_id',
 
         'data_collection_source',
+        'priority',
         'name',
         'service',
         'suspects',
@@ -217,6 +222,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
             'police_health' => 'bool',
             'police_sexual_life' => 'bool',
             'data_collection_source' => CoreEntityDataCollectionSource::class,
+            'priority' => ProcessingRecordPriority::class,
             'measures_implemented' => 'bool',
             'other_measures' => 'bool',
             'has_pseudonymization' => 'bool',

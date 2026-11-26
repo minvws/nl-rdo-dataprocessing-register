@@ -6,6 +6,7 @@ namespace Database\Factories\Wpg;
 
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\EntityNumberType;
+use App\Enums\ProcessingRecordPriority;
 use App\Models\ContactPerson;
 use App\Models\DataBreachRecord;
 use App\Models\Document;
@@ -16,6 +17,7 @@ use App\Models\Processor;
 use App\Models\Remark;
 use App\Models\Responsible;
 use App\Models\Snapshot;
+use App\Models\Stakeholder;
 use App\Models\System;
 use App\Models\Wpg\WpgGoal;
 use App\Models\Wpg\WpgProcessingRecord;
@@ -37,6 +39,7 @@ class WpgProcessingRecordFactory extends Factory
             'import_id' => $this->faker->optional()->importId(),
 
             'data_collection_source' => $this->faker->randomElement(CoreEntityDataCollectionSource::cases()),
+            'priority' => $this->faker->optional()->randomElement(ProcessingRecordPriority::cases()),
             'name' => $this->faker->word(),
 
             'suspects' => $this->faker->boolean(),
@@ -112,6 +115,7 @@ class WpgProcessingRecordFactory extends Factory
             ->withProcessors()
             ->withResponsibles()
             ->withSnapshots()
+            ->withStakeholders()
             ->withSystems()
             ->withWpgGoals();
     }
@@ -203,6 +207,18 @@ class WpgProcessingRecordFactory extends Factory
                 ->recycle($wpgProcessingRecord->organisation)
                 ->withSnapshotTransitions()
                 ->withSnapshotData()
+                ->count($count ?? $this->faker->randomDigitNotNull())
+                ->create();
+        });
+    }
+
+    public function withStakeholders(?int $count = null): self
+    {
+        return $this->afterCreating(function (WpgProcessingRecord $wpgProcessingRecord) use ($count): void {
+            Stakeholder::factory()
+                ->withStakeholderDataItems()
+                ->hasAttached($wpgProcessingRecord)
+                ->recycle($wpgProcessingRecord->organisation)
                 ->count($count ?? $this->faker->randomDigitNotNull())
                 ->create();
         });

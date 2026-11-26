@@ -26,6 +26,7 @@ it('gives an opened modal a name and hides the closed ones', function (): void {
     $openDialogIsNamed = <<<'JS'
         (() => {
             const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'))
+                .filter((dialog) => dialog.checkVisibility())
 
             return dialogs.length === 1 && dialogs.every((dialog) => {
                 const label = document.getElementById(dialog.getAttribute('aria-labelledby'))
@@ -37,7 +38,8 @@ it('gives an opened modal a name and hides the closed ones', function (): void {
 
     $this->loginAs($user, $url)
         ->assertPathIs($url)
-        ->assertScript('document.querySelectorAll(\'[role="dialog"]\').length', 0)
+        ->assertScript('Array.from(document.querySelectorAll(\'[role="dialog"]\')).filter((dialog) => dialog.checkVisibility()).length', 0)
+        ->assertScript('document.getElementById(\'database-notifications\')?._x_dataStack !== undefined')
         ->click('.fi-topbar-database-notifications-btn')
         ->assertScript($openDialogIsNamed);
 });

@@ -39,6 +39,11 @@ class AlgorithmRecordFactory extends Factory
 
             'name' => $this->faker->word(),
             'description' => $this->faker->optional()->sentence(),
+            'type_algorithm' => $this->faker->optional()->boolean(),
+            'type_ai_system' => $this->faker->optional()->boolean(),
+            'type_explanation' => $this->faker->optional()->sentence(),
+            'process' => $this->faker->optional()->sentence(),
+            'process_influence' => $this->faker->optional()->sentence(),
             'start_date' => $this->faker->optional()->dateTime(),
             'end_date' => $this->faker->optional()->dateTime(),
             'contact_data' => $this->faker->optional()->sentence(),
@@ -72,10 +77,17 @@ class AlgorithmRecordFactory extends Factory
             'meta_date_of_development' => $this->faker->optional()->dateTime(),
             'meta_owner_algorithm' => $this->faker->optional()->name(),
             'meta_product_owner_algorithm' => $this->faker->optional()->name(),
+            'risk_high_risk_ai_system' => $this->faker->optional()->boolean(),
+            'risk_high_risk_ai_system_explanation' => $this->faker->optional()->sentence(),
+            'risk_transparency_obligations' => $this->faker->optional()->boolean(),
+            'risk_transparency_obligations_explanation' => $this->faker->optional()->sentence(),
 
             'impact_with_consequences' => $this->faker->optional()->boolean(),
             'impact_more_algorithms_applied' => $this->faker->optional()->boolean(),
             'impact_effect_on_outcome' => $this->faker->optional()->boolean(),
+            'impact_with_consequences_explanation' => $this->faker->optional()->sentence(),
+            'impact_more_algorithms_applied_explanation' => $this->faker->optional()->sentence(),
+            'impact_effect_on_outcome_explanation' => $this->faker->optional()->sentence(),
             'validation_answers_checked_by_product_owner' => $this->faker->optional()->boolean(),
         ];
     }

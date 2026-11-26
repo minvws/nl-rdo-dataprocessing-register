@@ -144,7 +144,7 @@ jobs:
           vendor/bin/phpstan analyse --error-format=json > reports/phpstan.json
 
       - name: Phpmd
-        run: vendor/bin/phpmd app github ./phpmd.xml
+        run: vendor/bin/phpmd analyze app --format github --ruleset ./phpmd.xml --no-progress
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium

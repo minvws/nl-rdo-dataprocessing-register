@@ -34,6 +34,8 @@ class WpgProcessingRecordExporter extends Exporter
                 ->label(__('general.data_collection_source')),
             ExportColumn::make('review_at')
                 ->label(__('general.review_at')),
+            ExportColumn::make('priority')
+                ->label(__('processing_record.priority')),
             ExportColumn::make('parent.entityNumber.number')
                 ->label(__('general.parent')),
 
@@ -80,6 +82,24 @@ class WpgProcessingRecordExporter extends Exporter
             // doel & grondslag
             ExportColumn::make('wpgGoals.description')
                 ->label(__('wpg_goal.model_plural')),
+
+            // categorieën betrokkenen
+            ExportColumn::make('suspects')
+                ->label(__('wpg_processing_record.suspects')),
+            ExportColumn::make('victims')
+                ->label(__('wpg_processing_record.victims')),
+            ExportColumn::make('convicts')
+                ->label(__('wpg_processing_record.convicts')),
+            ExportColumn::make('police_justice')
+                ->label(__('wpg_processing_record.police_justice')),
+            ExportColumn::make('third_parties')
+                ->label(__('wpg_processing_record.third_parties')),
+            ExportColumn::make('third_party_explanation')
+                ->label(__('wpg_processing_record.third_party_explanation')),
+
+            // betrokkenen en gegevens
+            ExportColumn::make('stakeholders.description')
+                ->label(__('stakeholder.model_plural')),
 
             // bijzondere politiegegevens
             ExportColumn::make('police_race_or_ethnicity')
@@ -142,20 +162,6 @@ class WpgProcessingRecordExporter extends Exporter
             // opmerkingen
             ExportColumn::make('remarks')
                 ->label(__('remark.model_plural')),
-
-            // categorieën betrokkenen
-            ExportColumn::make('suspects')
-                ->label(__('wpg_processing_record.suspects')),
-            ExportColumn::make('victims')
-                ->label(__('wpg_processing_record.victims')),
-            ExportColumn::make('convicts')
-                ->label(__('wpg_processing_record.convicts')),
-            ExportColumn::make('police_sexual_life')
-                ->label(__('wpg_processing_record.police_justice')),
-            ExportColumn::make('third_parties')
-                ->label(__('wpg_processing_record.third_parties')),
-            ExportColumn::make('third_party_explanation')
-                ->label(__('wpg_processing_record.third_party_explanation')),
 
             // documenten
             ExportColumn::make('document_count')

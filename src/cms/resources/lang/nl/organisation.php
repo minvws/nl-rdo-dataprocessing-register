@@ -27,6 +27,9 @@ return [
     'register_entity_number_prefix' => 'Verwerking prefix',
     'databreach_entity_number_prefix' => 'Datalek prefix',
     'entity_number_prefix_edit' => 'Prefix aanpassen',
+    'entity_number_prefix_confirm_heading' => 'Prefix voor nummers wijzigen?',
+    'entity_number_prefix_confirm_description' => 'Nieuwe registraties krijgen een nummer met deze prefix. Bestaande nummers blijven gelijk.',
+    'entity_number_prefix_confirm_submit' => 'Prefix wijzigen',
     'entity_number_unique_validation_message' => 'Deze prefix is al (eerder) in gebruik genomen, mogelijk door een andere organisatie: deze is niet meer beschikbaar.',
 
     'public_from_hint_icon_text' => 'Let op: Indien u dit veld leeg laat zal de verwerking op geen enkel moment gepubliceerd worden naar de publieke website.',

@@ -22,6 +22,8 @@ class WpgGoalFactory extends Factory
             'organisation_id' => Organisation::factory(),
 
             'description' => $this->faker->text(),
+            'article_2' => $this->faker->boolean(),
+            'article_5' => $this->faker->boolean(),
             'article_8' => $this->faker->boolean(),
             'article_9' => $this->faker->boolean(),
             'article_10_1a' => $this->faker->boolean(),

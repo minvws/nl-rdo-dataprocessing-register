@@ -24,13 +24,13 @@
     <rule ref="rulesets/codesize.xml/TooManyFields"/>
     <rule ref="rulesets/codesize.xml/TooManyMethods" message="The {0} {1} has {2}. Consider refactoring {1} to keep number of methods under {3}.">
         <properties>
-            <property name="maxmethods" value="20"/>
+            <property name="maximum" value="20"/>
             <property name="ignorepattern" value="(!)i"/>
         </properties>
     </rule>
     <rule ref="rulesets/codesize.xml/TooManyPublicMethods">
         <properties>
-            <property name="maxmethods" value="20"/>
+            <property name="maximum" value="20"/>
             <property name="ignorepattern" value="(!)i"/>
         </properties>
     </rule>

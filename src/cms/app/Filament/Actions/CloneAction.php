@@ -41,6 +41,7 @@ class CloneAction extends ReplicateAction
     public static function make(?string $name = null): static
     {
         return parent::make($name)
+            ->color('gray')
             ->successRedirectUrl(static function (EntityNumerable&Model $replica): string {
                 /** @var class-string<Resource> $resource */
                 $resource = Filament::getModelResource($replica);

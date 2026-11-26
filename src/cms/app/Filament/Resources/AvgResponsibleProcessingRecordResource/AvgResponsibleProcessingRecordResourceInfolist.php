@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 
-use App\Filament\Infolists\Components\ProcessingRecordTabs;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs\Tab;
+use App\Filament\Forms\Components\ProcessingRecordLayout;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 
 use function __;
@@ -18,39 +17,8 @@ class AvgResponsibleProcessingRecordResourceInfolist
         return $schema
             ->columns(1)
             ->components([
-                ProcessingRecordTabs::make()
-                    ->tabs([
-                        Tab::make(__('avg_responsible_processing_record.step_processing_name'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingName()),
-                        Tab::make(__('avg_responsible_processing_record.step_responsible'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getResponsible()),
-                        Tab::make(__('avg_responsible_processing_record.step_processor'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessor()),
-                        Tab::make(__('avg_responsible_processing_record.step_receiver'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getReceiver()),
-                        Tab::make(__('avg_responsible_processing_record.step_processing_goal'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingGoal()),
-                        Tab::make(__('avg_responsible_processing_record.step_stakeholder_data'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getStakeholder()),
-                        Tab::make(__('avg_responsible_processing_record.step_decision_making'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getDecisionMaking()),
-                        Tab::make(__('avg_responsible_processing_record.step_system'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getSystem()),
-                        Tab::make(__('avg_responsible_processing_record.step_security'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getSecurity()),
-                        Tab::make(__('avg_responsible_processing_record.step_passthrough'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getPassthrough()),
-                        Tab::make(__('avg_responsible_processing_record.step_geb_dpia'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getGebDpia()),
-                        Tab::make(__('avg_responsible_processing_record.step_contact_person'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getContactPerson()),
-                        Tab::make(__('avg_responsible_processing_record.step_attachments'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getAttachments()),
-                        Tab::make(__('avg_responsible_processing_record.step_remarks'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getRemarks()),
-                        Tab::make(__('avg_responsible_processing_record.step_publish'))
-                            ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getPublish()),
-                    ]),
+                ProcessingRecordLayout::steps(self::getSteps())
+                    ->stepStatusFromForm(),
             ]);
     }
 
@@ -58,67 +26,46 @@ class AvgResponsibleProcessingRecordResourceInfolist
     {
         return $schema
             ->columns(1)
-            ->components([
-                Section::make(__('avg_responsible_processing_record.step_processing_name'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingName())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_responsible'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getResponsible())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_processor'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessor())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_receiver'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getReceiver())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_processing_goal'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingGoal())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_stakeholder_data'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getStakeholder())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_decision_making'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getDecisionMaking())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_system'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getSystem())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_security'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getSecurity())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_passthrough'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getPassthrough())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_geb_dpia'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getGebDpia())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_contact_person'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getContactPerson())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_attachments'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getAttachments())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_remarks'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getRemarks())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('avg_responsible_processing_record.step_publish'))
-                    ->schema(AvgResponsibleProcessingRecordResourceInfolistSchemas::getPublish())
-                    ->compact()
-                    ->aside(),
-            ]);
+            ->components(ProcessingRecordLayout::sections(self::getSteps()));
+    }
+
+    /**
+     * @return array<string, array<Component>>
+     */
+    private static function getSteps(): array
+    {
+        return [
+            __(
+                'avg_responsible_processing_record.step_processing_name',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingName(),
+            __(
+                'avg_responsible_processing_record.step_responsible',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getResponsible(),
+            __('avg_responsible_processing_record.step_processor') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessor(),
+            __('avg_responsible_processing_record.step_receiver') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getReceiver(),
+            __(
+                'avg_responsible_processing_record.step_processing_goal',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getProcessingGoal(),
+            __(
+                'avg_responsible_processing_record.step_stakeholder_data',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getStakeholder(),
+            __(
+                'avg_responsible_processing_record.step_decision_making',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getDecisionMaking(),
+            __('avg_responsible_processing_record.step_system') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getSystem(),
+            __('avg_responsible_processing_record.step_security') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getSecurity(),
+            __(
+                'avg_responsible_processing_record.step_passthrough',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getPassthrough(),
+            __('avg_responsible_processing_record.step_geb_dpia') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getGebDpia(),
+            __(
+                'avg_responsible_processing_record.step_contact_person',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getContactPerson(),
+            __(
+                'avg_responsible_processing_record.step_attachments',
+            ) => AvgResponsibleProcessingRecordResourceInfolistSchemas::getAttachments(),
+            __('avg_responsible_processing_record.step_remarks') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getRemarks(),
+            __('avg_responsible_processing_record.step_publish') => AvgResponsibleProcessingRecordResourceInfolistSchemas::getPublish(),
+        ];
     }
 }

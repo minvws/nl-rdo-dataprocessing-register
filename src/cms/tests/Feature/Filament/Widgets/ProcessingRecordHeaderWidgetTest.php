@@ -17,7 +17,36 @@ it('shows the form field', function (): void {
 
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(FgRemarksWidget::class, ['record' => $avgResponsibleProcessingRecord])
-        ->assertSee(__('general.fg_remarks'));
+        ->assertSee(__('general.fg_remarks'))
+        ->assertSee(__('general.fg_remarks_visibility'))
+        ->assertSee(__('general.fg_remarks_save'));
+});
+
+it('is collapsed when there are no remarks', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $widget = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(FgRemarksWidget::class, ['record' => $avgResponsibleProcessingRecord]);
+
+    expect($widget->html())
+        ->toMatch('/isCollapsed:\s+true/');
+});
+
+it('is expanded when there are remarks', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    $avgResponsibleProcessingRecord->fgRemark()->create(['body' => fake()->sentence()]);
+
+    $widget = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(FgRemarksWidget::class, ['record' => $avgResponsibleProcessingRecord->refresh()]);
+
+    expect($widget->html())
+        ->toMatch('/isCollapsed:\s+false/');
 });
 
 it('cannot view without correct role', function (array $roles, bool $expectedResult): void {

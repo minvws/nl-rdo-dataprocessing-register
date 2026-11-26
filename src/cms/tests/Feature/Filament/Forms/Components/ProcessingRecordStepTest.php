@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Enums\RegisterLayout;
 use App\Filament\Forms\Components\ProcessingRecordStep;
 use App\Filament\Forms\Components\Select\ParentSelect;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Tests\Helpers\Model\OrganisationTestHelper;
+use Tests\Helpers\Model\UserTestHelper;
 
 /**
  * A schema may hold actions next to its fields, those are not fields and are skipped.
@@ -59,4 +63,35 @@ it('reports an unfilled required field next to an action', function (): void {
                 TextInput::make('input')->required(),
             ])($field) === false;
         });
+});
+
+it('shows the status of every step in the steps layout', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation, ['register_layout' => RegisterLayout::STEPS]);
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentUser($user)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('edit', ['record' => $avgResponsibleProcessingRecord]))
+        ->assertSee(__('general.step_status.complete'))
+        ->assertSee(__('general.step_status.empty'));
+});
+
+it('does not report the required fields of a repeater without items', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
+            'record' => $avgResponsibleProcessingRecord->getRouteKey(),
+        ])
+        ->assertFormFieldExists('parent_id', hasRequiredFieldsFilled([
+            Repeater::make('items')
+                ->schema([
+                    TextInput::make('name')->required(),
+                ]),
+        ]));
 });

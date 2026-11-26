@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 /**
  * @property string $description
+ * @property bool $article_2
+ * @property bool $article_5
  * @property bool $article_8
  * @property bool $article_9
  * @property bool $article_10_1a
@@ -46,6 +48,8 @@ class WpgGoal extends Model implements TenantAware
     protected static string $collectionClass = WpgGoalCollection::class;
     protected $fillable = [
         'description',
+        'article_2',
+        'article_5',
         'article_8',
         'article_9',
         'article_10_1a',

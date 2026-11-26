@@ -75,7 +75,7 @@ it('suggests existing systems with a similar description', function (): void {
         ->fillForm([
             'description' => 'SAP-HR portaal',
         ])
-        ->assertSee(__('system.similar_descriptions', ['descriptions' => 'SAP HR Portaal']));
+        ->assertSee(__('system.similar_names', ['names' => 'SAP HR Portaal']));
 });
 
 it('does not suggest systems of another organisation', function (): void {
@@ -87,7 +87,7 @@ it('does not suggest systems of another organisation', function (): void {
         ->fillForm([
             'description' => 'SAP HR Portaal',
         ])
-        ->assertDontSee(__('system.similar_descriptions', ['descriptions' => 'SAP HR Portaal']));
+        ->assertDontSee(__('system.similar_names', ['names' => 'SAP HR Portaal']));
 });
 
 it('suggests existing systems that share a word with the description', function (): void {
@@ -104,7 +104,7 @@ it('suggests existing systems that share a word with the description', function 
         ->fillForm([
             'description' => 'MS Exchange',
         ])
-        ->assertSee(__('system.similar_descriptions', ['descriptions' => 'Microsoft Exchange']));
+        ->assertSee(__('system.similar_names', ['names' => 'Microsoft Exchange']));
 });
 
 it('does not suggest existing systems that only share a short word', function (): void {
@@ -118,5 +118,5 @@ it('does not suggest existing systems that only share a short word', function ()
         ->fillForm([
             'description' => 'SAP Ariba',
         ])
-        ->assertDontSee(__('system.similar_descriptions', ['descriptions' => 'SAP Concur']));
+        ->assertDontSee(__('system.similar_names', ['names' => 'SAP Concur']));
 });

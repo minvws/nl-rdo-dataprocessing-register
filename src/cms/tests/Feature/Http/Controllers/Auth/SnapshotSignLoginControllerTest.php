@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
 use function it;
-use function sprintf;
 
 it('batch forbidden without valid signature', function (): void {
     $this->get(URL::route(RouteName::SNAPSHOT_SIGN_LOGIN_BATCH_OPEN))
@@ -160,7 +159,6 @@ it('single redirects to snapshot if user already logged in', function (): void {
         ->assertRedirect(ViewSnapshot::getUrl([
             'record' => $snapshot,
             'tenant' => $snapshot->organisation,
-            'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_INFO),
         ]));
 });
 

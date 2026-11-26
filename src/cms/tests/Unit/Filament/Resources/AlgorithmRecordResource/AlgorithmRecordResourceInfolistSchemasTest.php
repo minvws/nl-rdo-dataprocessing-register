@@ -11,12 +11,13 @@ uses(TestCase::class);
 
 it('formats nullable impact boolean entries', function (?bool $state, ?string $expectedTranslationKey): void {
     $impactSchema = AlgorithmRecordResourceInfolistSchemas::getImpact();
-    $impactEntry = FilamentTestHelper::createTestForm()
+    $algorithmSection = FilamentTestHelper::createTestForm()
         ->components($impactSchema)
-        ->getComponents()[0];
+        ->getComponents()[1];
+    $impactEntry = $algorithmSection->getChildSchema()?->getComponents()[0];
 
     expect($impactSchema)
-        ->toHaveCount(4)
+        ->toHaveCount(2)
         ->and($impactEntry)
         ->toBeInstanceOf(TextEntry::class);
 

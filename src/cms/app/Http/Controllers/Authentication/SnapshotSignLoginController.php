@@ -25,7 +25,6 @@ use Illuminate\View\Factory;
 use Throwable;
 
 use function redirect;
-use function sprintf;
 
 class SnapshotSignLoginController extends Controller
 {
@@ -139,7 +138,6 @@ class SnapshotSignLoginController extends Controller
         return ViewSnapshot::getUrl([
             'record' => $snapshot,
             'tenant' => $snapshot->organisation,
-            'tab' => sprintf('-%s-tab', ViewSnapshot::TAB_ID_INFO),
         ]);
     }
 }

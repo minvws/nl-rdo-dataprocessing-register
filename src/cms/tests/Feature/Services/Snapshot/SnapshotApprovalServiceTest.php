@@ -10,6 +10,8 @@ use App\Models\Organisation;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
 use App\Models\SnapshotApprovalLog;
+use App\Models\States\Snapshot\Approved;
+use App\Models\States\Snapshot\InReview;
 use App\Models\User;
 use App\Services\Snapshot\SnapshotApprovalService;
 use Illuminate\Support\Facades\Mail;
@@ -50,18 +52,19 @@ it('can delete', function (): void {
 });
 
 it('can set status to approved', function (): void {
-    $snapshot = Snapshot::factory()->create();
+    $snapshot = Snapshot::factory()->create(['state' => Approved::class]);
+    $user = User::factory()->create();
     $snapshotApproval = SnapshotApproval::factory()
         ->for($snapshot)
         ->create([
             'status' => SnapshotApprovalStatus::UNKNOWN,
+            'assigned_to' => $user->id,
         ]);
-    $user = User::factory()->create();
     Mail::fake();
 
     /** @var SnapshotApprovalService $snapshotApprovalService */
     $snapshotApprovalService = $this->app->get(SnapshotApprovalService::class);
-    $snapshotApprovalService->setStatus($user, $snapshotApproval, SnapshotApprovalStatus::APPROVED);
+    $snapshotApprovalService->sign($snapshot, $user, SnapshotApprovalStatus::APPROVED);
 
     $snapshotApproval->refresh();
     expect($snapshotApproval->status)
@@ -80,15 +83,16 @@ it('can set status to approved with notification to other approvals', function (
 
     $snapshot = Snapshot::factory()
         ->for($organisation)
+        ->create(['state' => Approved::class]);
+    $user = User::factory()
+        ->hasAttached($organisation)
         ->create();
     $snapshotApproval = SnapshotApproval::factory()
         ->for($snapshot)
         ->create([
             'status' => SnapshotApprovalStatus::UNKNOWN,
+            'assigned_to' => $user->id,
         ]);
-    $user = User::factory()
-        ->hasAttached($organisation)
-        ->create();
     User::factory()
         ->hasAttached($organisation)
         ->hasOrganisationRole(Role::PRIVACY_OFFICER, $organisation)
@@ -97,7 +101,7 @@ it('can set status to approved with notification to other approvals', function (
 
     /** @var SnapshotApprovalService $snapshotApprovalService */
     $snapshotApprovalService = $this->app->get(SnapshotApprovalService::class);
-    $snapshotApprovalService->setStatus($user, $snapshotApproval, SnapshotApprovalStatus::APPROVED);
+    $snapshotApprovalService->sign($snapshot, $user, SnapshotApprovalStatus::APPROVED);
 
     $snapshotApproval->refresh();
     expect($snapshotApproval->status)
@@ -107,19 +111,33 @@ it('can set status to approved with notification to other approvals', function (
 });
 
 it('can set status to declined', function (): void {
-    $snapshot = Snapshot::factory()->create();
+    $snapshot = Snapshot::factory()->create(['state' => Approved::class]);
+    $user = User::factory()->create();
     $snapshotApproval = SnapshotApproval::factory()
         ->for($snapshot)
         ->create([
             'status' => SnapshotApprovalStatus::UNKNOWN,
+            'assigned_to' => $user->id,
         ]);
-    $user = User::factory()->create();
 
     /** @var SnapshotApprovalService $snapshotApprovalService */
     $snapshotApprovalService = $this->app->get(SnapshotApprovalService::class);
-    $snapshotApprovalService->setStatus($user, $snapshotApproval, SnapshotApprovalStatus::DECLINED, fake()->sentence());
+    $snapshotApprovalService->sign($snapshot, $user, SnapshotApprovalStatus::DECLINED, fake()->sentence());
 
     $snapshotApproval->refresh();
     expect($snapshotApproval->status)
         ->toBe(SnapshotApprovalStatus::DECLINED);
+});
+
+it('can not sign a version that is still in review', function (): void {
+    $snapshot = Snapshot::factory()->create(['state' => InReview::class]);
+    $user = User::factory()->create();
+
+    /** @var SnapshotApprovalService $snapshotApprovalService */
+    $snapshotApprovalService = $this->app->get(SnapshotApprovalService::class);
+
+    expect(static function () use ($snapshotApprovalService, $snapshot, $user): void {
+        $snapshotApprovalService->sign($snapshot, $user, SnapshotApprovalStatus::APPROVED);
+    })->toThrow(InvalidArgumentException::class)
+        ->and($snapshot->snapshotApprovals()->count())->toBe(0);
 });

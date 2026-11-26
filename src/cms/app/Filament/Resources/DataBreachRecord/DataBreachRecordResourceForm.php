@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\DataBreachRecord;
 
-use App\Filament\Forms\Components\ProcessingRecordStep;
-use App\Filament\Forms\Components\ProcessingRecordWizard;
-use Filament\Schemas\Components\Section;
+use App\Filament\Forms\Components\ProcessingRecordLayout;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 
 use function __;
@@ -16,25 +15,9 @@ class DataBreachRecordResourceForm
     public static function stepsForm(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                ProcessingRecordWizard::make()
-                    ->schema([
-                        ProcessingRecordStep::make(__('data_breach_record.step_name'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getName()),
-                        ProcessingRecordStep::make(__('data_breach_record.step_responsible'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getResponsible()),
-                        ProcessingRecordStep::make(__('data_breach_record.step_dates'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getDates()),
-                        ProcessingRecordStep::make(__('data_breach_record.step_incident'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getIncident()),
-                        ProcessingRecordStep::make(__('data_breach_record.step_processing_records'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getProcessingRecords()),
-                        ProcessingRecordStep::make(__('data_breach_record.step_attachments'))
-                            ->schema(DataBreachRecordResourceFormSchemas::getAttachments()),
-                    ])
-                    ->skippable()
-                    ->persistStepInQueryString()
-                    ->columnSpanFull(),
+                ProcessingRecordLayout::steps(self::getSteps()),
             ]);
     }
 
@@ -42,31 +25,21 @@ class DataBreachRecordResourceForm
     {
         return $schema
             ->columns(1)
-            ->components([
-                Section::make(__('data_breach_record.step_name'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getName())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('data_breach_record.step_responsible'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getResponsible())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('data_breach_record.step_dates'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getDates())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('data_breach_record.step_incident'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getIncident())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('data_breach_record.step_processing_records'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getProcessingRecords())
-                    ->compact()
-                    ->aside(),
-                Section::make(__('data_breach_record.step_attachments'))
-                    ->schema(DataBreachRecordResourceFormSchemas::getAttachments())
-                    ->compact()
-                    ->aside(),
-            ]);
+            ->components(ProcessingRecordLayout::sections(self::getSteps()));
+    }
+
+    /**
+     * @return array<string, array<Component>>
+     */
+    private static function getSteps(): array
+    {
+        return [
+            __('data_breach_record.step_name') => DataBreachRecordResourceFormSchemas::getName(),
+            __('data_breach_record.step_responsible') => DataBreachRecordResourceFormSchemas::getResponsible(),
+            __('data_breach_record.step_dates') => DataBreachRecordResourceFormSchemas::getDates(),
+            __('data_breach_record.step_incident') => DataBreachRecordResourceFormSchemas::getIncident(),
+            __('data_breach_record.step_processing_records') => DataBreachRecordResourceFormSchemas::getProcessingRecords(),
+            __('data_breach_record.step_attachments') => DataBreachRecordResourceFormSchemas::getAttachments(),
+        ];
     }
 }

@@ -14,32 +14,121 @@
     @apply flex-wrap;
 }
 
+.fi-btn-group:has(> .fi-dropdown) {
+    @apply items-center gap-x-1 rounded-xl bg-white p-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
+
+    & > .fi-dropdown .fi-dropdown-trigger > .fi-btn {
+        @apply bg-transparent px-2 shadow-none ring-0 hover:bg-gray-100 dark:bg-transparent dark:hover:bg-white/10;
+    }
+}
+
+.snapshot-content {
+    max-height: 55vh;
+
+    & .fi-section-header {
+        @apply sticky top-0 z-10 rounded-t-xl bg-white dark:bg-gray-900;
+    }
+
+    & .fi-section:not(.fi-collapsed) > .fi-section-header {
+        @apply border-b border-gray-200 dark:border-white/10;
+    }
+
+    & .fi-section:not(.fi-section-not-contained):not(.fi-aside).fi-section-has-header > .fi-section-content-ctn {
+        @apply border-t-0;
+    }
+}
+
+.snapshot-sign > .fi-section {
+    @apply overflow-hidden;
+
+    & > .fi-section-content-ctn > .fi-section-footer > .fi-sc > * {
+        @apply grow;
+    }
+
+    & > .fi-section-content-ctn > .fi-section-content {
+        @apply p-0;
+    }
+}
+
+.snapshot-sign .snapshot-content {
+    & > .fi-grid {
+        @apply gap-0;
+
+        & > .fi-grid-col + .fi-grid-col {
+            @apply border-t border-gray-200 dark:border-white/10;
+        }
+    }
+
+    & .fi-section:not(.fi-aside) {
+        @apply rounded-none shadow-none ring-0;
+    }
+
+    & .fi-section-header {
+        @apply rounded-none;
+    }
+}
+
+.snapshot-markdown .fi-prose {
+    & h1 {
+        @apply text-lg;
+    }
+
+    & h2 {
+        @apply text-base;
+    }
+
+    & h3,
+    & h4 {
+        @apply text-sm;
+    }
+}
+
+.register-related-records .fi-ta-header-toolbar {
+    @apply hidden;
+}
+
 .related-record {
     @apply rounded-md border border-primary-600 dark:border-primary-400 py-2 px-5 m-0 inline-block;
 }
 
-.fi-sc-tabs.fi-vertical {
-    @apply gap-5 bg-transparent shadow-none ring-0;
+.wizzard-layout {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+}
 
-    & > .fi-tabs {
-        @apply order-last w-[300px] shrink-0 rounded-xl border-e-0 bg-white p-2 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+.wizzard-layout__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.wizzard-layout__steps {
+    flex-shrink: 0;
+}
+
+.wizzard-layout__steps > ol {
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+}
+
+.wizzard-layout__steps .fi-fo-wizard-header-step-label {
+    text-align: left;
+}
+
+.wizzard-layout__content .fi-sc-wizard-step.fi-active {
+    margin-top: 0;
+    padding: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+    .wizzard-layout {
+        flex-direction: column;
     }
 
-    & > .fi-tabs .fi-tabs-item.fi-active {
-        @apply bg-gray-300;
-
-        & .fi-tabs-item-label {
-            @apply text-gray-900;
-        }
-    }
-
-    & > .fi-sc-tabs-tab.fi-active {
-        @apply ms-0 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
-    }
-
-    & ul.list-disc {
-        list-style-position: outside;
-        margin-left: 1rem;
+    .wizzard-layout__steps,
+    .wizzard-layout__steps > ol {
+        width: 100%;
     }
 }
 
@@ -59,6 +148,54 @@
 
         & .item-content-ctn {
             @apply max-w-none;
+        }
+    }
+}
+
+.fi-ta-filters-above-content-ctn .fi-ta-filters-header {
+    @apply hidden;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-filters-above-content-ctn) {
+    @apply flex flex-col;
+
+    & > .fi-ta-filters-above-content-ctn {
+        @apply order-1;
+    }
+}
+
+.snapshot-state-filter input:checked + label.fi-btn.fi-color {
+    @apply bg-color-50 text-color-700 ring-1 ring-color-600/20 dark:bg-color-400/10 dark:text-color-300 dark:ring-color-400/30;
+
+    &:not(.fi-disabled):not([disabled]) {
+        @apply hover:bg-color-100 hover:text-color-700 dark:hover:bg-color-400/20 dark:hover:text-color-300;
+    }
+}
+
+.snapshot-state-filter .fi-fo-toggle-buttons-btn-ctn {
+    &:has(> input[value='established']):has(+ * > input[value='review_expired']) > .fi-btn {
+        @apply rounded-e-none;
+    }
+
+    &:has(> input[value='review_expired']) {
+        @apply -ms-3;
+
+        & > .fi-btn {
+            @apply rounded-s-none;
+        }
+    }
+
+    &:has(> input[value='approved']):has(+ * > input[value='signed']) > .fi-btn,
+    &:has(> input[value='signed']):has(+ * > input[value='declined']) > .fi-btn {
+        @apply rounded-e-none;
+    }
+
+    &:has(> input[value='signed']),
+    &:has(> input[value='declined']) {
+        @apply -ms-3;
+
+        & > .fi-btn {
+            @apply rounded-s-none;
         }
     }
 }

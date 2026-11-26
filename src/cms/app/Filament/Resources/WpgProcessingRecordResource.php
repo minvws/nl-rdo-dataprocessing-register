@@ -33,7 +33,6 @@ use function __;
 
 class WpgProcessingRecordResource extends Resource
 {
-    protected static bool $hasNavigationBadge = true;
     protected static ?string $model = WpgProcessingRecord::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-magnifying-glass';
     protected static ?int $navigationSort = 3;

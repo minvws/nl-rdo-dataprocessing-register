@@ -6,18 +6,28 @@ namespace App\Models\Concerns;
 
 use App\Attributes\RelatedSnapshotSource;
 use App\Collections\SnapshotCollection;
+use App\Models\Builders\SnapshotBuilder;
+use App\Models\Contracts\Reviewable;
 use App\Models\Contracts\SnapshotSource;
 use App\Models\Snapshot;
+use App\Models\States\Snapshot\Approved;
 use App\Models\States\Snapshot\Established;
+use App\Models\States\Snapshot\InReview;
 use App\Models\States\SnapshotState;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use ReflectionClass;
+use ReflectionMethod;
 use Webmozart\Assert\Assert;
 
+use function array_map;
 use function call_user_func;
 
 /**
@@ -25,6 +35,30 @@ use function call_user_func;
  */
 trait HasSnapshots
 {
+    /**
+     * @param Builder<static> $query
+     */
+    final public function scopeNeedsAttention(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query
+                ->whereDoesntHave('snapshots', static function (Builder $query): void {
+                    $query->where('state', Established::$name);
+                })
+                ->orWhereHas('snapshots', static function (SnapshotBuilder $query): void {
+                    $query->whereStateIn([InReview::class, Approved::class]);
+                });
+
+            if (!($this instanceof Reviewable)) {
+                return;
+            }
+
+            $query->orWhere(function (Builder $query): void {
+                $this->whereReviewExpired($query);
+            });
+        });
+    }
+
     final public function getDisplayName(): string
     {
         $name = $this->getAttribute('name');
@@ -58,12 +92,83 @@ trait HasSnapshots
             ->first();
     }
 
+    final public function getLatestSnapshot(): ?Snapshot
+    {
+        return $this->getLatestSnapshotWithState(self::getLatestSnapshotStates());
+    }
+
+    /**
+     * @param Builder<Model> $query
+     */
+    final public function whereLatestSnapshotState(Builder $query, ?string $state): void
+    {
+        if ($state === null) {
+            $query->whereNotExists($this->latestSnapshotStateQuery());
+
+            return;
+        }
+
+        $query->whereExists(function (QueryBuilder $query) use ($state): void {
+            $query->from('snapshots as latest')
+                ->where('latest.snapshot_source_type', $this->getMorphClass())
+                ->whereColumn('latest.snapshot_source_id', $this->getQualifiedKeyName())
+                ->where('latest.state', $state)
+                ->whereNotExists(static function (QueryBuilder $query): void {
+                    $query->from('snapshots as newer')
+                        ->whereColumn('newer.snapshot_source_type', 'latest.snapshot_source_type')
+                        ->whereColumn('newer.snapshot_source_id', 'latest.snapshot_source_id')
+                        ->whereIn('newer.state', self::getLatestSnapshotStateNames())
+                        ->whereColumn('newer.version', '>', 'latest.version');
+                });
+        });
+    }
+
+    private function latestSnapshotStateQuery(): QueryBuilder
+    {
+        return DB::table('snapshots')
+            ->select('state')
+            ->where('snapshot_source_type', $this->getMorphClass())
+            ->whereColumn('snapshot_source_id', $this->getQualifiedKeyName())
+            ->whereIn('state', self::getLatestSnapshotStateNames())
+            ->orderByDesc('version')
+            ->limit(1);
+    }
+
+    /**
+     * @return array<class-string<SnapshotState>>
+     */
+    private static function getLatestSnapshotStates(): array
+    {
+        return [InReview::class, Approved::class, Established::class];
+    }
+
+    /**
+     * @return array<string>
+     */
+    private static function getLatestSnapshotStateNames(): array
+    {
+        return array_map(static function (string $state): string {
+            return $state::$name;
+        }, self::getLatestSnapshotStates());
+    }
+
     /**
      * @return MorphMany<Snapshot, $this>
      */
     final public function snapshots(): MorphMany
     {
         return $this->morphMany(Snapshot::class, 'snapshot_source');
+    }
+
+    /**
+     * @param Builder<static> $query
+     */
+    #[Scope]
+    final protected function whereHasEstablishedSnapshot(Builder $query): void
+    {
+        $query->whereHas('snapshots', static function (Builder $query): void {
+            $query->where('state', Established::$name);
+        });
     }
 
     /**
@@ -84,35 +189,52 @@ trait HasSnapshots
     {
         $relatedSnapshotSources = [];
 
-        $reflectionClass = new ReflectionClass($this);
-        foreach ($reflectionClass->getMethods() as $method) {
-            foreach ($method->getAttributes(RelatedSnapshotSource::class) as $attribute) {
-                $callable = [$this, $method->name];
-                Assert::isCallable($callable);
+        foreach (self::getRelatedSnapshotSourceMethods() as $method) {
+            $callable = [$this, $method->name];
+            Assert::isCallable($callable);
 
-                $relation = call_user_func($callable);
-                Assert::isInstanceOf($relation, Relation::class);
+            $relation = call_user_func($callable);
+            Assert::isInstanceOf($relation, Relation::class);
 
-                $relatedModels = $relation->get()->all();
-                Assert::allIsInstanceOf($relatedModels, SnapshotSource::class);
+            $relatedModels = $relation->get()->all();
+            Assert::allIsInstanceOf($relatedModels, SnapshotSource::class);
 
-                $relatedSnapshotSources[$attribute->newInstance()->snapshotSourceClass] = new Collection($relatedModels);
-            }
+            $attribute = $method->getAttributes(RelatedSnapshotSource::class)[0]->newInstance();
+            $relatedSnapshotSources[$attribute->snapshotSourceClass] = new Collection($relatedModels);
         }
 
         return new Collection($relatedSnapshotSources);
     }
 
     /**
-     * @return Collection<int, Model&SnapshotSource>
+     * @return list<string>
      */
-    final public function getRelatedSnapshotSourcesWithoutEstablishedSnapshot(): Collection
+    final public static function getRelatedSnapshotSourceRelations(): array
     {
-        return $this->getRelatedSnapshotSources()
-            ->flatten(1)
-            ->filter(static function (SnapshotSource $snapshotSource): bool {
-                return $snapshotSource->getLatestSnapshotWithState([Established::class]) === null;
-            })
-            ->values();
+        $relations = [];
+
+        foreach (self::getRelatedSnapshotSourceMethods() as $method) {
+            $relations[] = $method->name;
+        }
+
+        return $relations;
+    }
+
+    /**
+     * @return list<ReflectionMethod>
+     */
+    private static function getRelatedSnapshotSourceMethods(): array
+    {
+        $methods = [];
+
+        foreach ((new ReflectionClass(static::class))->getMethods() as $method) {
+            if ($method->getAttributes(RelatedSnapshotSource::class) === []) {
+                continue;
+            }
+
+            $methods[] = $method;
+        }
+
+        return $methods;
     }
 }

@@ -34,6 +34,8 @@ class AvgProcessorProcessingRecordExporter extends Exporter
                 ->label(__('general.data_collection_source')),
             ExportColumn::make('review_at')
                 ->label(__('general.review_at')),
+            ExportColumn::make('priority')
+                ->label(__('processing_record.priority')),
             ExportColumn::make('parent.entityNumber.number')
                 ->label(__('general.parent')),
 
