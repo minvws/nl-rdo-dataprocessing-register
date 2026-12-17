@@ -33,6 +33,7 @@ jobs:
         run: |
           echo "//npm.pkg.github.com/:_authToken=$NODE_AUTH_TOKEN"  >> ~/.npmrc
           npm ci --ignore-scripts
+          npm --prefix ../static-website ci --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.REPO_READ_ONLY_TOKEN }}
 
@@ -51,22 +52,23 @@ jobs:
           APP_URL: http://localhost
         run: php artisan filament:assets
 
+      - name: Move static website hugo template to the app
+        working-directory: ./src
+        run: mv static-website/ cms/
+
       - name: Run build task
-        run: npm run build
+        run: |
+          npm run build
+          npm --prefix static-website run build
 
       - name: Clean build
         run: |
-          rm -r node_modules .git || true
+          rm -r node_modules static-website/node_modules .git || true
 
       - name: Create version.json
         run: |
           echo "{ \"version\": \"${{ env.RELEASE_VERSION }}\", \"git_ref\": \"$GITHUB_SHA\"}" > public/version.json
-
-      - name: Move static website hugo template to the app
-        working-directory: ./src
-        run: |
-          cp cms/public/version.json static-website/static/version.json
-          mv static-website/ cms/
+          cp public/version.json static-website/static/version.json
 
       - name: Copy .db_requirements
         working-directory: ./

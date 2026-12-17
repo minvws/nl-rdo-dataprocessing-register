@@ -6,12 +6,12 @@ namespace App\Livewire\Snapshot;
 
 use App\Collections\SnapshotApprovalCollection;
 use App\Enums\Authorization\Permission;
-use App\Enums\Authorization\Role;
 use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Facades\Authentication;
 use App\Facades\Authorization;
 use App\Facades\Snapshot as SnapshotFacade;
 use App\Filament\Forms\Components\CheckboxList;
+use App\Filament\Resources\OrganisationUserResource;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Filament\Tables\Columns\IconColumn;
 use App\Models\Snapshot;
@@ -27,20 +27,23 @@ use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Support\Enums\IconSize;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
+use Illuminate\View\ComponentAttributeBag;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Webmozart\Assert\Assert;
 
 use function __;
+use function Filament\Support\generate_icon_html;
 use function sprintf;
 use function view;
 
@@ -54,7 +57,10 @@ class Approvals extends Component implements HasActions, HasForms, HasTable
 
     public function table(Table $table): Table
     {
-        return $table
+        $mayInvite = $this->snapshot->state instanceof Approved
+            && Authorization::hasPermission(Permission::SNAPSHOT_APPROVAL_CREATE);
+        $canInvite = $mayInvite && $this->getInvitableMandateHolders() !== [];
+        $table = $table
             ->heading(new HtmlString(Blade::render(
                 '{{ $title }} <x-filament::badge class="ms-2 inline-flex align-middle">{{ $count }}</x-filament::badge>',
                 [
@@ -110,11 +116,7 @@ class Approvals extends Component implements HasActions, HasForms, HasTable
                     ->modalSubmitActionLabel(__('snapshot_approval.request_submit'))
                     ->modalWidth(Width::Medium)
                     ->schema($this->createRequestApprovalForm())
-                    ->visible(
-                        $this->snapshot->state instanceof Approved
-                        && Authorization::hasPermission(Permission::SNAPSHOT_APPROVAL_CREATE)
-                        && $this->getInvitableMandateHolders() !== [],
-                    )
+                    ->visible($canInvite)
                     ->action(function (array $data, SnapshotApprovalService $snapshotApprovalService): void {
                         $requestedBy = Authentication::user();
                         Assert::keyExists($data, 'user_ids');
@@ -151,12 +153,31 @@ class Approvals extends Component implements HasActions, HasForms, HasTable
                         $livewire->dispatch(ViewSnapshot::REFRESH_LIVEWIRE_COMPONENT);
                     }),
             ])->paginated(false);
+        return $mayInvite && !$canInvite ? $this->showNoMandateHolders($table) : $table;
     }
 
     #[On(ViewSnapshot::REFRESH_LIVEWIRE_COMPONENT)]
     public function render(): View
     {
         return view('livewire.filament.table');
+    }
+
+    private function showNoMandateHolders(Table $table): Table
+    {
+        return $table
+            ->emptyStateHeading(__('snapshot_approval.no_mandate_holders'))
+            ->emptyStateDescription(__('snapshot_approval.no_mandate_holders_description'))
+            ->emptyStateIcon(generate_icon_html(
+                Heroicon::OutlinedExclamationTriangle,
+                attributes: new ComponentAttributeBag(['class' => 'text-warning-600 dark:text-warning-400']),
+                size: IconSize::Large,
+            ))
+            ->emptyStateActions([
+                Action::make('create_mandate_holder')
+                    ->label(__('snapshot_approval.create_mandate_holder'))
+                    ->url(OrganisationUserResource::getUrl('create'))
+                    ->visible(OrganisationUserResource::canCreate()),
+            ]);
     }
 
     /**
@@ -176,12 +197,9 @@ class Approvals extends Component implements HasActions, HasForms, HasTable
      */
     private function getInvitableMandateHolders(): array
     {
-        $users = $this->snapshot->organisation->users()
-            ->whereHas('organisationRoles', static function (Builder $query): void {
-                $query->where(['role' => Role::MANDATE_HOLDER]);
-            })
-            ->whereNot('user_id', Authentication::user()->id)
-            ->whereNotIn('user_id', $this->snapshot->snapshotApprovals()
+        $users = User::query()
+            ->invitableMandateHolders($this->snapshot->organisation, Authentication::user())
+            ->whereNotIn('id', $this->snapshot->snapshotApprovals()
                 ->get(['assigned_to'])
                 ->pluck('assigned_to')
                 ->toArray())

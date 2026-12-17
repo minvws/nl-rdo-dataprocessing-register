@@ -24,8 +24,12 @@ return [
     'snapshot_source_display_name' => 'Entiteit-naam',
     'snapshot_source_type' => 'Entiteit-type',
     'url' => 'Url',
+    'public_website' => 'Publieke website',
+    'public_website_since' => 'Online sinds :start',
+    'public_website_from_to' => 'Online geweest van :start tot :end',
+    'public_website_scheduled' => 'Ingepland voor publicatie',
+    'public_website_not_published' => 'Niet gepubliceerd',
 
-    'back_to_edit' => 'Terug naar bewerken',
     'properties' => 'Over deze versie',
     'created_at' => 'Aangemaakt op',
     'established_version' => 'Huidige vastgestelde versie',

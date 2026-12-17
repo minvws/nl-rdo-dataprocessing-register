@@ -7,6 +7,7 @@ namespace App\Filament\Forms\Components;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Radio;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Wizard\Step;
 
@@ -76,6 +77,6 @@ class ProcessingRecordStep extends Step
     {
         $state = $field->getState();
 
-        return !blank($state) && $state !== false;
+        return !blank($state) && ($state !== false || $field instanceof Radio);
     }
 }

@@ -6,6 +6,9 @@ return [
     'model_singular' => 'Ondertekening',
     'model_plural' => 'Ondertekeningen',
     'table_empty_heading' => 'Geen ondertekeningen',
+    'no_mandate_holders' => 'Er zijn geen mandaathouders beschikbaar',
+    'no_mandate_holders_description' => 'Je kunt jezelf niet uitnodigen. Maak eerst een andere gebruiker aan met de rol mandaathouder.',
+    'create_mandate_holder' => 'Gebruiker aanmaken',
 
     'status' => 'Status',
     'assigned_to' => 'Mandaathouder',

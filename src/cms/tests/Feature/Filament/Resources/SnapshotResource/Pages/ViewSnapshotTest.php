@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Authorization\Permission;
 use App\Enums\Snapshot\SnapshotApprovalStatus;
+use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\ResponsibleResource;
 use App\Filament\Resources\SnapshotResource;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
@@ -381,6 +382,80 @@ it('displays the url of a published snapshot', function (): void {
             'record' => $snapshot->getRouteKey(),
         ])
         ->assertSee($staticWebsiteSnapshotEntry->url);
+});
+
+it('shows since when a snapshot is on the public website', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for(AvgResponsibleProcessingRecord::factory()->recycle($organisation), 'snapshotSource')
+        ->create(['state' => Established::class]);
+    StaticWebsiteSnapshotEntry::factory()
+        ->recycle($organisation)
+        ->create([
+            'snapshot_id' => $snapshot->id,
+            'start_date' => '2026-03-01 10:00:00',
+            'end_date' => null,
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSee(__('snapshot.public_website_since', ['start' => '01-03-2026']));
+});
+
+it('shows when an obsolete snapshot was on the public website', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for(AvgResponsibleProcessingRecord::factory()->recycle($organisation), 'snapshotSource')
+        ->create(['state' => Obsolete::class]);
+    StaticWebsiteSnapshotEntry::factory()
+        ->recycle($organisation)
+        ->create([
+            'snapshot_id' => $snapshot->id,
+            'start_date' => '2026-03-01 10:00:00',
+            'end_date' => '2026-04-01 10:00:00',
+        ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSee(__('snapshot.public_website_from_to', ['start' => '01-03-2026', 'end' => '01-04-2026']));
+});
+
+it('shows an established snapshot as scheduled for publication', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create(['public_from' => fake()->dateTimeBetween('+1 day', '+1 year')]);
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->withSnapshotData(['public_markdown' => fake()->sentence()])
+        ->create(['state' => Established::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSee(__('snapshot.public_website_scheduled'));
+});
+
+it('shows a snapshot that is not established as not published', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for(AvgResponsibleProcessingRecord::factory()->recycle($organisation), 'snapshotSource')
+        ->create(['state' => InReview::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewSnapshot::class, [
+            'record' => $snapshot->getRouteKey(),
+        ])
+        ->assertSee(__('snapshot.public_website_not_published'));
 });
 
 it('can render the page if snapshot has no snapshot-data', function (): void {
@@ -1011,4 +1086,20 @@ it('refreshes the page when a signature changes', function (): void {
         ])
         ->dispatch(ViewSnapshot::REFRESH_LIVEWIRE_COMPONENT)
         ->assertOk();
+});
+
+it('links back to the view page of the record', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    $snapshot = Snapshot::factory()
+        ->recycle($organisation)
+        ->for($record, 'snapshotSource')
+        ->create(['state' => InReview::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->get(SnapshotResource::getUrl('view', ['record' => $snapshot]))
+        ->assertSee(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $record]))
+        ->assertSee(__('general.back_to_view'));
 });

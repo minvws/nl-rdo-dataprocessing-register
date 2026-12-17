@@ -9,6 +9,8 @@ use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
 use App\Models\States\Snapshot\Established;
@@ -252,11 +254,17 @@ it('shows the link to the public page when the record is published', function ()
         ->create([
             'public_from' => $publishedAt,
         ]);
-    Snapshot::factory()
+    $snapshot = Snapshot::factory()
         ->recycle($organisation)
         ->for($avgResponsibleProcessingRecord, 'snapshotSource')
         ->create([
             'state' => Established::class,
+        ]);
+    StaticWebsiteSnapshotEntry::factory()
+        ->create([
+            'last_static_website_check_id' => StaticWebsiteCheck::factory()->createForSnapshot($snapshot->id),
+            'snapshot_id' => $snapshot->id,
+            'end_date' => null,
         ]);
     $avgResponsibleProcessingRecord->refresh();
 
@@ -282,6 +290,24 @@ it('shows current state as not published', function (): void {
             'record' => $avgResponsibleProcessingRecord->getRouteKey(),
         ])
         ->assertSee(__('static_website.public_from_section.public_state_not_public'));
+});
+
+it('shows current state as scheduled for publication', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create(['public_from' => fake()->dateTimeBetween('+1 day', '+1 year')]);
+    Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->withSnapshotData(['public_markdown' => fake()->sentence()])
+        ->create(['state' => Established::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
+            'record' => $avgResponsibleProcessingRecord->getRouteKey(),
+        ])
+        ->assertSee(__('static_website.public_from_section.public_state_scheduled'));
 });
 
 it('shows the data of the publications when the record is published', function (): void {
@@ -625,4 +651,80 @@ it('can be cloned', function (): void {
 
     expect($avgResponsibleProcessingRecordClone->tags->pluck('id'))
         ->toEqual($avgResponsibleProcessingRecord->tags->pluck('id'));
+});
+
+it('links to the view page', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('edit', ['record' => $record]))
+        ->assertSee(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $record]))
+        ->assertSee(__('general.back_to_view'));
+});
+
+it('can set and clear the domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->fillForm([
+            'domain_id' => null,
+            'department_id' => null,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain_id)->toBeNull()
+        ->and($record->department_id)->toBeNull();
+});
+
+it('saves the chosen domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain?->name)->toBe($domain->name)
+        ->and($record->department?->name)->toBe($department->name);
 });

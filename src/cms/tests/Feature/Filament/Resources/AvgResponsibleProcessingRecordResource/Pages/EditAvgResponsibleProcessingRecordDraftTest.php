@@ -7,6 +7,7 @@ use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgR
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\FormDraft;
+use Carbon\CarbonImmutable;
 use Tests\Helpers\ConfigTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
@@ -32,6 +33,35 @@ it('saves a draft of the form state', function (): void {
         ->toBe($avgResponsibleProcessingRecord->id->toString())
         ->and($formDraft->payload['name'])
         ->toBe('Drafted name');
+});
+
+it('shows the save time of a draft from today and the date of an older one', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+    FormDraft::factory()
+        ->recycle($organisation)
+        ->create([
+            'user_id' => $user->id->toString(),
+            'record_id' => $avgResponsibleProcessingRecord->id->toString(),
+            'draft_key' => $avgResponsibleProcessingRecord->id->toString(),
+            'updated_at' => CarbonImmutable::parse('2026-03-10 12:15', 'UTC'),
+        ]);
+
+    $this->travelTo(CarbonImmutable::parse('2026-03-11 08:00', 'UTC'));
+
+    $this->asFilamentUser($user)
+        ->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, ['record' => $avgResponsibleProcessingRecord->id])
+        ->call('restoreDraft');
+
+    $testable = $this->createLivewireTestable(EditAvgResponsibleProcessingRecord::class, ['record' => $avgResponsibleProcessingRecord->id])
+        ->assertSet('draftSavedMessage', __('draft.saved_on', ['date' => '10-03-2026', 'time' => '13:15']));
+
+    $testable->fillForm(['name' => 'Drafted name'])
+        ->call('saveDraft')
+        ->assertSet('draftSavedMessage', __('draft.saved_at', ['time' => '09:00']));
 });
 
 it('updates the same draft and skips identical form states', function (): void {

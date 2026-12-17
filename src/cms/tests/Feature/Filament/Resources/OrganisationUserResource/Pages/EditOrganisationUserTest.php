@@ -355,5 +355,7 @@ it('can detach a user that is linked to an organisation', function (): void {
 
     $user->refresh();
     expect($user->organisations->count())
-        ->toBe(0);
+        ->toBe(0)
+        ->and($user->organisationRoles()->exists())
+        ->toBeFalse();
 });

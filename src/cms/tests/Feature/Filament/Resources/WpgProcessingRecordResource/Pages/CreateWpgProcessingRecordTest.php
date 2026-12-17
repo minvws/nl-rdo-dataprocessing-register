@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\WpgProcessingRecordResource;
 use App\Filament\Resources\WpgProcessingRecordResource\Pages\CreateWpgProcessingRecord;
@@ -23,6 +24,30 @@ it('loads the create page with all layouts', function (RegisterLayout $registerL
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
+it('preselects the ministers of the organisation', function (): void {
+    $organisation = OrganisationTestHelper::create([
+        'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+    ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateWpgProcessingRecord::class)
+        ->assertSchemaStateSet([
+            'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+        ]);
+});
+
+it('preselects no minister when the organisation has none', function (): void {
+    $organisation = OrganisationTestHelper::create([
+        'responsible_ministries' => null,
+    ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateWpgProcessingRecord::class)
+        ->assertSchemaStateSet([
+            'responsible_ministries' => [],
+        ]);
+});
+
 it('can create an entry', function (): void {
     $organisation = OrganisationTestHelper::create();
     $wpgProcessingRecordService = WpgProcessingRecordService::factory()
@@ -37,6 +62,7 @@ it('can create an entry', function (): void {
         ->fillForm([
             'data_collection_source' => CoreEntityDataCollectionSource::PRIMARY->value,
             'name' => $name,
+            'responsible_ministries' => [Ministry::VWS->value, Ministry::JENV->value],
             'wpg_processing_record_service_id' => $wpgProcessingRecordService->id,
         ])
         ->call('create')
@@ -44,6 +70,7 @@ it('can create an entry', function (): void {
 
     $this->assertDatabaseHas(WpgProcessingRecord::class, [
         'name' => $name,
+        'responsible_ministries' => '["vws","jenv"]',
     ]);
 });
 

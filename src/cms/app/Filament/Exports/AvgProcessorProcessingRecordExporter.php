@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Filament\Exports;
 
+use App\Enums\Ministry;
 use App\Filament\Actions\Exports\ExportColumn;
 use App\Filament\Actions\Exports\SnapshotLatestCreatedAtColumn;
 use App\Filament\Actions\Exports\SnapshotLatestEstablishedColumn;
 use App\Filament\Actions\Exports\SnapshotLatestStatusColumn;
 use App\Models\Avg\AvgProcessorProcessingRecord;
+use Illuminate\Support\Collection;
 
 use function __;
 
@@ -28,6 +30,10 @@ class AvgProcessorProcessingRecordExporter extends Exporter
                 ->label(__('avg_processor_processing_record.number')),
             ExportColumn::make('avgProcessorProcessingRecordService.name')
                 ->label(__('avg_processor_processing_record_service.model_singular')),
+            ExportColumn::make('domain.name')
+                ->label(__('domain.model_singular')),
+            ExportColumn::make('department.name')
+                ->label(__('department.model_singular')),
             ExportColumn::make('name')
                 ->label(__('processing_record.name')),
             ExportColumn::make('data_collection_source')
@@ -40,6 +46,9 @@ class AvgProcessorProcessingRecordExporter extends Exporter
                 ->label(__('general.parent')),
 
             // verwerkingsverwantwoordelijke
+            ExportColumn::make('responsible_ministries')
+                ->label(__('processing_record.responsible_ministries'))
+                ->formatStateUsing(static fn (?Collection $state): ?string => Ministry::joinLabels($state)),
             ExportColumn::make('responsibles.name')
                 ->label(__('responsible.model_plural')),
 

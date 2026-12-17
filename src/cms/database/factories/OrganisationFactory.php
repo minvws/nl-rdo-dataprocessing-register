@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Config\Config;
 use App\Enums\Media\MediaGroup;
+use App\Enums\Ministry;
 use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Avg\AvgProcessorProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
@@ -50,6 +51,7 @@ class OrganisationFactory extends Factory
             'slug' => $this->faker->unique()->slug(),
             'allowed_ips' => '*.*.*.*',
             'responsible_legal_entity_id' => ResponsibleLegalEntity::factory(),
+            'responsible_ministries' => $this->faker->optional()->randomElements(Ministry::cases(), 2),
             'review_at_default_in_months' => $this->faker->numberBetween(0, 60),
             'public_website_content' => $this->faker->optional()->sentence(),
             'register_entity_number_counter_id' => EntityNumberCounter::factory(),

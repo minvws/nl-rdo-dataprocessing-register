@@ -9,21 +9,18 @@
 <section class="hero">
   {{ $heroImage := resources.Get "images/home-hero.jpeg" }}
   {{ $heroImage := $heroImage.Process "fill 1920x400 webp" }}
-  <img src="{{ $heroImage.Permalink }}" alt="Hero image" width="{{ $heroImage.Width }}" height="{{ $heroImage.Height }}" />
+  <div class="image-background">
+    <img src="{{ $heroImage.Permalink }}" alt="Hero image" width="{{ $heroImage.Width }}" height="{{ $heroImage.Height }}" />
+  </div>
   {{ partial "hero-links" }}
 </section>
 
-{{ $trimmed_content := strings.TrimRight "\n" .Content }}
-{{ if $trimmed_content }}
-<section>
-  <div>
-      {{ .Content }}
-  </div>
-</section>
-{{ end }}
+{{ partial "search" }}
 
 <section>
-  <div>
+  <div class="content-wrapper">
+    <h1>{{ site.Title }}</h1>
+    {{ .Content }}
     <div class="column-3">
       {{ $nodes := where $.Site.Pages "Type" "organisation" }}
       {{ $nodes = where $nodes "Params.depth" 0 }}

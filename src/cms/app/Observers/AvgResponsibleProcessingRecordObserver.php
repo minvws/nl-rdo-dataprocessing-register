@@ -23,7 +23,7 @@ class AvgResponsibleProcessingRecordObserver
     private function resetProcessors(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
     {
         if ($avgResponsibleProcessingRecord->has_processors === false) {
-            $avgResponsibleProcessingRecord->processors()->delete();
+            $avgResponsibleProcessingRecord->processors()->detach();
         }
     }
 
@@ -38,7 +38,7 @@ class AvgResponsibleProcessingRecordObserver
     private function resetSystems(AvgResponsibleProcessingRecord $avgResponsibleProcessingRecord): void
     {
         if ($avgResponsibleProcessingRecord->has_systems === false) {
-            $avgResponsibleProcessingRecord->systems()->delete();
+            $avgResponsibleProcessingRecord->systems()->detach();
         }
     }
 

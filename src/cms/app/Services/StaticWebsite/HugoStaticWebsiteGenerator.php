@@ -49,23 +49,39 @@ class HugoStaticWebsiteGenerator implements StaticWebsiteGenerator
             throw new BuildException($message, $processFailedException->getCode(), $processFailedException);
         }
 
+        $this->generateSearchIndex($destinationPath);
+
         AfterBuildEvent::dispatch();
     }
 
     private function generateStaticWebsite(string $sourcePath, string $destinationPath): void
     {
-        $hugoCommand = sprintf(
-            'hugo -c %s -d %s -b %s -t rijkshuisstijl --cleanDestinationDir',
-            $sourcePath,
-            $destinationPath,
-            $this->baseUrl,
-        );
+        $hugoCommand = sprintf('hugo -c %s -d %s -b %s --cleanDestinationDir', $sourcePath, $destinationPath, $this->baseUrl);
 
         $result = Process::path($this->hugoProjectPath)
             ->run($hugoCommand)
             ->throw();
 
         $this->logger->debug('Generating static website files: Success!', [
+            'output' => $result->output(),
+        ]);
+    }
+
+    private function generateSearchIndex(string $destinationPath): void
+    {
+        try {
+            $result = Process::run(sprintf('pagefind --site %s', $destinationPath))
+                ->throw();
+        } catch (ProcessFailedException $processFailedException) {
+            $this->logger->warning('Generating search index failed, publishing without search', [
+                'message' => $processFailedException->getMessage(),
+                'output' => $processFailedException->result->output(),
+            ]);
+
+            return;
+        }
+
+        $this->logger->debug('Generating search index: Success!', [
             'output' => $result->output(),
         ]);
     }

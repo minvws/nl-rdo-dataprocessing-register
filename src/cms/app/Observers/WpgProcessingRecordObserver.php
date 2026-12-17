@@ -21,7 +21,7 @@ class WpgProcessingRecordObserver
     private function resetProcessors(WpgProcessingRecord $wpgProcessingRecord): void
     {
         if ($wpgProcessingRecord->has_processors === false) {
-            $wpgProcessingRecord->processors()->delete();
+            $wpgProcessingRecord->processors()->detach();
         }
     }
 
@@ -43,7 +43,7 @@ class WpgProcessingRecordObserver
     private function resetSystems(WpgProcessingRecord $wpgProcessingRecord): void
     {
         if ($wpgProcessingRecord->has_systems === false) {
-            $wpgProcessingRecord->systems()->delete();
+            $wpgProcessingRecord->systems()->detach();
         }
     }
 

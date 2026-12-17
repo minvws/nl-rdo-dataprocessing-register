@@ -20,12 +20,12 @@ Is de export voltooid, dan zal er een notificatie getoond worden in het scherm r
 
 ![Exporteren voltooid\label{fig:export_complete}](./imgs/05_overige_functies/02_avg-responsible-processing-records_export_complete.png)
 
-## Opzoeklijsten
+## Keuzelijsten
 
 **Beschikbaar voor**: (Chief) Privacy Officer
 
-In het systeem zijn er meerdere velden waar er slechts een keuze mogelijk is uit een beperkte set opties. Onder "Opzoeklijsten" zijn deze velden te vinden en zijn hun opties aan te passen.
+In het systeem zijn er meerdere velden waar er slechts een keuze mogelijk is uit een beperkte set opties. Onder "Keuzelijsten" zijn deze velden te vinden en zijn hun opties aan te passen.
 
-In deze opzoeklijsten zijn nieuwe waardes aan te maken, opties in of uit te schakelen en opties te verwijderen. Op de detailpagina van een optie is een tabel te vinden van alle entiteiten waar deze optie is geselecteerd.
+In deze keuzelijsten zijn nieuwe waardes aan te maken, opties in of uit te schakelen en opties te verwijderen. Op de detailpagina van een optie staan onder "Gekoppelde gegevens" alle entiteiten waar deze optie is geselecteerd.
 
 > **Let op:** Het verwijderen van een optie verwijdert deze compleet uit het systeem! Dit betekent dat overal waar de optie geselecteerd was, nu niets meer geselecteerd is. Als dit niet de bedoeling is, wilt u de optie waarschijnlijk uitschakelen: de optie is dan niet meer te selecteren, maar entiteiten waar deze optie eerder geselecteerd was, blijven ongewijzigd.

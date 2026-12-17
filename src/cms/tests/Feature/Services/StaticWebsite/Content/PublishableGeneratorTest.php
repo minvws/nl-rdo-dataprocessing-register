@@ -116,3 +116,34 @@ it('will not write to the filesystem if no snapshot-data available', function ()
     $publishableGenerator = $this->app->get(PublishableGenerator::class);
     $publishableGenerator->generate($avgResponsibleProcessingRecord, []);
 });
+
+it('will write the public from date to the frontmatter', function (): void {
+    $organisation = Organisation::factory()
+        ->create([
+            'public_from' => null,
+        ]);
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create([
+            'public_from' => CarbonImmutable::parse('2020-01-02T03:04:05Z'),
+        ]);
+    Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->recycle($organisation)
+        ->withSnapshotData([
+            'public_markdown' => fake()->sentence(),
+        ])
+        ->create([
+            'state' => Established::class,
+        ]);
+
+    $this->mock(StaticWebsiteFilesystem::class)
+        ->shouldReceive('write')
+        ->once()
+        ->withArgs(static function (string $path, string $content): bool {
+            return str_contains($content, '"public_from":"2020-01-02T03:04:05Z"');
+        });
+
+    $publishableGenerator = $this->app->get(PublishableGenerator::class);
+    $publishableGenerator->generate($avgResponsibleProcessingRecord, []);
+});

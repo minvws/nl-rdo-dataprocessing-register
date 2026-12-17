@@ -42,11 +42,20 @@ class PublishableGenerator extends Generator
             return;
         }
 
-        $frontmatterData = array_merge(
-            ['id' => $snapshot->id->toString()],
-            $snapshotData->public_frontmatter,
-        );
+        $organisation = $publishable->getOrganisation();
 
+        $frontmatterData = array_merge(
+            [
+                'id' => $snapshot->id->toString(),
+                'public_from' => $publishable->getPublicFrom()?->toIso8601ZuluString(),
+            ],
+            $snapshotData->public_frontmatter,
+            [
+                'organisation' => [
+                    'name' => $organisation->name,
+                ],
+            ],
+        );
 
         $content = $this->viewFactory->make('static-website.processing-record', [
             'frontmatter' => $this->convertToFrontmatter($frontmatterData),
@@ -57,7 +66,7 @@ class PublishableGenerator extends Generator
             ),
         ])->render();
 
-        $path = Arr::join(array_merge($parentSlugs, [$publishable->getOrganisation()->publicWebsiteTree?->slug]), '/');
+        $path = Arr::join(array_merge($parentSlugs, [$organisation->publicWebsiteTree?->slug]), '/');
         $publishablePath = $this->pathGenerator->getPublishablePath($path, Str::slug($publishable->getPublicIdentifier()));
         $this->staticWebsiteFilesystem->write($publishablePath, $content);
     }

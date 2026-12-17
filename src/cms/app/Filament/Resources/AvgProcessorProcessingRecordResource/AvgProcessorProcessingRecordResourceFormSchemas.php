@@ -10,8 +10,11 @@ use App\Filament\Forms\Components\PeriodicReviewField;
 use App\Filament\Forms\Components\Radio\CoreEntityDataCollectionSource;
 use App\Filament\Forms\Components\RemarksField;
 use App\Filament\Forms\Components\Repeater\AvgGoalsRepeater;
+use App\Filament\Forms\Components\Select\DepartmentSelect;
+use App\Filament\Forms\Components\Select\DomainSelect;
 use App\Filament\Forms\Components\Select\ParentSelect;
 use App\Filament\Forms\Components\Select\PrioritySelect;
+use App\Filament\Forms\Components\Select\ResponsibleMinistriesSelect;
 use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
 use App\Filament\Forms\Components\SelectMultipleWithLookup;
 use App\Filament\Forms\Components\StakeholdersRepeater;
@@ -71,6 +74,8 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 'name',
             )
                 ->label(__('avg_processor_processing_record_service.model_singular')),
+            DomainSelect::make(),
+            DepartmentSelect::make(),
             TagsInput::make(),
             PeriodicReviewField::make(),
             PrioritySelect::make(),
@@ -89,6 +94,7 @@ class AvgProcessorProcessingRecordResourceFormSchemas
                 __('information_blocks.avg_processor_processing_record.step_responsible_info'),
                 __('information_blocks.avg_processor_processing_record.step_responsible_extra_info'),
             ),
+            ResponsibleMinistriesSelect::makeWithOrganisationDefault(),
             SelectMultipleWithLookup::makeForRelationshipWithCreate(
                 'responsible_id',
                 'responsibles',

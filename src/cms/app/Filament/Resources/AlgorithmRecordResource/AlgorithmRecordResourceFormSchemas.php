@@ -8,6 +8,7 @@ use App\Filament\Forms\Components\Select\SelectSingleWithLookup;
 use App\Filament\Forms\Components\SelectMultipleWithLookup;
 use App\Filament\Forms\Components\StepIntro;
 use App\Filament\Forms\Components\TextInput\EntityNumber;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\EditAlgorithmRecord;
 use App\Filament\Resources\DocumentResource\DocumentResourceForm;
 use App\Models\Algorithm\AlgorithmMetaSchema;
 use App\Models\Algorithm\AlgorithmPublicationCategory;
@@ -25,8 +26,10 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
+use Livewire\Component as Livewire;
 
 use function __;
+use function array_values;
 
 class AlgorithmRecordResourceFormSchemas
 {
@@ -227,15 +230,18 @@ class AlgorithmRecordResourceFormSchemas
             Section::make(__('algorithm_record.risk_algorithm'))
                 ->schema([
                     self::makeRadio('impact_with_consequences')
-                        ->required(),
+                        ->required()
+                        ->afterStateUpdated(self::confirmNotImpactful(...)),
                     Textarea::make('impact_with_consequences_explanation')
                         ->label(__('algorithm_record.impact_with_consequences_explanation')),
                     self::makeRadio('impact_more_algorithms_applied')
-                        ->required(),
+                        ->required()
+                        ->afterStateUpdated(self::confirmNotImpactful(...)),
                     Textarea::make('impact_more_algorithms_applied_explanation')
                         ->label(__('algorithm_record.impact_more_algorithms_applied_explanation')),
                     self::makeRadio('impact_effect_on_outcome')
-                        ->required(),
+                        ->required()
+                        ->afterStateUpdated(self::confirmNotImpactful(...)),
                     Textarea::make('impact_effect_on_outcome_explanation')
                         ->label(__('algorithm_record.impact_effect_on_outcome_explanation')),
 
@@ -292,6 +298,21 @@ class AlgorithmRecordResourceFormSchemas
             ->boolean(__('general.yes'), __('general.no'))
             ->live()
             ->nullable();
+    }
+
+    private static function confirmNotImpactful(Get $get, Radio $component, mixed $old, Livewire $livewire): void
+    {
+        $answers = [
+            'impact_with_consequences' => $get('impact_with_consequences'),
+            'impact_more_algorithms_applied' => $get('impact_more_algorithms_applied'),
+            'impact_effect_on_outcome' => $get('impact_effect_on_outcome'),
+        ];
+        $answers[$component->getName()] = $old;
+        $wasImpactful = AlgorithmRecord::impactAnswersAreAllYes(...array_values($answers));
+
+        if ($livewire instanceof EditAlgorithmRecord && $wasImpactful && !self::isImpactful($get)) {
+            $livewire->mountAction('confirmNotImpactful');
+        }
     }
 
     public static function isImpactful(Get $get): bool

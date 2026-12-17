@@ -87,6 +87,7 @@ jobs:
         run: |
           echo "//npm.pkg.github.com/:_authToken=$NODE_AUTH_TOKEN"  >> ~/.npmrc
           npm ci --ignore-scripts
+          npm --prefix ../static-website ci --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.REPO_READ_ONLY_TOKEN }}
 
@@ -115,19 +116,21 @@ jobs:
       - name: Publish Filament assets
         run: php artisan filament:assets
 
+      - name: Move static website hugo template to the app
+        working-directory: ./src
+        run: |
+          mv static-website/ cms/
+
       - name: Npm build
-        run: npm run build
+        run: |
+          npm run build
+          npm --prefix static-website run build
 
       - name: Clear Config
         run: php artisan config:clear
 
       - name: Assert unique migration names
         run: ./bin/assert-unique-migration-names
-
-      - name: Move static website hugo template to the app
-        working-directory: ./src
-        run: |
-          mv static-website/ cms/
 
       - name: Setup MinIO buckets
         run: php artisan minio:setup

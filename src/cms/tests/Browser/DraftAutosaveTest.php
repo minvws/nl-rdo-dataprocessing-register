@@ -40,7 +40,8 @@ it('automatically saves a draft while editing', function (): void {
         ->clear('[id="form.name"]')
         ->typeSlowly('[id="form.name"]', 'Drafted in the browser')
         ->assertVisible('.fi-draft-autosave-saved')
-        ->wait(3);
+        ->wait(6)
+        ->assertVisible('.fi-draft-autosave-saved');
 
     $formDraft = FormDraft::all()->sole();
 

@@ -144,6 +144,7 @@ class SnapshotStateFilter
                 self::DECLINED => __('snapshot_state.label.declined'),
                 Established::$name => __('snapshot_state.label.established'),
                 Obsolete::$name => __('snapshot_state.label.obsolete'),
+                self::REVIEW_EXPIRED => __('snapshot.review_expired'),
             ];
         }
 
@@ -240,20 +241,39 @@ class SnapshotStateFilter
     private static function applySnapshotStates(Builder $query, array $states): Builder
     {
         return $query->where(static function (Builder $query) use ($states): void {
-            $query->whereIn('state', array_diff($states, [Approved::$name, self::SIGNED, self::DECLINED]));
+            $special = [Approved::$name, self::SIGNED, self::DECLINED, Established::$name, self::REVIEW_EXPIRED];
+            $query->whereIn('state', array_diff($states, $special));
 
-            foreach (array_intersect($states, [Approved::$name, self::SIGNED, self::DECLINED]) as $state) {
+            foreach (array_intersect($states, $special) as $state) {
                 $query->orWhere(static function (Builder $query) use ($state): void {
                     Assert::isInstanceOf($query, SnapshotBuilder::class);
                     match ($state) {
                         self::SIGNED => $query->whereSigned(),
                         self::DECLINED => $query->whereDeclined(),
+                        Established::$name => $query->whereStateIn([Established::class])
+                            ->whereNot(static fn (SnapshotBuilder $query) => self::whereSourceReviewExpired($query)),
+                        self::REVIEW_EXPIRED => $query->whereStateIn([Established::class])
+                            ->where(static fn (SnapshotBuilder $query) => self::whereSourceReviewExpired($query)),
                         default => $query->whereStateIn([Approved::class])
                             ->whereNot(static fn (SnapshotBuilder $query) => $query->whereSigned())
                             ->whereNot(static fn (SnapshotBuilder $query) => $query->whereDeclined()),
                     };
                 });
             }
+        });
+    }
+
+    private static function whereSourceReviewExpired(SnapshotBuilder $query): void
+    {
+        $query->whereHasMorph('snapshotSource', '*', static function (Builder $query): void {
+            $model = $query->getModel();
+            if (!$model instanceof Reviewable) {
+                $query->whereRaw('false');
+
+                return;
+            }
+
+            $model->whereReviewExpired($query);
         });
     }
 }

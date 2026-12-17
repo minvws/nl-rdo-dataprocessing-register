@@ -39,7 +39,7 @@ trait HasDraftAutosave
     public ?string $restorableDraftSavedAt = null;
 
     #[Locked]
-    public ?string $draftLastSavedAt = null;
+    public ?string $draftSavedMessage = null;
 
     final public function mountHasDraftAutosave(): void
     {
@@ -87,9 +87,9 @@ trait HasDraftAutosave
             $this->data,
         );
 
-        $this->draftLastSavedAt = DateFormatService::toTime($formDraft->updated_at);
+        $this->draftSavedMessage = $this->formatDraftSavedMessage($formDraft);
 
-        return $this->draftLastSavedAt;
+        return $this->draftSavedMessage;
     }
 
     final public function restoreDraft(): void
@@ -207,11 +207,25 @@ trait HasDraftAutosave
     {
         $this->data = array_replace($this->data ?? [], $formDraft->payload);
         $this->draftKey = $formDraft->draft_key->toString();
-        $this->draftLastSavedAt = DateFormatService::toTime($formDraft->updated_at);
+        $this->draftSavedMessage = $this->formatDraftSavedMessage($formDraft);
 
         Notification::make()
             ->title(__('draft.restored'))
             ->send();
+    }
+
+    private function formatDraftSavedMessage(FormDraft $formDraft): string
+    {
+        $time = DateFormatService::toTime($formDraft->updated_at);
+
+        if ($formDraft->updated_at->setTimezone(DateFormatService::getDisplayTimezone())->isToday()) {
+            return __('draft.saved_at', ['time' => $time]);
+        }
+
+        return __('draft.saved_on', [
+            'date' => DateFormatService::toDate($formDraft->updated_at),
+            'time' => $time,
+        ]);
     }
 
     private function deleteDraft(): void

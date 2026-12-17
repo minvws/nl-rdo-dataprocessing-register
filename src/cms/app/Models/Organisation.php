@@ -17,7 +17,9 @@ use App\Collections\Avg\AvgResponsibleProcessingRecordServiceCollection;
 use App\Collections\ContactPersonCollection;
 use App\Collections\ContactPersonPositionCollection;
 use App\Collections\DataBreachRecordCollection;
+use App\Collections\DepartmentCollection;
 use App\Collections\DocumentCollection;
+use App\Collections\DomainCollection;
 use App\Collections\MediaCollection;
 use App\Collections\OrganisationCollection;
 use App\Collections\ProcessorCollection;
@@ -34,6 +36,7 @@ use App\Collections\Wpg\WpgProcessingRecordCollection;
 use App\Collections\Wpg\WpgProcessingRecordServiceCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\Media\MediaGroup;
+use App\Enums\Ministry;
 use App\Models\Algorithm\AlgorithmMetaSchema;
 use App\Models\Algorithm\AlgorithmPublicationCategory;
 use App\Models\Algorithm\AlgorithmRecord;
@@ -54,12 +57,14 @@ use App\Models\Wpg\WpgProcessingRecord;
 use App\Models\Wpg\WpgProcessingRecordService;
 use Carbon\CarbonImmutable;
 use Database\Factories\OrganisationFactory;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -71,6 +76,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property ?string $public_website_content
  * @property ?UuidInterface $register_entity_number_counter_id
  * @property UuidInterface $responsible_legal_entity_id
+ * @property Collection<int, Ministry>|null $responsible_ministries
  * @property CarbonImmutable|null $public_from
  * @property CarbonImmutable|null $published_at
  * @property int $review_at_default_in_months
@@ -90,7 +96,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read ContactPersonCollection $contactPersons
  * @property-read EntityNumberCounter $databreachEntityNumberCounter
  * @property-read DataBreachRecordCollection $dataBreachRecords
+ * @property-read DepartmentCollection $departments
  * @property-read DocumentCollection $documents
+ * @property-read DomainCollection $domains
  * @property-read MediaCollection $media
  * @property-read ProcessorCollection $processors
  * @property-read ?PublicWebsiteTree $publicWebsiteTree
@@ -124,6 +132,7 @@ class Organisation extends Model implements HasMedia
         'allowed_email_domains',
         'allowed_ips',
         'responsible_legal_entity_id',
+        'responsible_ministries',
         'review_at_default_in_months',
         'public_website_content',
         'register_entity_number_counter_id',
@@ -139,6 +148,7 @@ class Organisation extends Model implements HasMedia
             'public_from' => 'datetime',
             'published_at' => 'datetime',
             'responsible_legal_entity_id' => UuidCast::class,
+            'responsible_ministries' => AsEnumCollection::of(Ministry::class),
             'register_entity_number_counter_id' => UuidCast::class,
         ];
     }
@@ -237,6 +247,22 @@ class Organisation extends Model implements HasMedia
     public function contactPersonPositions(): HasMany
     {
         return $this->hasMany(ContactPersonPosition::class);
+    }
+
+    /**
+     * @return HasMany<Department, $this>
+     */
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class);
+    }
+
+    /**
+     * @return HasMany<Domain, $this>
+     */
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class);
     }
 
     /**

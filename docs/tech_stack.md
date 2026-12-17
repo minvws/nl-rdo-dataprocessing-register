@@ -13,8 +13,9 @@ of the work. Filament runs on Livewire, which is worth knowing when a component 
 Blade, styling is Tailwind, assets are bundled by Vite, tests are written in Pest. The rest of
 `composer.json` is ordinary Laravel packages.
 
-**Public website**, in `src/static-website/`. Hugo. Layouts are Go templates and styling is Sass. The
-CMS exports JSON and markdown, Hugo turns that into static HTML.
+**Public website**, in `src/static-website/`. Hugo. Layouts are Go templates. Styling is Sass on top of
+Manon, compiled by Vite with its own `npm run build` in that directory. Hugo only links the compiled
+CSS. The CMS exports JSON and markdown, Hugo turns that into static HTML.
 
 **Database.** PostgreSQL. Migrations are Laravel migrations, occasionally with raw SQL.
 
@@ -35,16 +36,16 @@ PHPMD. Their configuration lives in `src/cms/`.
 | SMTP | Login links, approval requests and expiry notifications | `docs/environment_variables.md` |
 | Queue worker | Queues `high`, `default` and `low` | `src/cms/composer.json` (`queue-listen`) |
 | Scheduler | `php artisan schedule:run` every minute | `src/cms/app/Console/Kernel.php`, see [scheduled_tasks.md](scheduled_tasks.md) |
-| Hugo and Dart Sass | Installed in the image, used to generate the public website | `src/cms/Dockerfile` |
+| Hugo | Installed in the image, used to generate the public website | `src/cms/Dockerfile` |
 
 The CMS does not need to be reachable from the internet. Only the generated static website is public.
 Node.js is needed to build the assets, not to run the application.
 
 ## Versions
 
-- `src/cms/composer.json` and `src/cms/package.json` for the declared constraints.
-- `src/cms/composer.lock` and `src/cms/package-lock.json` for what is actually installed.
-- `src/cms/Dockerfile` for PHP, Hugo and Dart Sass.
+- `src/cms/composer.json`, `src/cms/package.json` and `src/static-website/package.json` for the declared constraints.
+- `src/cms/composer.lock`, `src/cms/package-lock.json` and `src/static-website/package-lock.json` for what is actually installed.
+- `src/cms/Dockerfile` for PHP and Hugo.
 
 ## Maintenance
 

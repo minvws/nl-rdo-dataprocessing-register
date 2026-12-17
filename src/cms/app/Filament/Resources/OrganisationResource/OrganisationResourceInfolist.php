@@ -6,6 +6,7 @@ namespace App\Filament\Resources\OrganisationResource;
 
 use App\Filament\Infolists\Components\DateTimeEntry;
 use App\Filament\Infolists\Components\EntityNumberPrefixEntry;
+use App\Filament\Infolists\Components\SelectMultipleEntry;
 use App\Filament\Infolists\Components\TextareaEntry;
 use App\Models\Organisation;
 use Filament\Infolists\Components\TextEntry;
@@ -41,6 +42,8 @@ class OrganisationResourceInfolist
                         ->label(__('organisation.review_at_default_in_months')),
                     TextEntry::make('responsibleLegalEntity.name')
                         ->label(__('responsible_legal_entity.model_singular')),
+                    SelectMultipleEntry::make('responsible_ministries')
+                        ->label(__('processing_record.responsible_ministries')),
                 ]),
             Section::make(__('organisation.section_prefix'))
                 ->columns()

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\CreateAvgProcessorProcessingRecord;
@@ -24,6 +25,18 @@ it('loads the create page with all layouts', function (RegisterLayout $registerL
         ->assertSuccessful();
 })->with(RegisterLayout::cases());
 
+it('preselects the ministers of the organisation', function (): void {
+    $organisation = OrganisationTestHelper::create([
+        'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+    ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateAvgProcessorProcessingRecord::class)
+        ->assertSchemaStateSet([
+            'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+        ]);
+});
+
 it('can create an entry', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgProcessorProcessingRecordService = AvgProcessorProcessingRecordService::factory()
@@ -41,6 +54,7 @@ it('can create an entry', function (): void {
         ->fillForm([
             'data_collection_source' => CoreEntityDataCollectionSource::PRIMARY->value,
             'name' => $name,
+            'responsible_ministries' => [Ministry::VWS->value, Ministry::JENV->value],
             'avg_processor_processing_record_service_id' => $avgProcessorProcessingRecordService->id,
             'responsible_id' => [$responsible->id->toString()],
         ])
@@ -49,6 +63,7 @@ it('can create an entry', function (): void {
 
     $this->assertDatabaseHas(AvgProcessorProcessingRecord::class, [
         'name' => $name,
+        'responsible_ministries' => '["vws","jenv"]',
     ]);
 });
 

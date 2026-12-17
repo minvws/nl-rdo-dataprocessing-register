@@ -6,10 +6,8 @@ namespace App\Observers;
 
 use App\Enums\Media\MediaGroup;
 use App\Events\StaticWebsite\BuildEvent;
-use App\Models\Organisation;
 use App\Vendor\MediaLibrary\Media;
 use Illuminate\Support\Facades\Log;
-use Webmozart\Assert\Assert;
 
 use function in_array;
 
@@ -22,6 +20,7 @@ class MediaObserver
     {
         $this->triggerGroups = [
             MediaGroup::ORGANISATION_POSTERS->value,
+            MediaGroup::PUBLIC_WEBSITE_TREE->value,
         ];
     }
 
@@ -43,9 +42,6 @@ class MediaObserver
     private function dispatchIfInTriggerGroup(Media $media): void
     {
         if (in_array($media->collection_name, $this->triggerGroups, true)) {
-            $organisation = $media->organisation;
-            Assert::isInstanceOf($organisation, Organisation::class);
-
             $this->dispatchBuildEvent();
         }
     }

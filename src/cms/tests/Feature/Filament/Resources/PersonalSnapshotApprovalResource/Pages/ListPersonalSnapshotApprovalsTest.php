@@ -6,10 +6,13 @@ use App\Enums\Snapshot\SnapshotApprovalStatus;
 use App\Filament\Resources\PersonalSnapshotApprovalResource;
 use App\Filament\Resources\PersonalSnapshotApprovalResource\Pages\ListPersonalSnapshotApprovalItems;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
+use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
 use App\Models\States\Snapshot\Approved;
+use App\Models\States\Snapshot\Established;
 use Illuminate\Database\Eloquent\Factories\Sequence;
+use Tests\Helpers\FilamentTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -203,4 +206,26 @@ it('shows no count on the first tab when nothing is left to sign', function (): 
         ->getCachedTabs();
 
     expect($tabs[ListPersonalSnapshotApprovalItems::TAB_ID_UNREVIEWED]->getBadge())->toBeNull();
+});
+
+it('offers the source types of the snapshots as filter options', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    Snapshot::factory()
+        ->recycle($organisation)
+        ->for(AlgorithmRecord::factory()->recycle($organisation), 'snapshotSource')
+        ->create();
+
+    $livewire = $this->asFilamentUser(UserTestHelper::createForOrganisation($organisation))
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'snapshot_source_type'))
+        ->toBe([__('algorithm_record.model_singular')]);
+});
+
+it('offers the snapshot states as filter options', function (): void {
+    $livewire = $this->asFilamentUser()
+        ->createLivewireTestable(ListPersonalSnapshotApprovalItems::class);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'state'))
+        ->toContain(__(sprintf('snapshot_state.label.%s', Established::$name)));
 });

@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\Contracts\Publishable;
 use App\Models\Organisation;
-use App\Models\States\Snapshot\Established;
 use Illuminate\Support\Collection;
 
 class OrganisationPublishableRecordsService
@@ -24,21 +23,7 @@ class OrganisationPublishableRecordsService
 
         // filter non-publishable records
         return $publishables->filter(static function (Publishable $publishable): bool {
-            if (!$publishable->shouldBePublished()) {
-                return false;
-            }
-
-            $snapshot = $publishable->getLatestSnapshotWithState([Established::class]);
-
-            if ($snapshot === null) {
-                return false;
-            }
-
-            if ($snapshot->snapshotData === null) {
-                return false;
-            }
-
-            return $snapshot->snapshotData->public_markdown !== null;
+            return $publishable->shouldBePublished() && $publishable->hasPublishableSnapshot();
         });
     }
 }

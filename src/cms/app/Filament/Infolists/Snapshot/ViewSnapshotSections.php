@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Filament\Infolists\Snapshot;
 
 use App\Enums\Authorization\Permission;
+use App\Enums\PublicationState;
 use App\Enums\Snapshot\SnapshotDataSection;
 use App\Facades\Authorization;
 use App\Facades\Snapshot as SnapshotFacade;
 use App\Filament\Infolists\Components\SnapshotStateEntry;
 use App\Filament\Infolists\Components\SnapshotUrlEntry;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
+use App\Models\Contracts\Publishable;
 use App\Models\Snapshot;
 use App\Models\SnapshotTransition;
 use App\Models\States\Snapshot\Approved;
@@ -26,6 +28,7 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -170,11 +173,49 @@ class ViewSnapshotSections
                         return ViewSnapshot::getUrl(['record' => $established]);
                     }),
                 SnapshotStateEntry::make(),
+                TextEntry::make('public_website')
+                    ->label(__('snapshot.public_website'))
+                    ->visible(static function (Snapshot $snapshot): bool {
+                        return $snapshot->snapshotSource instanceof Publishable;
+                    })
+                    ->state(self::publicWebsiteState(...)),
                 SnapshotUrlEntry::make(),
                 Actions::make($actions)
                     ->key('snapshot_properties_actions'),
             ])
             ->collapsible();
+    }
+
+    private static function publicWebsiteState(Snapshot $snapshot): string
+    {
+        $snapshotSource = $snapshot->snapshotSource;
+        Assert::isInstanceOf($snapshotSource, Publishable::class);
+
+        $staticWebsiteSnapshotEntry = $snapshotSource
+            ->getStaticWebsiteSnapshotEntries(new Collection([$snapshot->id->toString()]))
+            ->first();
+
+        if ($staticWebsiteSnapshotEntry !== null) {
+            $start = DateFormatService::toDate($staticWebsiteSnapshotEntry->start_date);
+
+            if ($staticWebsiteSnapshotEntry->end_date === null) {
+                return __('snapshot.public_website_since', ['start' => $start]);
+            }
+
+            return __('snapshot.public_website_from_to', [
+                'start' => $start,
+                'end' => DateFormatService::toDate($staticWebsiteSnapshotEntry->end_date),
+            ]);
+        }
+
+        if (
+            $snapshot->state instanceof Established
+            && $snapshotSource->getPublicationState() === PublicationState::SCHEDULED
+        ) {
+            return __('snapshot.public_website_scheduled');
+        }
+
+        return __('snapshot.public_website_not_published');
     }
 
     public static function publicData(): Section

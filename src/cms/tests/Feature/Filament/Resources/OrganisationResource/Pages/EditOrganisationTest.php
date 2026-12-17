@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Ministry;
 use App\Filament\Resources\OrganisationResource;
 use App\Filament\Resources\OrganisationResource\Pages\EditOrganisation;
 use Tests\Helpers\Model\OrganisationTestHelper;
@@ -31,6 +32,25 @@ it('can be saved with a unique slug', function (): void {
     $organisation->refresh();
     expect($organisation->slug)
         ->toBe($slug);
+});
+
+it('can save the responsible ministers', function (): void {
+    $organisation = OrganisationTestHelper::create([
+        'responsible_ministries' => null,
+    ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditOrganisation::class, [
+            'record' => $organisation->getRouteKey(),
+        ])
+        ->fillForm([
+            'responsible_ministries' => [Ministry::VWS->value, Ministry::JENV->value],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($organisation->refresh()->responsible_ministries?->all())
+        ->toBe([Ministry::VWS, Ministry::JENV]);
 });
 
 it('cannot save if slug is not unique', function (): void {

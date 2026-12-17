@@ -22,6 +22,7 @@ return [
     'slug' => 'URL-segment',
     'allowed_ips' => 'Toegestane IP-adressen',
     'review_at_default_in_months' => 'Standaard periode voor periodieke review (in maanden)',
+    'responsible_ministries_help' => 'Wordt standaard ingevuld bij een nieuwe verwerking.',
     'public_website_content' => 'Tekst publieke website',
     'entity_number_prefix' => 'Prefix',
     'register_entity_number_prefix' => 'Verwerking prefix',

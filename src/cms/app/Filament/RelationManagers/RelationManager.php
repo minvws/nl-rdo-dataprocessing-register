@@ -14,9 +14,11 @@ use Filament\Resources\RelationManagers\RelationManager as FilamentRelationManag
 use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Webmozart\Assert\Assert;
 
 use function __;
+use function call_user_func;
 use function is_a;
 use function sprintf;
 
@@ -37,6 +39,7 @@ abstract class RelationManager extends FilamentRelationManager
         $resource = static::$resource;
 
         return $resource::table($table)
+            ->filters([])
             ->recordUrl(static function (Model $record) use ($resource): string {
                 return $resource::getUrl($resource::canEdit($record) ? 'edit' : 'view', ['record' => $record]);
             });
@@ -69,14 +72,13 @@ abstract class RelationManager extends FilamentRelationManager
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
-        $relationshipCollection = $ownerRecord->getAttribute(static::$relationship);
+        $callable = [$ownerRecord, static::$relationship];
+        Assert::isCallable($callable);
 
+        $relation = call_user_func($callable);
+        Assert::isInstanceOf($relation, Relation::class);
 
-        if ($relationshipCollection instanceof Collection) {
-            return (string) $relationshipCollection->count();
-        }
-
-        return '0';
+        return (string) $relation->count();
     }
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string

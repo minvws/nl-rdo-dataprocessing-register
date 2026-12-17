@@ -6,19 +6,21 @@ INCLUDE+ ./Dockerfile
 
 
 ARG TARGETARCH
-ARG HUGO_VERSION=0.166.0
-ARG DART_SASS_VERSION=1.104.1
+# Keep in sync with the Hugo version in HOSTING_CHANGELOG.md.
+ARG HUGO_VERSION=0.170.1
+ARG PAGEFIND_VERSION=1.6.0
 
 # Install Hugo  -  https://github.com/gohugoio/hugo/releases
-RUN curl -LJO https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${TARGETARCH}.deb
-RUN dpkg -i hugo_extended_${HUGO_VERSION}_linux-${TARGETARCH}.deb
+# Note: We use the tarball, as `.deb` packages are only published for `amd64`
+RUN curl -LJO https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${TARGETARCH}.tar.gz
+RUN tar -xf hugo_extended_${HUGO_VERSION}_linux-${TARGETARCH}.tar.gz -C /usr/local/bin hugo
+RUN rm hugo_extended_${HUGO_VERSION}_linux-${TARGETARCH}.tar.gz
 
-# Install Dart Sass  -  https://github.com/sass/dart-sass/releases
-# Note: We replace `amd64` with `x64` in the filename, as `dart-sass` doesn't provide an `amd64` version
-RUN curl -LJO https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-$(echo "$TARGETARCH" | sed "s/amd/x/").tar.gz
-RUN tar -xf dart-sass-${DART_SASS_VERSION}-linux-$(echo "$TARGETARCH" | sed "s/amd/x/").tar.gz
-RUN cp -r dart-sass/* /usr/local/bin
-RUN rm -rf dart-sass*
+# Install Pagefind (search index for the static website)  -  https://github.com/Pagefind/pagefind/releases
+# Note: We replace `amd64`/`arm64` with `x86_64`/`aarch64` in the filename, as Pagefind uses those names
+RUN curl -LJO https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/pagefind-v${PAGEFIND_VERSION}-$(echo "$TARGETARCH" | sed "s/amd64/x86_64/;s/arm64/aarch64/")-unknown-linux-musl.tar.gz
+RUN tar -xf pagefind-v${PAGEFIND_VERSION}-$(echo "$TARGETARCH" | sed "s/amd64/x86_64/;s/arm64/aarch64/")-unknown-linux-musl.tar.gz -C /usr/local/bin pagefind
+RUN rm pagefind-v${PAGEFIND_VERSION}-*.tar.gz
 
 # install exif
 RUN apt-get update && apt-get install -y exiftool

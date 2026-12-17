@@ -60,7 +60,7 @@ abstract class BasePolicy
 
     public function restore(): bool
     {
-        return false;
+        return $this->delete();
     }
 
     public function restoreAny(): bool

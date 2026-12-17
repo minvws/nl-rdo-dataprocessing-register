@@ -11,14 +11,15 @@ use App\Filament\Actions\User\OtpDisableAction;
 use App\Filament\Resources\UserResource;
 use App\Filament\Resources\UserResource\UserResourceForm;
 use App\Models\Organisation;
+use App\Models\OrganisationUserRole;
 use App\Models\User;
-use App\Models\UserGlobalRole;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Webmozart\Assert\Assert;
 
+use function array_keys;
 use function array_merge;
 
 class EditUser extends EditRecord
@@ -54,22 +55,21 @@ class EditUser extends EditRecord
 
         DB::transaction(function () use ($user): void {
             if (Authorization::hasPermission(Permission::USER_ROLE_GLOBAL_MANAGE)) {
-                $user->globalRoles()->delete();
-
                 Assert::isArray($this->data);
                 Assert::keyExists($this->data, UserResourceForm::FIELD_USER_GLOBAL_ROLES);
                 $userGlobalRoles = $this->data[UserResourceForm::FIELD_USER_GLOBAL_ROLES];
                 Assert::isArray($userGlobalRoles);
 
+                $selectedGlobalRoles = [];
                 foreach ($userGlobalRoles as $role => $value) {
                     if ($value !== true) {
                         continue;
                     }
 
-                    $globalRole = new UserGlobalRole();
-                    $globalRole->role = Role::from($role);
-                    $user->globalRoles()->save($globalRole);
+                    $selectedGlobalRoles[] = Role::from($role);
                 }
+
+                $user->syncGlobalRoles($selectedGlobalRoles);
             }
 
             if (!Authorization::hasPermission(Permission::USER_ROLE_ORGANISATION_MANAGE)) {
@@ -79,16 +79,16 @@ class EditUser extends EditRecord
                 // @codeCoverageIgnoreEnd
             }
 
-            $user->organisationRoles()->delete();
-
             Assert::isArray($this->data);
             Assert::keyExists($this->data, UserResourceForm::FIELD_ORGANISATION_USER_ROLES);
             $organisationUserRoles = $this->data[UserResourceForm::FIELD_ORGANISATION_USER_ROLES];
             Assert::isArray($organisationUserRoles);
 
+            $selectedRolesByOrganisation = [];
             foreach ($organisationUserRoles as $organisation) {
                 Assert::isArray($organisation);
                 Assert::isArray($organisation[UserResourceForm::FIELD_ORGANISATION_USER_ROLES]);
+                Assert::string($organisation['organisation_id']);
 
                 $selectedOrganisationRoles = [];
                 foreach ($organisation[UserResourceForm::FIELD_ORGANISATION_USER_ROLES] as $role => $value) {
@@ -100,16 +100,19 @@ class EditUser extends EditRecord
                     $selectedOrganisationRoles[] = Role::from($role);
                 }
 
-                if ($selectedOrganisationRoles === []) {
-                    continue;
-                }
+                $selectedRolesByOrganisation[$organisation['organisation_id']] = $selectedOrganisationRoles;
+            }
 
-                Assert::string($organisation['organisation_id']);
+            $organisations = Organisation::query()
+                ->whereIn('id', array_keys($selectedRolesByOrganisation))
+                ->orWhereIn('id', OrganisationUserRole::query()->where('user_id', $user->id)->select('organisation_id'))
+                ->get();
 
+            foreach ($organisations as $organisation) {
                 $user->syncOrganisationRoles(
-                    Organisation::findOrFail($organisation['organisation_id']),
+                    $organisation,
                     Role::organisationRoles(),
-                    $selectedOrganisationRoles,
+                    $selectedRolesByOrganisation[$organisation->id->toString()] ?? [],
                 );
             }
         });

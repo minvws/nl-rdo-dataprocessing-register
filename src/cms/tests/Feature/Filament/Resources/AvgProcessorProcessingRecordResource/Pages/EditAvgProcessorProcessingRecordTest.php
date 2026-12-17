@@ -6,6 +6,8 @@ use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource;
 use App\Filament\Resources\AvgProcessorProcessingRecordResource\Pages\EditAvgProcessorProcessingRecord;
 use App\Models\Avg\AvgProcessorProcessingRecord;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Tag;
 use App\Services\EntityNumberService;
@@ -159,4 +161,68 @@ it('can be attached to a tag', function (): void {
     $avgProcessorProcessingRecord->refresh();
     expect($avgProcessorProcessingRecord->tags->count())
         ->toBe(1);
+});
+
+it('can set and clear the domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgProcessorProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgProcessorProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->fillForm([
+            'domain_id' => null,
+            'department_id' => null,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain_id)->toBeNull()
+        ->and($record->department_id)->toBeNull();
+});
+
+it('saves the chosen domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgProcessorProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAvgProcessorProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain?->name)->toBe($domain->name)
+        ->and($record->department?->name)->toBe($department->name);
 });

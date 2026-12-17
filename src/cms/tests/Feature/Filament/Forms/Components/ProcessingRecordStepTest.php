@@ -5,10 +5,14 @@ declare(strict_types=1);
 use App\Enums\RegisterLayout;
 use App\Filament\Forms\Components\ProcessingRecordStep;
 use App\Filament\Forms\Components\Select\ParentSelect;
+use App\Filament\Resources\AlgorithmRecordResource\Pages\EditAlgorithmRecord;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\EditAvgResponsibleProcessingRecord;
+use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
@@ -94,4 +98,23 @@ it('does not report the required fields of a repeater without items', function (
                     TextInput::make('name')->required(),
                 ]),
         ]));
+});
+
+it('counts a required yes or no question answered with no as filled', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $algorithmRecord = AlgorithmRecord::factory()
+        ->recycle($organisation)
+        ->create(['risk_high_risk_ai_system' => false]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAlgorithmRecord::class, [
+            'record' => $algorithmRecord->getRouteKey(),
+        ])
+        ->assertFormFieldExists('risk_high_risk_ai_system', static function (Field $field): bool {
+            $step = ProcessingRecordStep::make('step')
+                ->schema([Radio::make('risk_high_risk_ai_system')->boolean()->required()])
+                ->container($field->getContainer());
+
+            return $step->hasRequiredFieldsFilled() && $step->hasAnyFieldFilled();
+        });
 });

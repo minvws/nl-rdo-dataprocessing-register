@@ -15,9 +15,18 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
+use function __;
+
 class ProcessingRecordEditRecord extends EditRecord
 {
     use HasProcessingRecordLayout;
+
+    public function getBreadcrumbs(): array
+    {
+        return [
+            $this->getResourceUrl('view') => __('general.back_to_view'),
+        ];
+    }
 
     /**
      * @return array<Action | ActionGroup>

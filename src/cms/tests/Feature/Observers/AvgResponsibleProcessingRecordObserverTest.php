@@ -18,12 +18,15 @@ it('resets processor data on save', function (): void {
             'has_processors' => true,
         ]);
 
+    $linked = $avgResponsibleProcessingRecord->processors()->firstOrFail();
+
     $avgResponsibleProcessingRecord->has_processors = false;
     $avgResponsibleProcessingRecord->save();
     $avgResponsibleProcessingRecord->refresh();
 
     expect($avgResponsibleProcessingRecord->processors)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets decision making data on save', function (): void {
@@ -49,12 +52,15 @@ it('resets systems data on save', function (): void {
             'has_systems' => true,
         ]);
 
+    $linked = $avgResponsibleProcessingRecord->systems()->firstOrFail();
+
     $avgResponsibleProcessingRecord->has_systems = false;
     $avgResponsibleProcessingRecord->save();
     $avgResponsibleProcessingRecord->refresh();
 
     expect($avgResponsibleProcessingRecord->systems)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets security data on save', function (): void {

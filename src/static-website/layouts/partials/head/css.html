@@ -1,18 +1,11 @@
-{{ $var := dict
-  "BaseURL" site.BaseURL
-}}
-{{ $options := dict
-  "targetPath" "main.css"
-  "transpiler" "dartsass"
-  "vars" $var
-}}
-{{/*  {{ $opts := dict "transpiler" "dartsass" "targetPath" "main.css" }}  */}}
-{{- with resources.Get "main.scss" | toCSS $options }}
-  {{- if eq hugo.Environment "development" }}
-    <link rel="stylesheet" href="{{ .RelPermalink }}">
-  {{- else }}
-    {{- with . | minify | fingerprint }}
-      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
-    {{- end }}
+{{- $css := resources.Get "build/main.css" }}
+{{- if not $css }}
+  {{- errorf "assets/build/main.css is missing, run `npm run build` in src/static-website first" }}
+{{- else }}
+  {{- with $css | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{- end }}
+  {{- range resources.Match "build/*" }}
+    {{- .Publish }}
   {{- end }}
 {{- end }}

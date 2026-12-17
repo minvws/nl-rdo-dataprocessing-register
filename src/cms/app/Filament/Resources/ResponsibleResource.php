@@ -27,12 +27,18 @@ use function __;
 class ResponsibleResource extends Resource
 {
     protected static ?string $model = Responsible::class;
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
     protected static ?int $navigationSort = 1;
 
     public static function getNavigationGroup(): ?string
     {
         return __(NavigationGroup::MANAGEMENT->value);
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('responsible.navigation_label');
     }
 
     public static function form(Schema $schema): Schema

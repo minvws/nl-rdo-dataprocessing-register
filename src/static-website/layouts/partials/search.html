@@ -1,0 +1,25 @@
+{{ partial "debug/mark-start" "layouts/partials/search"  }}
+
+<link href="{{ "pagefind/pagefind-component-ui.css" | relURL }}" rel="stylesheet">
+<script src="{{ "pagefind/pagefind-component-ui.js" | relURL }}" type="module"></script>
+
+<section class="search">
+  <div class="content-wrapper">
+    <pagefind-config base-url="{{ site.Home.RelPermalink }}" bundle-path="{{ "pagefind/" | relURL }}"></pagefind-config>
+
+    <pagefind-input></pagefind-input>
+    <pagefind-summary></pagefind-summary>
+
+    <div class="search__layout">
+      <pagefind-filter-pane></pagefind-filter-pane>
+      <pagefind-results hide-sub-results>
+        {{/* Pagefind's template syntax clashes with Hugo's, so it lives in assets */}}
+        <script type="text/pagefind-template">
+          {{ (resources.Get "pagefind/result.html").Content | safeHTML }}
+        </script>
+      </pagefind-results>
+    </div>
+  </div>
+</section>
+
+{{ partial "debug/mark-end" }}

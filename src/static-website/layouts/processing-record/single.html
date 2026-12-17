@@ -1,14 +1,21 @@
 {{ define "main" }}
-{{ partial "debug/mark-start" "layouts/processing-record/single"  }}
+  {{ partial "debug/mark-start"
+    "layouts/processing-record/single"
+  }}
+
+  {{ with .Params.organisation }}
+    <span hidden data-pagefind-meta="organisatie">{{ .name }}</span>
+    <span hidden data-pagefind-filter="organisatie">{{ .name }}</span>
+  {{ end }}
+
+  {{ with .Params.record.reference }}
+    <span hidden data-pagefind-meta="verwerkingsnummer">{{ . }}</span>
+  {{ end }}
 
 
-<section>
-  <div>
+  <section data-pagefind-body>
+    <div class="content-wrapper">{{ .Content }}</div>
+  </section>
 
-    {{ .Content }}
-
-  </div>
-</section>
-
-{{ partial "debug/mark-end" }}
+  {{ partial "debug/mark-end" }}
 {{ end }}

@@ -39,7 +39,6 @@ class AvgResponsibleProcessingRecordResourceForm
             ) => AvgResponsibleProcessingRecordResourceFormSchemas::getProcessingName(),
             __('avg_responsible_processing_record.step_responsible') => AvgResponsibleProcessingRecordResourceFormSchemas::getResponsible(),
             __('avg_responsible_processing_record.step_processor') => AvgResponsibleProcessingRecordResourceFormSchemas::getProcessor(),
-            __('avg_responsible_processing_record.step_receiver') => AvgResponsibleProcessingRecordResourceFormSchemas::getReceiver(),
             __(
                 'avg_responsible_processing_record.step_processing_goal',
             ) => AvgResponsibleProcessingRecordResourceFormSchemas::getProcessingGoal(),
@@ -51,6 +50,7 @@ class AvgResponsibleProcessingRecordResourceForm
             ) => AvgResponsibleProcessingRecordResourceFormSchemas::getDecisionMaking(),
             __('avg_responsible_processing_record.step_system') => AvgResponsibleProcessingRecordResourceFormSchemas::getSystem(),
             __('avg_responsible_processing_record.step_security') => AvgResponsibleProcessingRecordResourceFormSchemas::getSecurity(),
+            __('avg_responsible_processing_record.step_receiver') => AvgResponsibleProcessingRecordResourceFormSchemas::getReceiver(),
             __('avg_responsible_processing_record.step_passthrough') => AvgResponsibleProcessingRecordResourceFormSchemas::getPassthrough(),
             __('avg_responsible_processing_record.step_geb_dpia') => AvgResponsibleProcessingRecordResourceFormSchemas::getGebDpia(),
             __(

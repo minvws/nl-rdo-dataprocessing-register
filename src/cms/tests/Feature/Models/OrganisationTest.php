@@ -15,8 +15,10 @@ use App\Models\Avg\AvgResponsibleProcessingRecordService;
 use App\Models\ContactPerson;
 use App\Models\ContactPersonPosition;
 use App\Models\DataBreachRecord;
+use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentType;
+use App\Models\Domain;
 use App\Models\Organisation;
 use App\Models\Processor;
 use App\Models\Receiver;
@@ -185,6 +187,30 @@ it('has contact person positions', function (): void {
         ->for($organisation)
         ->create();
     expect($organisation->contactPersonPositions()->count())
+        ->toBe(1);
+});
+
+it('has departments', function (): void {
+    $organisation = Organisation::factory()->create();
+    expect($organisation->departments()->count())
+        ->toBe(0);
+
+    Department::factory()
+        ->for($organisation)
+        ->create();
+    expect($organisation->departments()->count())
+        ->toBe(1);
+});
+
+it('has domains', function (): void {
+    $organisation = Organisation::factory()->create();
+    expect($organisation->domains()->count())
+        ->toBe(0);
+
+    Domain::factory()
+        ->for($organisation)
+        ->create();
+    expect($organisation->domains()->count())
         ->toBe(1);
 });
 

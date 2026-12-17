@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\Authorization\Role;
+use App\Facades\AuditLog;
 use App\Mail\User\UserCreatedMailable;
 use App\Models\Organisation;
 use App\Models\User;
+use App\Services\AuditLog\User\UserRoleChangedEvent;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 it('cannot access a tenant when the model passed is not an Organisation', function (): void {
@@ -150,4 +153,81 @@ it('will return the correct values for the audit-logger', function (): void {
         ->toBe([$role->value])
         ->and($user->getEmail())
         ->toBe($user->email);
+});
+
+it('logs only the organisation roles that were granted or revoked', function (): void {
+    $user = User::factory()->create();
+    $organisation = Organisation::factory()->create();
+    $user->assignOrganisationRole(Role::COUNSELOR, $organisation);
+    $user->assignOrganisationRole(Role::INPUT_PROCESSOR, $organisation);
+
+    $events = [];
+    AuditLog::shouldReceive('register')
+        ->andReturnUsing(static function (UserRoleChangedEvent $event) use (&$events): void {
+            $events[] = [$event->role, $event->organisation?->id->toString(), $event->granted];
+        });
+
+    $user->syncOrganisationRoles($organisation, Role::organisationRoles(), [Role::COUNSELOR, Role::PRIVACY_OFFICER]);
+
+    expect($events)
+        ->toEqualCanonicalizing([
+            [Role::INPUT_PROCESSOR, $organisation->id->toString(), false],
+            [Role::PRIVACY_OFFICER, $organisation->id->toString(), true],
+        ]);
+});
+
+it('logs only the global roles that were granted or revoked', function (): void {
+    $user = User::factory()->create();
+    $user->assignGlobalRole(Role::FUNCTIONAL_MANAGER);
+
+    $events = [];
+    AuditLog::shouldReceive('register')
+        ->andReturnUsing(static function (UserRoleChangedEvent $event) use (&$events): void {
+            $events[] = [$event->role, $event->organisation, $event->granted];
+        });
+
+    $user->syncGlobalRoles([Role::FUNCTIONAL_MANAGER]);
+    $user->syncGlobalRoles([]);
+    $user->syncGlobalRoles([Role::FUNCTIONAL_MANAGER]);
+
+    expect($events)
+        ->toBe([
+            [Role::FUNCTIONAL_MANAGER, null, false],
+            [Role::FUNCTIONAL_MANAGER, null, true],
+        ]);
+});
+
+it('logs the authenticated user as the actor of a role change', function (): void {
+    $actor = User::factory()->create();
+    $user = User::factory()->create();
+    $organisation = Organisation::factory()->create();
+    $this->actingAs($actor);
+
+    $actors = [];
+    AuditLog::shouldReceive('register')
+        ->andReturnUsing(static function (UserRoleChangedEvent $event) use (&$actors): void {
+            $actors[] = $event->actor?->id->toString();
+        });
+
+    $user->assignOrganisationRole(Role::COUNSELOR, $organisation);
+
+    expect($actors)
+        ->toBe([$actor->id->toString()]);
+});
+
+it('does not log a role change when the transaction is rolled back', function (): void {
+    $user = User::factory()->create();
+    $organisation = Organisation::factory()->create();
+
+    AuditLog::shouldReceive('register')
+        ->never();
+
+    expect(static fn () => DB::transaction(static function () use ($user, $organisation): void {
+        $user->assignOrganisationRole(Role::COUNSELOR, $organisation);
+
+        throw new RuntimeException();
+    }))
+        ->toThrow(RuntimeException::class)
+        ->and($user->organisationRoles()->exists())
+        ->toBeFalse();
 });

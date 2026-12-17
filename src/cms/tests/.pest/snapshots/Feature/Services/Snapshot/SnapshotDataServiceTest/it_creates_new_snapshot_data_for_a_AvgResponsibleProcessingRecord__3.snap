@@ -1,14 +1,19 @@
 # blanditiis
 
-Hier vindt u een beschrijving van gegevensverwerking _blanditiis_ in het kader van de Algemene Verordening Gegevensbescherming (AVG), met als doel:
+Hier vindt u een beschrijving van gegevensverwerking _blanditiis_ in het kader van de Algemene Verordening Gegevensbescherming (AVG).
 
-Quos non maiores non\.
+# Verwerkingsdoel
+- Quos non maiores non\.
+  - **Grondslag**: Toestemming betrokkene
 
 
 # Automatische besluitvorming
 Er is <u>wel</u> sprake van besluitvorming over persoonsgegevens op basis van automatisch verwerkte gegevens.
 
 <!--- #App\Models\Receiver# --->
+
+# Beveiliging
+Onze informatiebeveiliging voldoet minimaal aan de voorschriften en standaarden van de Rijksoverheid.
 
 # Doorgifte buiten EER
 Er is <u>wel</u> sprake van doorgifte van persoonsgegevens aan één of meer landen buiten de Europese Economische Ruimte (EER) of aan een internationale organisatie.

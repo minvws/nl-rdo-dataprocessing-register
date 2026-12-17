@@ -122,6 +122,23 @@ it('saves organisation roles', function (bool $isInputProcessor, bool $isPrivacy
     [false, false, false],
 ]);
 
+it('revokes the roles of an organisation that is removed from the form', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = UserTestHelper::createForOrganisation($organisation);
+    $user->assignOrganisationRole(Role::COUNSELOR, $organisation);
+
+    $this->asFilamentUser()
+        ->createLivewireTestable(EditUser::class, ['record' => $user->id])
+        ->fillForm([
+            'organisation_user_roles' => [],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($user->organisationRoles()->exists())
+        ->toBeFalse();
+});
+
 it('only saves the mandate-holder-manager role when privacy officer is also selected', function (bool $isPrivacyOfficer): void {
     $organisation = OrganisationTestHelper::create();
     $user = UserTestHelper::createForOrganisation($organisation);

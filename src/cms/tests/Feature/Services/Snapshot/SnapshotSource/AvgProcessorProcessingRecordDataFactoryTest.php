@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Models\Avg\AvgProcessorProcessingRecord;
 use App\Models\Avg\AvgProcessorProcessingRecordService;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
 use App\Services\Snapshot\SnapshotSource\AvgProcessorProcessingRecordDataFactory;
@@ -20,6 +23,7 @@ it('can generate private markdown', function (): void {
             'outside_eu' => false,
             'import_id' => null,
             'data_collection_source' => CoreEntityDataCollectionSource::SECONDARY,
+            'responsible_ministries' => [Ministry::VWS, Ministry::JENV],
             'review_at' => '2001-07-21',
             'logic' => 'Et dicta illo suscipit sint sunt accusamus.',
             'importance_consequences' => 'Et dicta illo suscipit sint sunt accusamus.',
@@ -32,6 +36,8 @@ it('can generate private markdown', function (): void {
                 'name' => 'In modi dolore aspernatur nobis ullam magni minus ipsum.',
                 'enabled' => true,
             ]),
+            'domain_id' => Domain::factory()->state(['name' => 'Zorg']),
+            'department_id' => Department::factory()->state(['name' => 'Centrum Infectieziektebestrijding']),
         ]);
     $snapshot = Snapshot::factory()
         ->for($avgProcessorProcessingRecord, 'snapshotSource')

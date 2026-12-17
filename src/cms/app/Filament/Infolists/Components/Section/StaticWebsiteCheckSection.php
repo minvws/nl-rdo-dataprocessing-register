@@ -36,14 +36,7 @@ class StaticWebsiteCheckSection extends Section
         $schema[] = TextEntry::make('id')
             ->label(__('static_website.public_from_section.public_state'))
             ->badge()
-            ->color(static function () use ($record): string {
-                return $record->isPublished() ? 'success' : 'danger';
-            })
-            ->formatStateUsing(static function () use ($record): string {
-                return $record->isPublished()
-                    ? __('static_website.public_from_section.public_state_public')
-                    : __('static_website.public_from_section.public_state_not_public');
-            });
+            ->state($record->getPublicationState());
 
         $snapshotIds = $record->snapshots()
             ->pluck('id')

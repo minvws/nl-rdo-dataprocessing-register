@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Contracts;
 
 use App\Collections\StaticWebsiteSnapshotEntryCollection;
+use App\Enums\PublicationState;
 use App\Models\Organisation;
 use App\Models\Snapshot;
 use App\Models\States\SnapshotState;
@@ -22,6 +23,10 @@ interface Publishable extends SnapshotSource
 
     public function isPublished(): bool;
 
+    public function getPublicationState(): PublicationState;
+
+    public function hasPublishableSnapshot(): bool;
+
     /**
      * @param Collection<int, string> $snapshotIds
      */
@@ -38,5 +43,5 @@ interface Publishable extends SnapshotSource
 
     public function observeUpdated(): void;
 
-    public function observeDeleted(): void;
+    public function observeDeletedOrRestored(): void;
 }

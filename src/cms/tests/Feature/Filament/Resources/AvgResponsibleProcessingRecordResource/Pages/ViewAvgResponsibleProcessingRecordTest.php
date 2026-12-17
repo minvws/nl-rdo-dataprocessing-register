@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Enums\Authorization\Role;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\ViewAvgResponsibleProcessingRecord;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
-use App\Models\FgRemark;
 use App\Models\Snapshot;
 use App\Models\States\Snapshot\Established;
 use App\Models\States\Snapshot\InReview;
 use App\Models\StaticWebsiteCheck;
 use App\Models\StaticWebsiteSnapshotEntry;
+use App\Models\User;
 use App\Services\DateFormatService;
 use Carbon\CarbonImmutable;
 use Tests\Helpers\ConfigTestHelper;
@@ -101,26 +102,39 @@ it('lists the versions with a link to each version', function (): void {
         ], false);
 });
 
-it('shows the fg remark as text instead of an editable field', function (?string $body): void {
+it('lets a user with only the fg role edit the fg remark', function (): void {
     $organisation = OrganisationTestHelper::create();
+    $user = User::factory()
+        ->hasAttached($organisation)
+        ->hasOrganisationRole(Role::DATA_PROTECTION_OFFICIAL, $organisation)
+        ->withValidOtpRegistration()
+        ->create();
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->recycle($organisation)
         ->create();
-    if ($body !== null) {
-        FgRemark::factory()
-            ->for($avgResponsibleProcessingRecord, 'avgResponsibleProcessingRecord')
-            ->create(['body' => $body]);
-    }
 
-    $this->asFilamentOrganisationUser($organisation)
+    $this->withFilamentSession($user, $organisation)
         ->get(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $avgResponsibleProcessingRecord]))
         ->assertSuccessful()
-        ->assertSee($body ?? __('general.fg_remarks_empty'))
-        ->assertDontSee(__('general.fg_remarks_save'));
-})->with([
-    'with a remark' => ['Opmerking van de FG'],
-    'without a remark' => [null],
-]);
+        ->assertSee(__('general.fg_remarks_save'));
+});
+
+it('shows no actions menu to a user who has no actions', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $user = User::factory()
+        ->hasAttached($organisation)
+        ->hasOrganisationRole(Role::COUNSELOR, $organisation)
+        ->withValidOtpRegistration()
+        ->create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->withFilamentSession($user, $organisation)
+        ->get(AvgResponsibleProcessingRecordResource::getUrl('view', ['record' => $avgResponsibleProcessingRecord]))
+        ->assertSuccessful()
+        ->assertDontSee(__('general.more_actions'));
+});
 
 it('can create the first snapshot', function (): void {
     $organisation = OrganisationTestHelper::create();
@@ -151,11 +165,17 @@ it('shows the link to the static-website page when the record is published', fun
         ->create([
             'public_from' => $publishedAt,
         ]);
-    Snapshot::factory()
+    $snapshot = Snapshot::factory()
         ->recycle($organisation)
         ->for($avgResponsibleProcessingRecord, 'snapshotSource')
         ->create([
             'state' => Established::class,
+        ]);
+    StaticWebsiteSnapshotEntry::factory()
+        ->create([
+            'last_static_website_check_id' => StaticWebsiteCheck::factory()->createForSnapshot($snapshot->id),
+            'snapshot_id' => $snapshot->id,
+            'end_date' => null,
         ]);
     $avgResponsibleProcessingRecord->refresh();
 
@@ -181,6 +201,24 @@ it('shows current state as not published', function (): void {
             'record' => $avgResponsibleProcessingRecord->getRouteKey(),
         ])
         ->assertSee(__('static_website.public_from_section.public_state_not_public'));
+});
+
+it('shows current state as scheduled for publication', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create(['public_from' => fake()->dateTimeBetween('+1 day', '+1 year')]);
+    Snapshot::factory()
+        ->recycle($organisation)
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->withSnapshotData(['public_markdown' => fake()->sentence()])
+        ->create(['state' => Established::class]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ViewAvgResponsibleProcessingRecord::class, [
+            'record' => $avgResponsibleProcessingRecord->getRouteKey(),
+        ])
+        ->assertSee(__('static_website.public_from_section.public_state_scheduled'));
 });
 
 it('shows the data of the publications when the record is published', function (): void {

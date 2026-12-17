@@ -3,21 +3,25 @@ version: '3.48.0'
 
   # ─────────────────────────────────────────────
   # Release automation
-  # Gebruik: task release VERSION=v1.2.3 DB_VERSION=v0.0.15
+  # Gebruik: task release VERSION=v1.2.3
+  # SQL-bestanden voor de hostingpartij worden automatisch gegenereerd uit de
+  # Laravel-migraties (db:wipe, sql-execute, sql-generate) als onderdeel van dit
+  # releaseproces; dit is geen handmatige developer-stap meer. .db_requirements
+  # wordt alleen bijgewerkt als deze release daadwerkelijk een schemawijziging bevat.
   # ─────────────────────────────────────────────
 
 tasks:
   release:
-    desc: "Grotendeels het releaseproces automatiseren. Gebruik: task release VERSION=v1.2.3 DB_VERSION=v0.0.15"
+    desc: "Grotendeels het releaseproces automatiseren. Gebruik: task release VERSION=v1.2.3"
     cmds:
       - task: release:validate
-        vars: {VERSION: "{{.VERSION}}", DB_VERSION: "{{.DB_VERSION}}"}
+        vars: {VERSION: "{{.VERSION}}"}
       - task: release:branch
         vars: {VERSION: "{{.VERSION}}"}
       - task: release:sql
-        vars: {VERSION: "{{.VERSION}}", DB_VERSION: "{{.DB_VERSION}}"}
+        vars: {VERSION: "{{.VERSION}}"}
       - task: release:changelog
-        vars: {VERSION: "{{.VERSION}}", DB_VERSION: "{{.DB_VERSION}}"}
+        vars: {VERSION: "{{.VERSION}}"}
       - task: release:commit
         vars: {VERSION: "{{.VERSION}}"}
       - task: release:test:clean
@@ -30,11 +34,7 @@ tasks:
     cmds:
       - |
         if [ -z "{{.VERSION}}" ]; then
-          echo "ERROR: VERSION argument is vereist. Gebruik: task release VERSION=v1.2.3 DB_VERSION=v0.0.15"
-          exit 1
-        fi
-        if [ -z "{{.DB_VERSION}}" ]; then
-          echo "ERROR: DB_VERSION argument is vereist. Gebruik: task release VERSION=v1.2.3 DB_VERSION=v0.0.15"
+          echo "ERROR: VERSION argument is vereist. Gebruik: task release VERSION=v1.2.3"
           exit 1
         fi
         BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -46,7 +46,7 @@ tasks:
           echo "ERROR: Working tree is niet schoon. Commit of stash alle wijzigingen eerst."
           exit 1
         fi
-        echo "Validatie geslaagd: VERSION={{.VERSION}}, DB_VERSION={{.DB_VERSION}}"
+        echo "Validatie geslaagd: VERSION={{.VERSION}}"
 
   release:branch:
     desc: Maak release branch aan vanuit develop
@@ -63,48 +63,36 @@ tasks:
         fi
 
   release:sql:
-    desc: Verplaats SQL-bestanden van develop naar versie-map en update .db_requirements
+    desc: Genereer SQL-bestanden uit de Laravel-migraties en werk .db_requirements bij indien nodig
     cmds:
+      - task: docker:up
       - |
+        set -e
         ROOT=$(git rev-parse --show-toplevel)
-        DEVELOP_DIR="database/sql/develop"
-        TARGET_DIR="database/sql/{{.DB_VERSION}}"
 
-        DEVELOP_FILES=$(find "$DEVELOP_DIR" -maxdepth 1 -name "*.sql" -type f | sort)
-        if [ -z "$DEVELOP_FILES" ]; then
-          echo "Geen SQL-bestanden in develop/ gevonden, stap overgeslagen."
-          exit 0
+        echo "LET OP: dit wist en herbouwt de lokale Sail-database (db:wipe)."
+        echo "Database wordt gereset en opnieuw opgebouwd vanuit de bestaande SQL-bestanden..."
+        vendor/bin/sail artisan db:wipe
+        vendor/bin/sail artisan sql-execute
+        vendor/bin/sail artisan sql-generate {{.VERSION}}
+
+        # sql-generate zou alleen database/sql/{{.VERSION}}/ en .db_requirements mogen
+        # aanmaken/wijzigen; eerder (805bc743) overschreef het ook bestaande SQL-bestanden
+        # van oudere versies, wat anders ongezien meegaat in de git add -A van release:commit.
+        UNEXPECTED=$(git -C "$ROOT" status --porcelain=v1 --untracked-files=all \
+          | cut -c4- \
+          | grep -v -E "^(\.db_requirements|database/sql/{{.VERSION}}/)" || true)
+        if [ -n "$UNEXPECTED" ]; then
+          echo "ERROR: sql-generate heeft onverwachte bestanden gewijzigd (buiten database/sql/{{.VERSION}}/ en .db_requirements):"
+          echo "$UNEXPECTED"
+          exit 1
         fi
 
-        mkdir -p "$TARGET_DIR"
-
-        # Bepaal hoogste bestaande volgnummer in doelmap
-        EXISTING_MAX=0
-        for f in "$TARGET_DIR"/[0-9]*.sql; do
-          [ -f "$f" ] || continue
-          NUM=$(basename "$f" | grep -oE '^[0-9]+' | sed 's/^0*//')
-          NUM=${NUM:-0}
-          if [ "$NUM" -gt "$EXISTING_MAX" ]; then
-            EXISTING_MAX=$NUM
-          fi
-        done
-
-        # Verplaats develop-bestanden met oplopende nummering
-        NEXT=$((EXISTING_MAX + 1))
-        for f in $DEVELOP_FILES; do
-          BASENAME=$(basename "$f")
-          SUFFIX=$(echo "$BASENAME" | sed 's/^[0-9]*-//')
-          NEW_NUM=$(printf "%04d" $NEXT)
-          NEW_NAME="${NEW_NUM}-${SUFFIX}"
-          echo "  Verplaats: $BASENAME -> $TARGET_DIR/$NEW_NAME"
-          git mv "$f" "$TARGET_DIR/$NEW_NAME"
-          NEXT=$((NEXT + 1))
-        done
-
-        echo "{{.DB_VERSION}}" > "$ROOT/.db_requirements"
-        echo ".db_requirements bijgewerkt naar {{.DB_VERSION}}"
-
-        echo "Controleer ook of composer.json archive-sectie nieuwe directories bevat."
+        if [ "$(cat "$ROOT/.db_requirements" 2>/dev/null)" = "{{.VERSION}}" ]; then
+          echo "Database-bump nodig: .db_requirements is {{.VERSION}}"
+        else
+          echo "Geen database-bump nodig voor deze release."
+        fi
 
   release:changelog:
     desc: Voeg versie-entry toe aan HOSTING_CHANGELOG.md
@@ -112,31 +100,62 @@ tasks:
       - |
         ROOT=$(git rev-parse --show-toplevel)
         CHANGELOG="$ROOT/HOSTING_CHANGELOG.md"
+        # Bestaande kopjes in HOSTING_CHANGELOG.md hebben geen 'v'-prefix (## 1.26.0),
+        # terwijl VERSION die wel heeft (v1.2.3, zoals de git tags); strip 'm hier.
+        VERSION_NO_V=$(echo "{{.VERSION}}" | sed 's/^v//')
 
-        if grep -q "^### {{.VERSION}}" "$CHANGELOG"; then
-          echo "HOSTING_CHANGELOG.md heeft al een entry voor {{.VERSION}}, stap overgeslagen."
+        if grep -q "^## ${VERSION_NO_V}\$" "$CHANGELOG"; then
+          echo "HOSTING_CHANGELOG.md heeft al een entry voor ${VERSION_NO_V}, stap overgeslagen."
           exit 0
         fi
 
-        # Bepaal of er SQL-bestanden zijn voor de nieuwe DB-versie
-        SQL_COUNT=$(find "database/sql/{{.DB_VERSION}}" -name "*.sql" -type f 2>/dev/null | wc -l | tr -d ' ')
-        if [ "$SQL_COUNT" -gt 0 ]; then
-          ENTRY="### {{.VERSION}}\n\n- Verwerk migraties in \`database/sql\` {{.DB_VERSION}}"
-        else
-          ENTRY="### {{.VERSION}}\n\n- Geen bijzonderheden"
+        # Een database-bump heeft alleen plaatsgevonden als .db_requirements nu deze VERSION is
+        SQL_LINE=""
+        if [ "$(cat "$ROOT/.db_requirements" 2>/dev/null)" = "{{.VERSION}}" ]; then
+          SQL_COUNT=$(find "database/sql/{{.VERSION}}" -name "*.sql" -type f 2>/dev/null | wc -l | tr -d ' ')
+          if [ "$SQL_COUNT" -gt 0 ]; then
+            SQL_LINE="- Verwerk migraties in \`database/sql\` {{.VERSION}}"
+          fi
         fi
 
-        # Voeg entry in vóór ### DEVELOP
-        awk -v entry="$ENTRY" '
-          /^### DEVELOP/ && !inserted {
-            printf "%s\n\n", entry
-            inserted=1
+        # Voeg de entry direct na ## DEVELOP in, en neem de regels die daar al onder
+        # staan (door developers toegevoegd tijdens de ontwikkeling) over in de nieuwe
+        # entry; ## DEVELOP zelf blijft leeg achter voor de volgende ronde.
+        if ! awk -v heading="## ${VERSION_NO_V}" -v sql_line="$SQL_LINE" '
+          /^## DEVELOP/ {
+            print
+            mode = 1
+            next
+          }
+          mode == 1 && /^## / {
+            gsub(/^\n+/, "", buf)
+            gsub(/\n+$/, "", buf)
+            print ""
+            print heading
+            print ""
+            if (sql_line != "") print sql_line
+            if (buf != "") print buf
+            if (sql_line == "" && buf == "") print "- Geen bijzonderheden"
+            print ""
+            print
+            mode = 2
+            next
+          }
+          mode == 1 {
+            buf = buf $0 "\n"
+            next
           }
           { print }
-        ' "$CHANGELOG" > "$CHANGELOG.tmp"
+          END { exit (mode == 2 ? 0 : 1) }
+        ' "$CHANGELOG" > "$CHANGELOG.tmp"; then
+          echo "ERROR: '## DEVELOP' gevolgd door een volgende '## '-kop niet gevonden in HOSTING_CHANGELOG.md, entry niet toegevoegd."
+          rm -f "$CHANGELOG.tmp"
+          exit 1
+        fi
+
         mv "$CHANGELOG.tmp" "$CHANGELOG"
 
-        echo "Entry voor {{.VERSION}} toegevoegd aan HOSTING_CHANGELOG.md."
+        echo "Entry voor ${VERSION_NO_V} toegevoegd aan HOSTING_CHANGELOG.md."
         echo "Controleer en vul de entry indien nodig aan."
 
   release:commit:
@@ -258,13 +277,21 @@ tasks:
           --project-directory "$APP_DIR" \
           --project-name "$PROJECT_NAME" \
           exec -T web npm run build
+        docker compose \
+          --project-directory "$APP_DIR" \
+          --project-name "$PROJECT_NAME" \
+          exec -T web npm --prefix static-website ci
+        docker compose \
+          --project-directory "$APP_DIR" \
+          --project-name "$PROJECT_NAME" \
+          exec -T web npm --prefix static-website run build
 
         echo ""
         echo "Test 1 geslaagd: schone installatie werkt correct."
         echo "Admin login: admin@minvws.nl / admin (OTP: elk 6-cijferig getal)"
 
   release:test:migrate:
-    desc: Test incrementele migratie vanuit vorige versie in geïsoleerde containers
+    desc: Test de gegenereerde SQL van deze release op een gevulde database (upgrade vanuit vorige versie)
     cmds:
       - |
         set -e
@@ -297,7 +324,7 @@ tasks:
         trap cleanup EXIT
 
         echo ""
-        echo "=== Test 2: Incrementele migratie ($PREV_TAG -> {{.VERSION}}) ==="
+        echo "=== Test 2: Upgrade met gegenereerde SQL ($PREV_TAG -> {{.VERSION}}) ==="
         echo "    Worktree: $WORKTREE"
         echo "    Project:  $PROJECT_NAME"
         echo "    Database: $DB_NAME"
@@ -360,15 +387,27 @@ tasks:
           --project-name "$PROJECT_NAME" \
           exec -T web php artisan key:generate
 
-        # Verwijder develop/ scripts: productie heeft nooit WIP-migraties,
-        # zodat de versioned migraties van de release puur worden getest.
-        rm -rf "$APP_DIR/database/sql/develop"
-
-        echo "--- migrate:fresh --seed op $PREV_TAG ---"
+        # Bouw de database op zoals de hostingpartij dat doet: met de bestaande
+        # SQL-bestanden (niet met Laravel's eigen migrator), en gevuld met echte data.
+        echo "--- sql-execute (bestaande SQL t/m $PREV_TAG) ---"
         docker compose \
           --project-directory "$APP_DIR" \
           --project-name "$PROJECT_NAME" \
-          exec -T web php artisan migrate:fresh --seed
+          exec -T web php artisan db:wipe
+        docker compose \
+          --project-directory "$APP_DIR" \
+          --project-name "$PROJECT_NAME" \
+          exec -T web php artisan sql-execute
+
+        echo "--- user:create-admin & core-entity-seeder ($PREV_TAG) ---"
+        docker compose \
+          --project-directory "$APP_DIR" \
+          --project-name "$PROJECT_NAME" \
+          exec -T web php artisan user:create-admin
+        docker compose \
+          --project-directory "$APP_DIR" \
+          --project-name "$PROJECT_NAME" \
+          exec -T web php artisan app:core-entity-seeder
 
         # Schakel worktree naar nieuwe release branch
         echo "--- Overschakelen naar release/{{.VERSION}} ---"
@@ -384,12 +423,12 @@ tasks:
           composer:latest \
           composer install --ignore-platform-reqs
 
-        # Incrementele migratie
-        echo "--- php artisan migrate (incrementeel) ---"
+        # Pas alleen de SQL van deze release toe op de gevulde database
+        echo "--- sql-execute {{.VERSION}} (upgrade op gevulde database) ---"
         docker compose \
           --project-directory "$APP_DIR" \
           --project-name "$PROJECT_NAME" \
-          exec -T web php artisan migrate
+          exec -T web php artisan sql-execute {{.VERSION}}
 
         echo ""
-        echo "Test 2 geslaagd: incrementele migratie werkt correct."
+        echo "Test 2 geslaagd: de gegenereerde SQL van deze release werkt correct op een gevulde database."

@@ -43,6 +43,10 @@ class WpgProcessingRecordResourceInfolistSchemas
                 ->label(__('general.data_collection_source')),
             TextEntry::make('wpgProcessingRecordService.name')
                 ->label(__('wpg_processing_record_service.model_singular')),
+            TextEntry::make('domain.name')
+                ->label(__('domain.model_singular')),
+            TextEntry::make('department.name')
+                ->label(__('department.model_singular')),
             SelectMultipleEntry::make('tags.name')
                 ->label(__('tag.model_plural')),
             DateEntry::make('review_at')
@@ -59,6 +63,8 @@ class WpgProcessingRecordResourceInfolistSchemas
     public static function getResponsible(): array
     {
         return [
+            SelectMultipleEntry::make('responsible_ministries')
+                ->label(__('processing_record.responsible_ministries')),
             SelectMultipleEntry::make('responsibles.name')
                 ->label(__('responsible.model_plural')),
         ];

@@ -1,14 +1,81 @@
-// add theme styles
-@use "theme";
+@use "sass:map";
+@use "@minvws/manon-themes/rijkshuisstijl-2008";
+@use "@minvws/manon/components/bundles/all";
+@use "@minvws/manon/utility/fifty-fifty";
+@use "@minvws/manon/variables" as manon;
+@use "@minvws/manon-themes/rijkshuisstijl-2008/core/spacing";
+@use "@minvws/manon-themes/rijkshuisstijl-2008/core/typography/body-text";
+@use "@minvws/manon-themes/rijkshuisstijl-2008/core/typography/heading";
+@use "@minvws/manon-themes/rijkshuisstijl-2008/icons";
+@use "css/search";
 
-// custom
-@use "css/utils";
-@use "css/hero";
-@use "css/organisation";
-@use "css/processing-record-list";
-@use "css/hugo-pagination";
-@use "css/open.minvws.nl";
+.breadcrumb-bar {
+    align-items: center;
+    padding: 0;
+    min-height: manon.$header-navigation-min-height;
 
-main > section:not(:last-child) {
+    > .content-wrapper {
+        align-items: center;
+        max-width: manon.$header-navigation-content-wrapper-max-width;
+        margin: 0 auto;
+        padding: 0 manon.$header-navigation-content-wrapper-padding-right 0 manon.$header-navigation-content-wrapper-padding-left;
+    }
+
+    ul {
+        padding: 0;
+    }
+}
+
+main > section {
+    padding-top: 0;
     padding-bottom: 0;
+}
+
+.hero .tile {
+    h4 {
+        font-size: heading.$heading-s;
+    }
+
+    li {
+        font-size: body-text.$body-text-m;
+    }
+
+    li::before {
+        mask-image: map.get(icons.$icon-map, "outgoing", "url");
+    }
+}
+
+@media (width < 24rem) {
+    body > header nav .content-wrapper,
+    .breadcrumb-bar > .content-wrapper,
+    .hero .content-wrapper {
+        padding-left: spacing.$spacing-100;
+        padding-right: spacing.$spacing-100;
+    }
+}
+
+.tiles > div {
+    display: flex;
+    flex-direction: column;
+    gap: spacing.$spacing-050;
+    padding: spacing.$spacing-200;
+
+    > h2 {
+        margin: 0;
+    }
+}
+
+.tiles:not([class*="column-"]) {
+    display: flex;
+    flex-direction: column;
+    align-self: center;
+    gap: spacing.$spacing-100;
+}
+
+nav.pagination ul {
+    justify-content: center;
+}
+
+body > footer .column-2 {
+    row-gap: spacing.$spacing-200;
 }

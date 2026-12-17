@@ -54,6 +54,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\ColumnManagerLayout;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
@@ -111,6 +112,7 @@ class FilamentServiceProvider extends PanelProvider
         ]);
 
         $this->configureComponents();
+        $this->configureTables();
         $this->registerRenderHooks();
         $this->registerAutosaveRenderHooks();
     }
@@ -133,11 +135,40 @@ class FilamentServiceProvider extends PanelProvider
             $form->extraAttributes(['novalidate' => 'novalidate'], merge: true);
         });
 
+        SelectFilter::configureUsing(static function (SelectFilter $filter): void {
+            $filter->preload();
+        });
+
+        TernaryFilter::configureUsing(static function (TernaryFilter $filter): void {
+            $filter->placeholder(__('filament-tables::table.filters.select.placeholder'));
+        });
+
+        EditAction::configureUsing(static function (EditAction $action): void {
+            $action->extraAttributes(['data-row-target' => 'true'], merge: true);
+        });
+
+        Repeater::configureUsing(static function (Repeater $repeater): void {
+            $repeater
+                ->extraAttributes(static function (Repeater $component): array {
+                    return ['data-state-path' => $component->getStatePath()];
+                }, merge: true)
+                ->addAction(static function (Action $action): Action {
+                    return $action->after(static function (Component $livewire, Repeater $component): void {
+                        $livewire->dispatch('repeater-item-added', statePath: $component->getStatePath());
+                    });
+                });
+        });
+    }
+
+    private function configureTables(): void
+    {
         Table::configureUsing(static function (Table $table): void {
             $table
                 ->filtersLayout(FiltersLayout::AboveContent)
                 ->deferFilters(false)
                 ->columnManagerLayout(ColumnManagerLayout::Modal)
+                ->columnManagerColumns(2)
+                ->columnManagerWidth(Width::TwoExtraLarge)
                 ->filtersFormSchema(static function (array $filters): array {
                     Assert::allIsInstanceOf($filters, Group::class);
 
@@ -192,26 +223,6 @@ class FilamentServiceProvider extends PanelProvider
                             $livewire->removeTableFilters();
                         }),
                 ]);
-        });
-
-        SelectFilter::configureUsing(static function (SelectFilter $filter): void {
-            $filter->preload();
-        });
-
-        EditAction::configureUsing(static function (EditAction $action): void {
-            $action->extraAttributes(['data-row-target' => 'true'], merge: true);
-        });
-
-        Repeater::configureUsing(static function (Repeater $repeater): void {
-            $repeater
-                ->extraAttributes(static function (Repeater $component): array {
-                    return ['data-state-path' => $component->getStatePath()];
-                }, merge: true)
-                ->addAction(static function (Action $action): Action {
-                    return $action->after(static function (Component $livewire, Repeater $component): void {
-                        $livewire->dispatch('repeater-item-added', statePath: $component->getStatePath());
-                    });
-                });
         });
     }
 

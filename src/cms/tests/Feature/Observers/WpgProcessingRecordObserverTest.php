@@ -17,12 +17,15 @@ it('resets processor data on save', function (): void {
             'has_processors' => true,
         ]);
 
+    $linked = $wpgProcessingRecord->processors()->firstOrFail();
+
     $wpgProcessingRecord->has_processors = false;
     $wpgProcessingRecord->save();
     $wpgProcessingRecord->refresh();
 
     expect($wpgProcessingRecord->processors)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets receiver data on save', function (): void {
@@ -64,12 +67,15 @@ it('resets systems data on save', function (): void {
             'has_systems' => true,
         ]);
 
+    $linked = $wpgProcessingRecord->systems()->firstOrFail();
+
     $wpgProcessingRecord->has_systems = false;
     $wpgProcessingRecord->save();
     $wpgProcessingRecord->refresh();
 
     expect($wpgProcessingRecord->systems)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets security data on save', function (): void {

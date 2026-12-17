@@ -15,6 +15,11 @@ class PublishableObserver
 
     public function deleted(Publishable $publishable): void
     {
-        $publishable->observeDeleted();
+        $publishable->observeDeletedOrRestored();
+    }
+
+    public function restored(Publishable $publishable): void
+    {
+        $publishable->observeDeletedOrRestored();
     }
 }

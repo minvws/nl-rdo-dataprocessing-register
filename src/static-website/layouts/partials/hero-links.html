@@ -1,7 +1,7 @@
-<div class="one-third-two-thirds">
-  {{ $general := site.Data.general }}
+<div class="content-wrapper">
+  {{ $general := hugo.Data.general }}
   <div class="tile">
-    <h4 class="hero__title">{{ $general.title }}</h4>
+    <h4>{{ $general.title }}</h4>
     <nav>
       <ul>
         {{ range $general.links }}

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\PublicationState;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
@@ -91,4 +92,63 @@ it('is published when static-website-check exists and a established snapshot exi
 
     expect($avgResponsibleProcessingRecord->isPublished())
         ->toBeTrue();
+});
+
+it('is scheduled for publication when an established snapshot is not published yet', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->create(['public_from' => fake()->dateTimeBetween('+1 day', '+1 year')]);
+    Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->withSnapshotData(['public_markdown' => fake()->sentence()])
+        ->create(['state' => Established::$name]);
+
+    expect($avgResponsibleProcessingRecord->getPublicationState())
+        ->toBe(PublicationState::SCHEDULED);
+});
+
+it('is not scheduled for publication when the established snapshot has no public markdown', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->create(['public_from' => fake()->dateTimeBetween('+1 day', '+1 year')]);
+    Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->withSnapshotData(['public_markdown' => null])
+        ->create(['state' => Established::$name]);
+
+    expect($avgResponsibleProcessingRecord->getPublicationState())
+        ->toBe(PublicationState::NOT_PUBLISHED);
+});
+
+it('is not scheduled for publication when public_from is null', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->create(['public_from' => null]);
+    Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['state' => Established::$name]);
+
+    expect($avgResponsibleProcessingRecord->getPublicationState())
+        ->toBe(PublicationState::NOT_PUBLISHED);
+});
+
+it('is not scheduled for publication without an established snapshot', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->create(['public_from' => fake()->dateTimeBetween()]);
+
+    expect($avgResponsibleProcessingRecord->getPublicationState())
+        ->toBe(PublicationState::NOT_PUBLISHED);
+});
+
+it('has the published state when the established snapshot is published', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->create(['public_from' => fake()->dateTimeBetween()]);
+    $snapshot = Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create(['state' => Established::$name]);
+    StaticWebsiteSnapshotEntry::factory()
+        ->create([
+            'snapshot_id' => $snapshot->id,
+            'end_date' => null,
+        ]);
+
+    expect($avgResponsibleProcessingRecord->getPublicationState())
+        ->toBe(PublicationState::PUBLISHED);
 });

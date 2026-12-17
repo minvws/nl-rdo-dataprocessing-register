@@ -6,6 +6,7 @@ namespace Database\Factories\Wpg;
 
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\EntityNumberType;
+use App\Enums\Ministry;
 use App\Enums\ProcessingRecordPriority;
 use App\Models\ContactPerson;
 use App\Models\DataBreachRecord;
@@ -40,6 +41,7 @@ class WpgProcessingRecordFactory extends Factory
 
             'data_collection_source' => $this->faker->randomElement(CoreEntityDataCollectionSource::cases()),
             'priority' => $this->faker->optional()->randomElement(ProcessingRecordPriority::cases()),
+            'responsible_ministries' => $this->faker->optional()->randomElements(Ministry::cases(), 2),
             'name' => $this->faker->word(),
 
             'suspects' => $this->faker->boolean(),

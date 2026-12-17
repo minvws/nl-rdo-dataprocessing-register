@@ -16,4 +16,5 @@ return [
     'priority_high' => 'Hoog',
     'priority_medium' => 'Midden',
     'priority_low' => 'Laag',
+    'responsible_ministries' => 'Verantwoordelijke minister(s)',
 ];

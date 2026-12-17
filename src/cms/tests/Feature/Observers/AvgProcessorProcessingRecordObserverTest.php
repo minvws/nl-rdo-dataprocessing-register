@@ -18,12 +18,15 @@ it('resets processor data on save', function (): void {
             'has_processors' => true,
         ]);
 
+    $linked = $avgProcessorProcessingRecord->processors()->firstOrFail();
+
     $avgProcessorProcessingRecord->has_processors = false;
     $avgProcessorProcessingRecord->save();
     $avgProcessorProcessingRecord->refresh();
 
     expect($avgProcessorProcessingRecord->processors)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets processing goal data on save', function (): void {
@@ -96,12 +99,15 @@ it('resets system data on save', function (): void {
             'has_systems' => true,
         ]);
 
+    $linked = $avgProcessorProcessingRecord->systems()->firstOrFail();
+
     $avgProcessorProcessingRecord->has_systems = false;
     $avgProcessorProcessingRecord->save();
     $avgProcessorProcessingRecord->refresh();
 
     expect($avgProcessorProcessingRecord->systems)
-        ->toHaveCount(0);
+        ->toHaveCount(0)
+        ->and($linked->refresh()->trashed())->toBeFalse();
 });
 
 it('resets security data on save', function (): void {

@@ -7,7 +7,7 @@ namespace App\Services\AuditLog;
 use App\Services\AuditLog\Authentication\AuthenticationFailedEvent;
 use App\Services\AuditLog\Authentication\AuthenticationSuccessEvent;
 use App\Services\AuditLog\User\UserCreatedEvent;
-use App\Services\AuditLog\User\UserPermissionUpdatedEvent;
+use App\Services\AuditLog\User\UserRoleChangedEvent;
 use App\Services\AuditLog\User\UserTwoFactorResetEvent;
 use App\Services\AuditLog\User\UserUpdatedEvent;
 use InvalidArgumentException;
@@ -25,7 +25,7 @@ class AuditLogEventFactory
             AuthenticationFailedEvent::class => $this->fromAuthenticationFailedEvent($event),
             AuthenticationSuccessEvent::class => $this->fromAuthenticationSuccessEvent($event),
             UserCreatedEvent::class => $this->fromUserCreatedEvent($event),
-            UserPermissionUpdatedEvent::class => $this->fromUserPermissionUpdatedEvent($event),
+            UserRoleChangedEvent::class => $this->fromUserRoleChangedEvent($event),
             UserTwoFactorResetEvent::class => $this->fromUserTwoFactorResetEvent($event),
             UserUpdatedEvent::class => $this->fromUserUpdatedEvent($event),
             default => throw new InvalidArgumentException('Unknown audit event'),
@@ -66,11 +66,21 @@ class AuditLogEventFactory
         return $minvwsAuditLogEvent;
     }
 
-    private function fromUserPermissionUpdatedEvent(UserPermissionUpdatedEvent $event): AccountChangeLogEvent
+    private function fromUserRoleChangedEvent(UserRoleChangedEvent $event): AccountChangeLogEvent
     {
         $minvwsAuditLogEvent = new AccountChangeLogEvent();
         $minvwsAuditLogEvent->withEventCode(AccountChangeLogEvent::EVENTCODE_ROLES);
         $minvwsAuditLogEvent->withTarget($event->user);
+        $minvwsAuditLogEvent->withData([
+            'target_user_id' => $event->user->getAuditId(),
+            'role' => $event->role->value,
+            'organisation_id' => $event->organisation?->id->toString(),
+            'action' => $event->granted ? 'granted' : 'revoked',
+        ]);
+
+        if ($event->actor !== null) {
+            $minvwsAuditLogEvent->withActor($event->actor);
+        }
 
         return $minvwsAuditLogEvent;
     }

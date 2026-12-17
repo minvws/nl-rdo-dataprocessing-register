@@ -1,0 +1,72 @@
+@use "@minvws/manon/variables" as manon;
+
+// Pagefind Component UI in Rijkshuisstijl colours and type, through its CSS variables
+// (https://pagefind.app/docs/css-variables/).
+.search {
+    --pf-font: #{manon.$base-font-family};
+    --pf-text: currentColor;
+    --pf-background: #{manon.$tile-background-color};
+    --pf-border: #{manon.$tile-border-color};
+    --pf-border-focus: #{manon.$form-accent-color};
+    --pf-outline-focus: #{manon.$form-accent-color};
+    --pf-hover: #{manon.$background-color-offset-background-color};
+    --pf-mark: currentColor;
+    --pf-border-radius: #{manon.$button-border-radius};
+    --pf-input-height: 3rem;
+    --pf-input-font-size: 1.125rem;
+    --pf-summary-font-size: 1rem;
+    --pf-result-title-font-size: 1.25rem;
+    --pf-result-excerpt-font-size: 1rem;
+    --pf-results-gap: 1rem;
+
+    // The content wrapper is a flex column that shrinks its children to their content, which makes
+    // the search field narrow until there are results. Let everything in it span the column.
+    // Its gap would also add space for the summary and results while they are still empty.
+    > .content-wrapper {
+        gap: 0;
+    }
+
+    pagefind-input,
+    pagefind-summary,
+    .search__layout {
+        width: 100%;
+    }
+
+    // Hide the filter pane when there are no filters to show, or when the search field is empty and no filters are checked.
+    pagefind-filter-pane:not(:has(.pf-filter-group:not([data-pf-hidden]))),
+    &:has(.pf-input:placeholder-shown)
+        pagefind-filter-pane:not(:has(.pf-checkbox-input:checked)) {
+        display: none;
+    }
+
+    // Organisation and processing number under the result title (assets/pagefind/result.html)
+    &__result-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin: 0.25rem 0 0.5rem;
+        font-size: 0.9375rem;
+
+        span + span {
+            color: var(--pf-text-secondary, inherit);
+        }
+    }
+
+    &__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        margin-top: 1rem;
+
+        @media (min-width: 50rem) {
+            grid-template-columns: 16rem minmax(0, 1fr);
+
+            // Keep the results in their own column while the filter pane is hidden. Pagefind shows
+            // the first results before it fills the filters, and they would otherwise briefly
+            // land in the narrow filter column.
+            pagefind-results {
+                grid-column: 2;
+            }
+        }
+    }
+}

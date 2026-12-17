@@ -5,10 +5,7 @@
         retryAt: 0,
         confirmationRequested: false,
         knownState: null,
-        justSaved: false,
-        hideTimer: null,
         pollTimer: null,
-        hideAfterMs: 5000,
         retryDelayMs: 60000,
         pollIntervalMs: @js(\App\Config\Config::integer('autosave.poll_interval_seconds') * 1000),
 
@@ -20,7 +17,6 @@
 
         destroy() {
             clearInterval(this.pollTimer)
-            clearTimeout(this.hideTimer)
         },
 
         onFormInput(event) {
@@ -80,20 +76,12 @@
                     this.retryLater()
                 } else {
                     this.knownState = state
-                    this.confirmSaved()
                 }
             } catch (error) {
                 this.retryLater()
             } finally {
                 this.saving = false
             }
-        },
-
-        confirmSaved() {
-            this.justSaved = true
-
-            clearTimeout(this.hideTimer)
-            this.hideTimer = setTimeout(() => { this.justSaved = false }, this.hideAfterMs)
         },
 
         retryLater() {
@@ -104,24 +92,18 @@
     x-on:change.window.capture="onFormInput($event)"
     x-on:focusout.window.capture="onFormFocusOut($event)"
     x-on:draft-overwrite-confirmed.window="tick()"
-    class="fi-draft-autosave w-full sm:absolute sm:end-0 sm:top-0 sm:w-auto"
+    class="fi-draft-autosave"
 >
-    <div aria-hidden="true" class="flex items-center justify-end text-sm text-gray-500 dark:text-gray-400">
-        <span x-cloak x-show="saving" class="flex items-center gap-x-1.5">
-            <x-filament::loading-indicator class="h-4 w-4" />
-            {{ __('draft.saving') }}
-        </span>
-
-        <span x-cloak x-show="justSaved && !saving" class="fi-draft-autosave-saved flex items-center gap-x-1.5">
+    <div class="flex items-center gap-x-1.5 text-sm text-gray-500 dark:text-gray-400">
+        <span x-cloak x-show="!saving && $wire.draftSavedMessage !== null" aria-hidden="true">
             <x-filament::icon icon="heroicon-m-check-circle" class="h-4 w-4 text-green-600 dark:text-green-400" />
-            {{ __('draft.saved') }}
         </span>
-    </div>
 
-    <p role="status" aria-live="polite" class="sr-only">
-        @if ($draftLastSavedAt !== null)
-            {{ __('draft.saved_at', ['time' => $draftLastSavedAt]) }}
-        @endif
-    </p>
+        <span x-cloak x-show="saving" aria-hidden="true">
+            <x-filament::loading-indicator class="h-4 w-4" />
+        </span>
+
+        <span role="status" aria-live="polite" class="fi-draft-autosave-saved">{{ $draftSavedMessage }}</span>
+    </div>
 </div>
 @endisland

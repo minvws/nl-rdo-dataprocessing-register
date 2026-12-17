@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
 use App\Models\Stakeholder;
@@ -21,10 +24,13 @@ it('can generate private markdown', function (): void {
             'name' => '2f341f1c-9e52-330b-a19c-f73db7c85681',
             'import_id' => null,
             'data_collection_source' => CoreEntityDataCollectionSource::SECONDARY,
+            'responsible_ministries' => [Ministry::VWS, Ministry::JENV],
             'wpg_processing_record_service_id' => WpgProcessingRecordService::factory()->state([
                 'name' => 'In modi dolore aspernatur nobis ullam magni minus ipsum.',
                 'enabled' => true,
             ]),
+            'domain_id' => Domain::factory()->state(['name' => 'Zorg']),
+            'department_id' => Department::factory()->state(['name' => 'Centrum Infectieziektebestrijding']),
             'review_at' => '2001-07-21',
             'public_from' => '2012-05-24',
             'has_processors' => true,

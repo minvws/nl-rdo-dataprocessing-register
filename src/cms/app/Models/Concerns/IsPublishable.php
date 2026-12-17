@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Concerns;
 
 use App\Collections\StaticWebsiteSnapshotEntryCollection;
+use App\Enums\PublicationState;
 use App\Events\StaticWebsite\BuildEvent;
 use App\Models\States\Snapshot\Established;
 use App\Models\StaticWebsiteSnapshotEntry;
@@ -48,6 +49,24 @@ trait IsPublishable
         return $staticWebsiteSnapshotEntry->end_date === null;
     }
 
+    final public function getPublicationState(): PublicationState
+    {
+        if ($this->isPublished()) {
+            return PublicationState::PUBLISHED;
+        }
+
+        if ($this->public_from !== null && $this->hasPublishableSnapshot()) {
+            return PublicationState::SCHEDULED;
+        }
+
+        return PublicationState::NOT_PUBLISHED;
+    }
+
+    final public function hasPublishableSnapshot(): bool
+    {
+        return $this->getLatestSnapshotWithState([Established::class])?->snapshotData?->public_markdown !== null;
+    }
+
     final public function getStaticWebsiteSnapshotEntries(Collection $snapshotIds): StaticWebsiteSnapshotEntryCollection
     {
         return StaticWebsiteSnapshotEntry::whereIn('snapshot_id', $snapshotIds)
@@ -86,17 +105,16 @@ trait IsPublishable
         $currentPublicFrom = $this->public_from;
         $currentPublicFromIsPast = $currentPublicFrom !== null && $currentPublicFrom->isPast();
 
-        if ($currentPublicFromIsPast && !$originalPublicFromIsPast) {
-            $this->dispatchBuildEvent();
+        if (!$this->isDirty('public_from')) {
             return;
         }
 
-        if (!$currentPublicFromIsPast && $originalPublicFromIsPast) {
+        if ($originalPublicFromIsPast || $currentPublicFromIsPast) {
             $this->dispatchBuildEvent();
         }
     }
 
-    final public function observeDeleted(): void
+    final public function observeDeletedOrRestored(): void
     {
         if ($this->public_from !== null && $this->public_from->isPast()) {
             $this->dispatchBuildEvent();

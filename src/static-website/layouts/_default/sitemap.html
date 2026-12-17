@@ -2,7 +2,7 @@
 {{ partial "debug/mark-start" "layouts/sitemap"  }}
 
 <section>
-  <div>
+  <div class="content-wrapper">
 
     {{ $organisations := where $.Site.Pages "Type" "organisation" }}
 
@@ -14,9 +14,7 @@
           {{- range .Pages }} {{/* Verwerkingen list page */}}
             {{- range .Pages }} {{/* Verwerkingen single page */}}
               <li>
-                <a href="{{ .RelPermalink }}" >
-                  {{.Params.data.search.title}}
-                </a>
+                <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
               </li>
             {{- end }}
           {{- end }}

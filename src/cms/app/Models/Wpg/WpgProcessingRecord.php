@@ -13,12 +13,14 @@ use App\Collections\Wpg\WpgGoalCollection;
 use App\Collections\Wpg\WpgProcessingRecordCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\ProcessingRecordPriority;
 use App\Models\Casts\UuidCast;
 use App\Models\Concerns\HasChildren;
 use App\Models\Concerns\HasContactPersons;
 use App\Models\Concerns\HasDataBreachRecords;
 use App\Models\Concerns\HasDocuments;
+use App\Models\Concerns\HasDomainAndDepartment;
 use App\Models\Concerns\HasEntityNumber;
 use App\Models\Concerns\HasFgRemark;
 use App\Models\Concerns\HasOrganisation;
@@ -43,9 +45,11 @@ use App\Models\Contracts\SnapshotSource;
 use App\Models\Contracts\TenantAware;
 use Carbon\CarbonImmutable;
 use Database\Factories\Wpg\WpgProcessingRecordFactory;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /**
  * @property string $name
@@ -93,6 +97,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $police_sexual_life
  * @property CoreEntityDataCollectionSource $data_collection_source
  * @property ProcessingRecordPriority|null $priority
+ * @property Collection<int, Ministry>|null $responsible_ministries
  * @property bool $has_systems
  * @property bool $has_pseudonymization
  *
@@ -111,6 +116,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
     use HasContactPersons;
     use HasDataBreachRecords;
     use HasDocuments;
+    use HasDomainAndDepartment;
     use HasEntityNumber;
     /** @use HasFactory<WpgProcessingRecordFactory> */
     use HasFactory;
@@ -139,6 +145,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
 
         'data_collection_source',
         'priority',
+        'responsible_ministries',
         'name',
         'service',
         'suspects',
@@ -223,6 +230,7 @@ class WpgProcessingRecord extends Model implements Cloneable, EntityNumerable, R
             'police_sexual_life' => 'bool',
             'data_collection_source' => CoreEntityDataCollectionSource::class,
             'priority' => ProcessingRecordPriority::class,
+            'responsible_ministries' => AsEnumCollection::of(Ministry::class),
             'measures_implemented' => 'bool',
             'other_measures' => 'bool',
             'has_pseudonymization' => 'bool',

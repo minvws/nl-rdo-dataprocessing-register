@@ -6,6 +6,7 @@ use App\Filament\Resources\PublicWebsiteTreeResource;
 use App\Filament\Resources\PublicWebsiteTreeResource\Pages\ListPublicWebsiteTrees;
 use App\Models\Organisation;
 use App\Models\PublicWebsiteTree;
+use Illuminate\Http\UploadedFile;
 
 it('loads the tree page', function (): void {
     $this->asFilamentUser()
@@ -44,6 +45,21 @@ it('can create a record without an organisation', function (): void {
         ->callMountedAction();
 
     $this->assertDatabaseCount(PublicWebsiteTree::class, 1);
+});
+
+it('can create a record with a poster at the hero size', function (): void {
+    $this->asFilamentUser()
+        ->createLivewireTestable(ListPublicWebsiteTrees::class)
+        ->callAction('create')
+        ->setActionData([
+            'title' => fake()->word(),
+            'slug' => fake()->slug(),
+            'poster' => [UploadedFile::fake()->image('poster.jpeg', 1920, 480)],
+        ])
+        ->callMountedAction()
+        ->assertHasNoActionErrors();
+
+    expect(PublicWebsiteTree::firstOrFail()->getFilamentPoster())->not->toBeNull();
 });
 
 it('can see a record when published', function (): void {

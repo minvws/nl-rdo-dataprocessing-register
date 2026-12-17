@@ -81,7 +81,7 @@ The application has no API of its own and calls no external API. At runtime it t
         composer install --ignore-platform-reqs
     ```
 
-    For more information see: https://laravel.com/docs/10.x/sail#installing-composer-dependencies-for-existing-projects
+    For more information see: https://laravel.com/docs/13.x/sail
 
     (The steps below assume you have an alias for `./vendor/bin/sail`)
 

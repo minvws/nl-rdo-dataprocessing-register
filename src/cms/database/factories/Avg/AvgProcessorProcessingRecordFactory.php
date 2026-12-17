@@ -6,6 +6,7 @@ namespace Database\Factories\Avg;
 
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\EntityNumberType;
+use App\Enums\Ministry;
 use App\Enums\ProcessingRecordPriority;
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgProcessorProcessingRecord;
@@ -43,6 +44,7 @@ class AvgProcessorProcessingRecordFactory extends Factory
 
             'data_collection_source' => $this->faker->randomElement(CoreEntityDataCollectionSource::cases()),
             'priority' => $this->faker->optional()->randomElement(ProcessingRecordPriority::cases()),
+            'responsible_ministries' => $this->faker->optional()->randomElements(Ministry::cases(), 2),
             'name' => $this->faker->name(),
 
             'has_processors' => $this->faker->boolean(),

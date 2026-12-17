@@ -6,6 +6,7 @@ namespace Models\Wpg;
 
 use App\Models\Wpg\WpgGoal;
 use App\Models\Wpg\WpgProcessingRecord;
+use Illuminate\Support\Str;
 
 use function expect;
 use function fake;
@@ -31,4 +32,12 @@ it('can retrieve the display name', function (): void {
 
     expect($wpgGoal->getDisplayName())
         ->toBe($description);
+});
+
+it('stores a long description', function (): void {
+    $description = Str::random(10_000);
+
+    $wpgGoal = WpgGoal::factory()->create(['description' => $description]);
+
+    expect($wpgGoal->refresh()->description)->toBe($description);
 });

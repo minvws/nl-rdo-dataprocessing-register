@@ -4,21 +4,21 @@
 
 # {!! Str::toSingleLineEscapedString($record->name) !!}
 
-@if($record->avgGoals->count() === 1)
-Hier vindt u een beschrijving van gegevensverwerking _{!! trim(Str::toSingleLineEscapedString($record->name)) !!}_ in het kader van de Algemene Verordening Gegevensbescherming (AVG), met als doel:
+Hier vindt u een beschrijving van gegevensverwerking _{!! trim(Str::toSingleLineEscapedString($record->name)) !!}_ in het kader van de Algemene Verordening Gegevensbescherming (AVG).
 
-{!! Str::toSingleLineEscapedString($record->avgGoals->first()->goal) !!}
-@else
-Hier vindt u een beschrijving van gegevensverwerking _{!! trim(Str::toSingleLineEscapedString($record->name)) !!}_ in het kader van de Algemene Verordening Gegevensbescherming (AVG), met als doelen:
-
+@if($record->avgGoals->count() > 0)
+# {{ $record->avgGoals->count() === 1 ? 'Verwerkingsdoel' : 'Verwerkingsdoelen' }}
 @foreach ($record->avgGoals as $goal)
 - {!! Str::toSingleLineEscapedString($goal->goal) !!}
+@if($goal->avg_goal_legal_base !== null)
+  - **Grondslag**: {!! Str::toSingleLineEscapedString($goal->avg_goal_legal_base) !!}
+@endif
 @endforeach
 @endif
 
 @if($record->stakeholders->count() > 0)
-# Betrokkenen en gegevens
-Van wie worden welke gegevens verwerkt en wat is het doel hiervan.
+# Betrokkenen en persoonsgegevens
+Van wie worden welke persoonsgegevens verwerkt en wat is het doel hiervan.
 
 @foreach ($record->stakeholders as $stakeholder)
 @if($stakeholder->stakeholderDataItems->count() > 0)
@@ -44,6 +44,9 @@ Van wie worden welke gegevens verwerkt en wat is het doel hiervan.
 Er is <u>{{ $record->decision_making ? 'wel' : 'geen'}}</u> sprake van besluitvorming over persoonsgegevens op basis van automatisch verwerkte gegevens.
 
 <!--- #App\Models\Receiver# --->
+
+# Beveiliging
+Onze informatiebeveiliging voldoet minimaal aan de voorschriften en standaarden van de Rijksoverheid.
 
 # Doorgifte buiten EER
 Er is <u>{{ $record->outside_eu ? 'wel' : 'geen'}}</u> sprake van doorgifte van persoonsgegevens aan één of meer landen buiten de Europese Economische Ruimte (EER) of aan een internationale organisatie.

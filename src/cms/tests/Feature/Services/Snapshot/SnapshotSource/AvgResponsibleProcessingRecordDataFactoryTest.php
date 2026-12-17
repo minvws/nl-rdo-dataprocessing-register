@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\SitemapType;
+use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecordService;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
 use App\Services\Snapshot\SnapshotSource\AvgResponsibleProcessingRecordDataFactory;
@@ -14,6 +18,7 @@ it('can generate private markdown', function (): void {
     $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
         ->create([
             'data_collection_source' => CoreEntityDataCollectionSource::SECONDARY,
+            'responsible_ministries' => [Ministry::VWS, Ministry::JENV],
             'name' => 'laboriosam',
             'review_at' => '2001-07-21',
             'entity_number_id' => EntityNumber::factory()->state([
@@ -36,6 +41,8 @@ it('can generate private markdown', function (): void {
                 'name' => 'In modi dolore aspernatur nobis ullam magni minus ipsum.',
                 'enabled' => true,
             ]),
+            'domain_id' => Domain::factory()->state(['name' => 'Zorg']),
+            'department_id' => Department::factory()->state(['name' => 'Centrum Infectieziektebestrijding']),
         ]);
     $snapshot = Snapshot::factory()
         ->for($avgResponsibleProcessingRecord, 'snapshotSource')
@@ -106,4 +113,19 @@ it('can generate public markdown', function (): void {
     $avgResponsibleProcessingRecordDataFactory = new AvgResponsibleProcessingRecordDataFactory();
     expect($avgResponsibleProcessingRecordDataFactory->generatePublicMarkdown($snapshot))
         ->toMatchSnapshot();
+});
+
+it('shows each goal with its legal base in the public markdown', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()->create();
+    $avgResponsibleProcessingRecord->avgGoals()->attach(AvgGoal::factory()->create([
+        'goal' => 'Uitbetalen van subsidies',
+        'avg_goal_legal_base' => 'Wettelijke verplichting',
+    ]));
+    $snapshot = Snapshot::factory()
+        ->for($avgResponsibleProcessingRecord, 'snapshotSource')
+        ->create();
+
+    $avgResponsibleProcessingRecordDataFactory = new AvgResponsibleProcessingRecordDataFactory();
+    expect($avgResponsibleProcessingRecordDataFactory->generatePublicMarkdown($snapshot))
+        ->toContain("# Verwerkingsdoel\n- Uitbetalen van subsidies\n  - **Grondslag**: Wettelijke verplichting");
 });

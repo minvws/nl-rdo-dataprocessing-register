@@ -1,4 +1,4 @@
-<span @class(['hidden' => !$getRecord()->isPublished()])>
+<span>
     <a href="{{ $getRecord()->getLatestStaticWebsiteSnapshotEntry()?->url }}"
        target="_blank"
        title="{{ __('general.published_at') }}"

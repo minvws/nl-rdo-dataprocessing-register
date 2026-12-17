@@ -12,7 +12,6 @@ use Filament\Schemas\Components\Section;
 use Illuminate\Support\Collection;
 
 use function __;
-use function sprintf;
 
 class StaticWebsiteCheckSection extends Section
 {
@@ -36,10 +35,10 @@ class StaticWebsiteCheckSection extends Section
     {
         $schema = [];
 
-        $view = $record->isPublished() ? 'published' : 'unpublished';
         $schema[] = TextEntry::make('static_website_public_state')
             ->label(__('static_website.public_from_section.public_state'))
-            ->view(sprintf('filament.forms.components.section.static_website_check_section.%s', $view));
+            ->badge()
+            ->state($record->getPublicationState());
 
         $snapshotIds = $record->snapshots()
             ->pluck('id')

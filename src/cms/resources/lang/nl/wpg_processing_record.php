@@ -14,7 +14,7 @@ return [
     'step_receiver' => 'Ontvanger',
     'step_special_police_data' => 'Bijzondere politiegegevens',
     'step_categories_involved' => 'Categorieën betrokkenen',
-    'step_stakeholder_data' => 'Betrokkenen en gegevens',
+    'step_stakeholder_data' => 'Betrokkenen en persoonsgegevens',
     'step_decision_making' => 'Besluitvorming',
     'step_system_application' => 'Systemen / Applicaties',
     'step_security' => 'Beveiliging',

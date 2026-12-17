@@ -6,10 +6,6 @@
 @source '../../../../resources/views/**/*.blade.php';
 @source '../../../../vendor/solution-forest/filament-tree/resources/**/*.blade.php';
 
-.fi-header {
-    @apply sm:relative;
-}
-
 .fi-header-actions-ctn {
     @apply flex-wrap;
 }

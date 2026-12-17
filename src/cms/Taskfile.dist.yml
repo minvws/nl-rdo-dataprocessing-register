@@ -76,15 +76,21 @@ tasks:
 
   npm:install:
     desc: Install npm dependencies
-    cmd: vendor/bin/sail npm install
+    cmds:
+      - vendor/bin/sail npm install
+      - vendor/bin/sail npm --prefix static-website install
 
   npm:update:
     desc: Update npm dependencies
-    cmd: vendor/bin/sail npm update
+    cmds:
+      - vendor/bin/sail npm update
+      - vendor/bin/sail npm --prefix static-website update
 
   frontend:build:
     desc: Build the frontend
-    cmd: vendor/bin/sail npm run build
+    cmds:
+      - vendor/bin/sail npm run build
+      - vendor/bin/sail npm --prefix static-website run build
 
   frontend:watch:
     desc: Build and watch the frontend

@@ -51,23 +51,20 @@ class ViewSnapshot extends ViewRecord
 
     public function getBreadcrumbs(): array
     {
-        $snapshot = $this->getSnapshot();
-        $snapshoutSource = $snapshot->snapshotSource;
-
-        if ($snapshoutSource === null) {
+        $snapshotSource = $this->getSnapshot()->snapshotSource;
+        if ($snapshotSource === null) {
             return [];
         }
 
         /** @var class-string<Resource> $resource */
-        $resource = Filament::getModelResource($snapshoutSource);
-        $resourceUrl = $resource::getGlobalSearchResultUrl($snapshoutSource);
-
-        if ($resourceUrl !== null) {
-            return [
-                $resourceUrl => __('snapshot.back_to_edit'),
-            ];
+        $resource = Filament::getModelResource($snapshotSource);
+        if (!$resource::canView($snapshotSource)) {
+            return [];
         }
-        return [];
+
+        return [
+            $resource::getUrl('view', ['record' => $snapshotSource]) => __('general.back_to_view'),
+        ];
     }
 
     public function getTitle(): string

@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\Helpers\ConfigTestHelper;
 
 it('can run the artisan sql-execute command', function (): void {
     $this->mock(DatabaseManager::class)
         ->shouldReceive('unprepared')
-        ->times(180);
+        ->times(count(File::allFiles(database_path('sql'))));
 
     $this->artisan('sql-execute')
         ->assertSuccessful();

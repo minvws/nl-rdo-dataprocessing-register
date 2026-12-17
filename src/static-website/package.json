@@ -1,0 +1,15 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build"
+    },
+    "dependencies": {
+        "@minvws/manon": "19.0.1",
+        "@minvws/manon-themes": "19.0.1"
+    },
+    "devDependencies": {
+        "sass": "^1.108.2",
+        "vite": "^8.3.8"
+    }
+}

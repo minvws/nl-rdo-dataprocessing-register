@@ -2,3 +2,5 @@ public/
 resources/
 .hugo_build.lock
 .env
+assets/build/
+node_modules/

@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Collections\OrganisationCollection;
 use App\Enums\Authorization\Role;
 use App\Enums\EntityNumberType;
+use App\Enums\Ministry;
 use App\Models\EntityNumberCounter;
 use App\Models\Organisation;
 use App\Models\PublicWebsiteTree;
@@ -40,6 +41,7 @@ class TestDataSeeder extends Seeder
                 [
                     'name' => 'RIVM',
                     'slug' => 'rivm',
+                    'responsible_ministries' => [Ministry::VWS],
                     'register_entity_number_counter_id' => EntityNumberCounter::factory([
                         'prefix' => 'RIVM',
                         'type' => EntityNumberType::REGISTER,
@@ -52,6 +54,7 @@ class TestDataSeeder extends Seeder
                 [
                     'name' => 'Gezondheidsraad',
                     'slug' => 'gezr',
+                    'responsible_ministries' => [Ministry::VWS],
                     'register_entity_number_counter_id' => EntityNumberCounter::factory([
                         'prefix' => 'GEZR',
                         'type' => EntityNumberType::REGISTER,
@@ -64,6 +67,7 @@ class TestDataSeeder extends Seeder
                 [
                     'name' => 'Sociaal en Cultureel Planbureau',
                     'slug' => 'secp',
+                    'responsible_ministries' => [Ministry::VWS],
                     'register_entity_number_counter_id' => EntityNumberCounter::factory([
                         'prefix' => 'SECP',
                         'type' => EntityNumberType::REGISTER,
@@ -76,6 +80,7 @@ class TestDataSeeder extends Seeder
                 [
                     'name' => 'Rijksdienst voor Ondernemend Nederland',
                     'slug' => 'rvon',
+                    'responsible_ministries' => [Ministry::EZK],
                     'register_entity_number_counter_id' => EntityNumberCounter::factory([
                         'prefix' => 'RVON',
                         'type' => EntityNumberType::REGISTER,

@@ -22,12 +22,12 @@ class PublicWebsiteTreeListGenerator extends Generator
     {
         $contents = $this->viewFactory->make('static-website.public-website-tree-list', [
             'frontmatter' => $this->convertToFrontmatter([
-                '_build' => [
+                'build' => [
                     'render' => 'never',
                     'list' => 'never',
                 ],
                 'cascade' => [
-                    '_build' => [
+                    'build' => [
                         'render' => true,
                         'list' => true,
                     ],

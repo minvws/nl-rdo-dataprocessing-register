@@ -3,9 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'saving' => 'Concept opslaan…',
-    'saved' => 'Concept automatisch opgeslagen',
-    'saved_at' => 'Concept automatisch opgeslagen (:time)',
+    'saved_at' => 'Concept opgeslagen om :time',
+    'saved_on' => 'Concept opgeslagen op :date om :time',
     'banner_label' => 'Opgeslagen concept gevonden',
     'banner_text' => 'Er is een automatisch opgeslagen concept van :saved_at. Herstellen zet het formulier terug naar dat moment.',
     'restore' => 'Concept herstellen',

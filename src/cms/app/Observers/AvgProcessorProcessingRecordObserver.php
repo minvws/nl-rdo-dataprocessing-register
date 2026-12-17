@@ -26,7 +26,7 @@ class AvgProcessorProcessingRecordObserver
     private function resetProcessors(AvgProcessorProcessingRecord $avgProcessorProcessingRecord): void
     {
         if ($avgProcessorProcessingRecord->has_processors === false) {
-            $avgProcessorProcessingRecord->processors()->delete();
+            $avgProcessorProcessingRecord->processors()->detach();
         }
     }
 
@@ -59,7 +59,7 @@ class AvgProcessorProcessingRecordObserver
     private function resetSystem(AvgProcessorProcessingRecord $avgProcessorProcessingRecord): void
     {
         if ($avgProcessorProcessingRecord->has_systems === false) {
-            $avgProcessorProcessingRecord->systems()->delete();
+            $avgProcessorProcessingRecord->systems()->detach();
         }
     }
 

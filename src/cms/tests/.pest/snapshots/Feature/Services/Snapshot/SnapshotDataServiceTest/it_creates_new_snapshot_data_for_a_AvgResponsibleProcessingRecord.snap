@@ -5,11 +5,15 @@
 - **Naam verwerking**: blanditiis
 - **Primair / Secundair**: Secundair
 - **AVG Verantwoordelijke Dienst**: Reiciendis rerum voluptas consequatur est animi\.
+- **Domein**: -
+- **Afdeling**: -
 - **Labels**: -
 - **Periodieke review**: 05-02-2024
 - **Hoofdverwerking**: -
 
 ## Verwerkingsverantwoordelijke
+
+- **Verantwoordelijke minister(s)**: Minister van Volksgezondheid, Welzijn en Sport, Minister van Justitie en Veiligheid
 
 <!--- #App\Models\Responsible# --->
 
@@ -19,7 +23,7 @@
 
 <!--- #App\Models\Processor# --->
 
-## Ontvanger
+## Ontvangers
 
 <!--- #App\Models\Receiver# --->
 
@@ -29,7 +33,7 @@
   - **AVG Rechtsgronden**: Toestemming betrokkene
   - **Toelichting bij gekozen rechtsgrond**: -
 
-## Betrokkenen en gegevens
+## Betrokkenen, persoonsgegevens &amp; bewaartermijn
 
 - Geen
 
@@ -53,7 +57,7 @@
 - **Gebruikt u pseudonimisering**: ja
   - **Pseudonimisering**: Distinctio dolor minus unde illo itaque dolorem expedita\.
 
-## Doorgifte
+## Internationale doorgifte
 
 - **Doorgifte buiten EER**: ja
 - **Landen**: - 

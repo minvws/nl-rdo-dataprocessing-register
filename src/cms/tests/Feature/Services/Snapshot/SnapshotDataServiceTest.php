@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Models\Address;
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
@@ -28,6 +29,7 @@ it('creates new snapshot data for a AvgResponsibleProcessingRecord', function ()
         ->recycle($organisation)
         ->create([
             'data_collection_source' => CoreEntityDataCollectionSource::SECONDARY,
+            'responsible_ministries' => [Ministry::VWS, Ministry::JENV],
             'import_id' => '52333',
             'entity_number_id' => EntityNumber::factory()->state([
                 'number' => 'AVGR6018277448',
@@ -124,6 +126,7 @@ it('creates new snapshot data for a WpgProcessingRecord', function (): void {
             ]),
             'import_id' => null,
             'data_collection_source' => CoreEntityDataCollectionSource::SECONDARY,
+            'responsible_ministries' => [Ministry::VWS, Ministry::JENV],
             'wpg_processing_record_service_id' => WpgProcessingRecordService::factory()->state([
                 'name' => 'Reiciendis rerum voluptas consequatur est animi.',
                 'enabled' => true,

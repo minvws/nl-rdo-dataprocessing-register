@@ -6,6 +6,8 @@ use App\Enums\RegisterLayout;
 use App\Filament\RelationManagers\SnapshotsRelationManager;
 use App\Filament\Resources\WpgProcessingRecordResource;
 use App\Filament\Resources\WpgProcessingRecordResource\Pages\EditWpgProcessingRecord;
+use App\Models\Department;
+use App\Models\Domain;
 use App\Models\EntityNumber;
 use App\Models\Snapshot;
 use App\Models\System;
@@ -101,7 +103,7 @@ it('counts the linked records next to the heading', function (): void {
     $organisation = OrganisationTestHelper::create();
     $wpgProcessingRecord = WpgProcessingRecord::factory()
         ->recycle($organisation)
-        ->create();
+        ->create(['has_systems' => true]);
     $wpgProcessingRecord->systems()->attach(System::factory()->count(2)->recycle($organisation)->create());
     Snapshot::factory()
         ->for($wpgProcessingRecord, 'snapshotSource')
@@ -308,4 +310,68 @@ it('can be cloned', function (): void {
 
     expect($wpgProcessingRecordClone->wpgGoals->pluck('id')->toArray())
         ->toEqual($wpgProcessingRecord->wpgGoals->pluck('id')->toArray());
+});
+
+it('can set and clear the domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = WpgProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditWpgProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->fillForm([
+            'domain_id' => null,
+            'department_id' => null,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain_id)->toBeNull()
+        ->and($record->department_id)->toBeNull();
+});
+
+it('saves the chosen domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = WpgProcessingRecord::factory()
+        ->recycle($organisation)
+        ->withValidState()
+        ->create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['enabled' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditWpgProcessingRecord::class, [
+            'record' => $record->getRouteKey(),
+        ])
+        ->fillForm([
+            'domain_id' => $domain->id->toString(),
+            'department_id' => $department->id->toString(),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $record->refresh();
+    expect($record->domain?->name)->toBe($domain->name)
+        ->and($record->department?->name)->toBe($department->name);
 });

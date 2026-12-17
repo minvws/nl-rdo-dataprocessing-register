@@ -7,7 +7,9 @@ use App\Filament\Resources\AlgorithmRecordResource;
 use App\Filament\Resources\AlgorithmRecordResource\Pages\EditAlgorithmRecord;
 use App\Models\Algorithm\AlgorithmRecord;
 use App\Models\EntityNumber;
+use App\Models\Organisation;
 use App\Services\EntityNumberService;
+use Filament\Actions\Testing\TestAction;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -182,4 +184,96 @@ it('can be cloned', function (): void {
 
     expect($algorithmRecordClone->documents->pluck('id')->toArray())
         ->toBe($algorithmRecordClone->documents->pluck('id')->toArray());
+});
+
+function createImpactfulAlgorithmRecord(Organisation $organisation): AlgorithmRecord
+{
+    return AlgorithmRecord::factory()
+        ->recycle($organisation)
+        ->withDocuments(2)
+        ->create([
+            'meta_owner_algorithm' => fake()->name(),
+            'meta_product_owner_algorithm' => fake()->name(),
+            'type_algorithm' => true,
+            'risk_high_risk_ai_system' => false,
+            'risk_transparency_obligations' => false,
+            'impact_with_consequences' => true,
+            'impact_more_algorithms_applied' => true,
+            'impact_effect_on_outcome' => true,
+            'resp_goal_and_impact' => 'doel',
+            'oper_data' => 'gegevens',
+            'meta_lang' => 'NLD',
+        ]);
+}
+
+it('asks for confirmation when an impactful algorithm becomes non-impactful', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $algorithmRecord = createImpactfulAlgorithmRecord($organisation);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAlgorithmRecord::class, [
+            'record' => $algorithmRecord->getRouteKey(),
+        ])
+        ->assertActionNotMounted('confirmNotImpactful')
+        ->fillForm(['impact_effect_on_outcome' => '0'])
+        ->assertActionMounted('confirmNotImpactful');
+});
+
+it('does not ask for confirmation when the algorithm was not impactful', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $algorithmRecord = createImpactfulAlgorithmRecord($organisation);
+    $algorithmRecord->update(['impact_with_consequences' => false]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAlgorithmRecord::class, [
+            'record' => $algorithmRecord->getRouteKey(),
+        ])
+        ->fillForm(['impact_effect_on_outcome' => '0'])
+        ->assertActionNotMounted('confirmNotImpactful');
+});
+
+it('clears the data of the hidden steps on save after confirming', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $algorithmRecord = createImpactfulAlgorithmRecord($organisation);
+
+    $livewire = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAlgorithmRecord::class, [
+            'record' => $algorithmRecord->getRouteKey(),
+        ])
+        ->fillForm(['impact_effect_on_outcome' => '0'])
+        ->callMountedAction();
+
+    expect($algorithmRecord->refresh()->resp_goal_and_impact)->toBe('doel')
+        ->and($algorithmRecord->documents)->toHaveCount(2);
+
+    $livewire->call('save')
+        ->assertHasNoFormErrors();
+
+    $algorithmRecord->refresh();
+    expect($algorithmRecord->resp_goal_and_impact)->toBeNull()
+        ->and($algorithmRecord->oper_data)->toBeNull()
+        ->and($algorithmRecord->meta_lang)->toBeNull()
+        ->and($algorithmRecord->documents)->toHaveCount(0)
+        ->and($algorithmRecord->meta_owner_algorithm)->not->toBeNull();
+});
+
+it('restores the answer and keeps the data when the confirmation is cancelled', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $algorithmRecord = createImpactfulAlgorithmRecord($organisation);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(EditAlgorithmRecord::class, [
+            'record' => $algorithmRecord->getRouteKey(),
+        ])
+        ->fillForm(['impact_effect_on_outcome' => '0'])
+        ->callAction(TestAction::make('keepImpactful'))
+        ->assertActionNotMounted('confirmNotImpactful')
+        ->assertSchemaStateSet(['impact_effect_on_outcome' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $algorithmRecord->refresh();
+    expect($algorithmRecord->impact_effect_on_outcome)->toBeTrue()
+        ->and($algorithmRecord->resp_goal_and_impact)->toBe('doel')
+        ->and($algorithmRecord->documents)->toHaveCount(2);
 });

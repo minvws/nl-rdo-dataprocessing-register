@@ -4,36 +4,33 @@
 
     {{ if .IsHome }}
         <nav aria-label="Hoofdnavigatie">
-            <div>
+            <div class="content-wrapper">
                 <ul>
-                    {{ $homeSvg := resources.Get "images/home.svg" }}
-                    <li><a href="{{ $.Site.BaseURL }}/" aria-current="page"><img src="{{ $homeSvg.Permalink }}" class="home">Home</a></li>
+                    <li><a href="{{ site.Home.Permalink }}" aria-current="page"><span class="icon icon-home" aria-hidden="true"></span>Home</a></li>
                 </ul>
             </div>
         </nav>
-    {{ else }}
-        <nav aria-label="Kruimelpad" class="breadcrumb-bar">
-
-            <div>
-                <ul>
-                    {{- range .Ancestors.Reverse }}
-                        {{ if .IsHome }}
-                        {{ $homeSvg := resources.Get "images/home-black.svg" }}
-                        <li><a href="{{ $.Site.BaseURL }}"><img src="{{ $homeSvg.Permalink }}" class="home">Home</a></li>
-                        {{ else if .Title }}
-                        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-                        {{ end }}
-                    {{- end }}
-                    {{ if .IsHome }}
-                        <li>Home</li>
-                        {{ else if .Title }}
-                        <li>{{ .Title }}</li>
-                    {{ end }}
-                </ul>
-            </div>
-        </nav>
-        {{- end -}}
+    {{ end }}
 </header>
+
+{{ if not .IsHome }}
+    <nav aria-label="Kruimelpad" class="breadcrumb-bar">
+        <div class="content-wrapper">
+            <ul>
+                {{- range .Ancestors.Reverse }}
+                    {{ if .IsHome }}
+                    <li><a href="{{ site.Home.Permalink }}">Home</a></li>
+                    {{ else if .Title }}
+                    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+                    {{ end }}
+                {{- end }}
+                {{ if .Title }}
+                    <li>{{ .Title }}</li>
+                {{ end }}
+            </ul>
+        </div>
+    </nav>
+{{ end }}
 
 {{ partial "menu.html" (dict "menuID" "main" "page" .) }}
 

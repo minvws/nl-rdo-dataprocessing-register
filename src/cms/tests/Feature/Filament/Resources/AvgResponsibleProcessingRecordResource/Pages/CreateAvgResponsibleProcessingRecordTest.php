@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\ProcessingRecordPriority;
 use App\Enums\RegisterLayout;
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource;
@@ -28,6 +29,18 @@ it('loads the create page with all layouts', function (RegisterLayout $registerL
         ->assertOk();
 })->with(RegisterLayout::cases());
 
+it('preselects the ministers of the organisation', function (): void {
+    $organisation = OrganisationTestHelper::create([
+        'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+    ]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(CreateAvgResponsibleProcessingRecord::class)
+        ->assertSchemaStateSet([
+            'responsible_ministries' => [Ministry::JENV, Ministry::EZK],
+        ]);
+});
+
 it('can create an entry', function (): void {
     $organisation = OrganisationTestHelper::create();
     $avgResponsibleProcessingRecordService = AvgResponsibleProcessingRecordService::factory()
@@ -46,6 +59,7 @@ it('can create an entry', function (): void {
             'data_collection_source' => CoreEntityDataCollectionSource::PRIMARY->value,
             'name' => $name,
             'priority' => ProcessingRecordPriority::HIGH->value,
+            'responsible_ministries' => [Ministry::VWS->value, Ministry::JENV->value],
             'avg_responsible_processing_record_service_id' => $avgResponsibleProcessingRecordService->id->toString(),
             'responsible_id' => [$responsible->id->toString()],
         ])
@@ -55,6 +69,7 @@ it('can create an entry', function (): void {
     $this->assertDatabaseHas(AvgResponsibleProcessingRecord::class, [
         'name' => $name,
         'priority' => ProcessingRecordPriority::HIGH->value,
+        'responsible_ministries' => '["vws","jenv"]',
     ]);
 });
 

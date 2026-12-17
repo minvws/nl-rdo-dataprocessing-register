@@ -33,7 +33,7 @@ it('can run the hugo command', function (): void {
             $baseUrl,
         ): bool {
             return $pendingProcess->command === sprintf(
-                'hugo -c %s -d %s -b %s -t rijkshuisstijl --cleanDestinationDir',
+                'hugo -c %s -d %s -b %s --cleanDestinationDir',
                 Storage::disk('static-website')->path($sourceFolder),
                 Storage::disk('static-website')->path($destinationFolder),
                 $baseUrl,

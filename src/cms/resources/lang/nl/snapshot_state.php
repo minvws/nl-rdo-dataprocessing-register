@@ -5,9 +5,10 @@ declare(strict_types=1);
 return [
     'confirm_description' => [
         'approved' => 'Daarna nodig je de mandaathouders uit. Een eerder goedgekeurde versie vervalt.',
-        'established' => 'Deze versie wordt de actuele versie. Een eerder vastgestelde versie vervalt. Bevat deze versie publieke gegevens, dan wordt de publieke website bijgewerkt.',
-        'obsolete' => 'Deze versie kan daarna niet meer worden vastgesteld. Was dit de vastgestelde versie en bevat deze publieke gegevens, dan wordt de publieke website bijgewerkt.',
+        'established' => 'Deze versie wordt de actuele versie. Een eerder vastgestelde versie vervalt en verdwijnt direct van de publieke website. Bevat deze versie publieke gegevens en is de publicatiedatum bereikt, dan staat deze versie direct online. Ligt de publicatiedatum in de toekomst, dan gaat deze versie online in de nacht na die datum.',
+        'obsolete' => 'Deze versie kan daarna niet meer worden vastgesteld.',
     ],
+    'confirm_description_obsolete_published' => 'Deze versie staat op de publieke website en verdwijnt daar direct.',
     'confirm_heading' => [
         'approved' => 'Deze versie goedkeuren?',
         'established' => 'Deze versie vaststellen?',

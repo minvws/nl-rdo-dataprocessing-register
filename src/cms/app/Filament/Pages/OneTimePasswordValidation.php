@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Config\Config;
+use App\Enums\RouteName;
 use App\Facades\Otp;
 use App\Services\AuthenticationService;
 use App\ValueObjects\OneTimePassword\Code;
@@ -25,6 +26,7 @@ use Webmozart\Assert\InvalidArgumentException;
 use function __;
 use function array_merge;
 use function redirect;
+use function route;
 
 class OneTimePasswordValidation extends SimplePage
 {
@@ -72,10 +74,7 @@ class OneTimePasswordValidation extends SimplePage
             return;
         }
 
-        $homeUrl = Filament::getHomeUrl();
-        Assert::string($homeUrl);
-
-        redirect()->to($homeUrl);
+        redirect()->route(RouteName::HOME);
     }
 
     public function form(Schema $schema): Schema
@@ -134,10 +133,7 @@ class OneTimePasswordValidation extends SimplePage
             return null;
         }
 
-        $path = $this->next ?? Filament::getHomeUrl();
-        Assert::string($path);
-
-        return redirect()->to($path);
+        return redirect()->to($this->next ?? route(RouteName::HOME));
     }
 
     private function hasValidCode(string $code): bool

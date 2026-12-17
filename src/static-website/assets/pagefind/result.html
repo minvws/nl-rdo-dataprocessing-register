@@ -1,0 +1,18 @@
+<li class="pf-result">
+  <div class="pf-result-card">
+    <div class="pf-result-content">
+      <p class="pf-result-title">
+        <a class="pf-result-link" href="{{ meta.url | default(url) | safeUrl }}">{{ meta.title }}</a>
+      </p>
+      {{#if or(meta.organisatie, meta.verwerkingsnummer)}}
+      <p class="search__result-meta">
+        {{#if meta.organisatie}}<span>{{ meta.organisatie }}</span>{{/if}}
+        {{#if meta.verwerkingsnummer}}<span>Verwerkingsnummer {{ meta.verwerkingsnummer }}</span>{{/if}}
+      </p>
+      {{/if}}
+      {{#if excerpt}}
+      <p class="pf-result-excerpt">{{+ excerpt +}}</p>
+      {{/if}}
+    </div>
+  </div>
+</li>

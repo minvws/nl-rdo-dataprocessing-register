@@ -9,6 +9,11 @@ use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\CreateAv
 use App\Filament\Resources\AvgResponsibleProcessingRecordResource\Pages\ListAvgResponsibleProcessingRecords;
 use App\Filament\Resources\SnapshotResource\Pages\ViewSnapshot;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
+use App\Models\DataBreachRecord;
+use App\Models\Department;
+use App\Models\Document;
+use App\Models\Domain;
+use App\Models\Processor;
 use App\Models\Responsible;
 use App\Models\Snapshot;
 use App\Models\SnapshotApproval;
@@ -18,9 +23,12 @@ use App\Models\States\Snapshot\InReview;
 use App\Models\States\Snapshot\Obsolete;
 use App\Models\StaticWebsiteCheck;
 use App\Models\StaticWebsiteSnapshotEntry;
+use App\Models\System;
+use App\Models\Tag;
 use App\ValueObjects\CalendarDate;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
+use Tests\Helpers\FilamentTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
 use Tests\Helpers\Model\UserTestHelper;
 
@@ -160,10 +168,32 @@ it('only offers filter options that are used by a record in the list', function 
         ->hasAttached($usedResponsible)
         ->create();
 
-    $this->asFilamentOrganisationUser($organisation)
+    $livewire = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'responsible'))->toBe(['Gebruikte verantwoordelijke']);
+});
+
+it('only offers filter options that are used by a record matching the other filters', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $processor = Processor::factory()
+        ->recycle($organisation)
+        ->create();
+    AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->hasAttached($processor)
+        ->hasAttached(Responsible::factory()->recycle($organisation)->state(['name' => 'Verantwoordelijke met verwerker']))
+        ->create();
+    AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->hasAttached(Responsible::factory()->recycle($organisation)->state(['name' => 'Verantwoordelijke zonder verwerker']))
+        ->create();
+
+    $livewire = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
-        ->assertSee('Gebruikte verantwoordelijke')
-        ->assertDontSee('Ongebruikte verantwoordelijke');
+        ->filterTable('processor', [$processor->id->toString()]);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'responsible'))->toBe(['Verantwoordelijke met verwerker']);
 });
 
 it('shows the status filter next to a button that shows the other filters', function (): void {
@@ -229,12 +259,16 @@ it('narrows the filter options and counts to the other active filters', function
         ->hasAttached($draftResponsible)
         ->create();
 
-    $this->asFilamentOrganisationUser($organisation)
-        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
-        ->assertSee('Verantwoordelijke zonder versie')
-        ->filterTable('latest_snapshot_state', ['states' => [Established::$name]])
-        ->assertSee('Verantwoordelijke met vastgestelde versie')
-        ->assertDontSee('Verantwoordelijke zonder versie')
+    $livewire = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'responsible'))->toContain('Verantwoordelijke zonder versie');
+
+    $livewire->filterTable('latest_snapshot_state', ['states' => [Established::$name]]);
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'responsible'))->toBe(['Verantwoordelijke met vastgestelde versie']);
+
+    $livewire
         ->filterTable('latest_snapshot_state', ['states' => []])
         ->filterTable('responsible', [$draftResponsible->id->toString()])
         ->assertSeeInOrder(
@@ -266,21 +300,22 @@ it('narrows the filter options and counts to the search term', function (): void
         ->hasAttached(Responsible::factory()->recycle($organisation)->state(['name' => 'Verantwoordelijke van concept']))
         ->create(['name' => 'Conceptverwerking']);
 
-    $this->asFilamentOrganisationUser($organisation)
+    $livewire = $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
-        ->searchTable('Conceptverwerking')
-        ->assertSee('Verantwoordelijke van concept')
-        ->assertDontSee('Verantwoordelijke van vastgesteld')
-        ->assertSeeInOrder([
-            __('snapshot.no_version'),
-            '1',
-            __('snapshot_state.label.in_review'),
-            '0',
-            __('snapshot_state.label.approved'),
-            '0',
-            __('snapshot_state.label.established'),
-            '0',
-        ]);
+        ->searchTable('Conceptverwerking');
+
+    expect(FilamentTestHelper::getTableFilterOptionLabels($livewire, 'responsible'))->toBe(['Verantwoordelijke van concept']);
+
+    $livewire->assertSeeInOrder([
+        __('snapshot.no_version'),
+        '1',
+        __('snapshot_state.label.in_review'),
+        '0',
+        __('snapshot_state.label.approved'),
+        '0',
+        __('snapshot_state.label.established'),
+        '0',
+    ]);
 });
 
 it('filters established records with an expired periodic review', function (): void {
@@ -404,4 +439,97 @@ it('can filter on priority', function (): void {
         ->filterTable('priority', [ProcessingRecordPriority::HIGH->value])
         ->assertCanSeeTableRecords([$high])
         ->assertCanNotSeeTableRecords([$low, $none]);
+});
+
+it('shows the optional columns', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->hasAttached(Document::factory()->recycle($organisation)->count(2))
+        ->hasAttached(System::factory()->recycle($organisation)->state(['description' => 'Systeem A']))
+        ->create(['geb_dpia_executed' => true]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
+        ->toggleAllTableColumns()
+        ->assertTableColumnStateSet('documents_count', 2, $record)
+        ->assertTableColumnStateSet('systems.description', ['Systeem A'], $record)
+        ->assertTableColumnStateSet('geb_dpia_executed', true, $record);
+});
+
+it('shows the extra overview columns', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->hasAttached(Tag::factory()->recycle($organisation)->state(['name' => 'Label A']))
+        ->hasAttached(Responsible::factory()->recycle($organisation)->state(['name' => 'Verantwoordelijke A']))
+        ->hasAttached(Processor::factory()->recycle($organisation)->state(['name' => 'Verwerker A']))
+        ->hasAttached(DataBreachRecord::factory()->recycle($organisation)->count(3))
+        ->create(['outside_eu' => true, 'decision_making' => true, 'public_from' => '2026-01-15']);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
+        ->toggleAllTableColumns()
+        ->assertTableColumnStateSet('tags.name', ['Label A'], $record)
+        ->assertTableColumnStateSet('responsibles.name', ['Verantwoordelijke A'], $record)
+        ->assertTableColumnStateSet('processors.name', ['Verwerker A'], $record)
+        ->assertTableColumnStateSet(
+            'avgResponsibleProcessingRecordService.name',
+            $record->avgResponsibleProcessingRecordService?->name,
+            $record,
+        )
+        ->assertTableColumnStateSet('data_breach_records_count', 3, $record)
+        ->assertTableColumnStateSet('outside_eu', true, $record)
+        ->assertTableColumnStateSet('decision_making', true, $record)
+        ->assertTableColumnFormattedStateSet('public_from', '15-01-2026', $record);
+});
+
+it('filters on yes or no fields', function (string $field): void {
+    $organisation = OrganisationTestHelper::create();
+    $yes = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create([$field => true]);
+    $no = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create([$field => false]);
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
+        ->filterTable($field, true)
+        ->assertCanSeeTableRecords([$yes])
+        ->assertCanNotSeeTableRecords([$no])
+        ->filterTable($field, false)
+        ->assertCanSeeTableRecords([$no])
+        ->assertCanNotSeeTableRecords([$yes]);
+})->with(['geb_dpia_executed', 'outside_eu']);
+
+it('shows and filters on the domain and department', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $domain = Domain::factory()
+        ->recycle($organisation)
+        ->create(['name' => 'Zorg']);
+    $department = Department::factory()
+        ->recycle($organisation)
+        ->create(['name' => 'Centrum Infectieziektebestrijding']);
+    $withBoth = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->for($domain)
+        ->for($department)
+        ->create();
+    $withNone = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(ListAvgResponsibleProcessingRecords::class)
+        ->toggleAllTableColumns()
+        ->assertTableColumnStateSet('domain.name', 'Zorg', $withBoth)
+        ->assertTableColumnStateSet('department.name', 'Centrum Infectieziektebestrijding', $withBoth)
+        ->filterTable('domain', [$domain->id->toString()])
+        ->assertCanSeeTableRecords([$withBoth])
+        ->assertCanNotSeeTableRecords([$withNone])
+        ->resetTableFilters()
+        ->filterTable('department', [$department->id->toString()])
+        ->assertCanSeeTableRecords([$withBoth])
+        ->assertCanNotSeeTableRecords([$withNone]);
 });

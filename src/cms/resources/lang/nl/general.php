@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'id' => 'ID',
+    'back_to_view' => 'Terug naar bekijken',
     'created_at' => 'Aangemaakt op',
     'review_at' => 'Periodieke review',
     'review_at_hint' => 'Let op als de verwerking op (datum) live gaat dan moet 2,5 jaar na (datum) voorbereidingen getroffen worden voor de periodieke review.',
@@ -42,12 +43,12 @@ return [
     'cancel' => 'Annuleren',
     'delete' => 'Verwijderen',
     'deleted' => 'Verwijderd',
+    'deleted_at' => 'Verwijderd op',
     'disabled' => 'Uitgeschakeld',
     'enabled' => 'Ingeschakeld',
     'error' => 'Fout',
     'export' => 'Exporteren',
     'fg_remarks' => 'Opmerkingen',
-    'fg_remarks_empty' => 'Geen opmerkingen toegevoegd',
     'fg_remarks_visibility' => 'Alleen zichtbaar voor Functionaris Gegevensbescherming',
     'fg_remarks_save' => 'Opmerkingen opslaan',
     'none_selected' => 'geen',
@@ -66,6 +67,10 @@ return [
 
     'yes' => 'Ja',
     'no' => 'Nee',
+    'trash' => 'Prullenbak',
+    'trash_empty_heading' => 'De prullenbak is leeg',
+    'restored_notification_title' => '‘:name’ is hersteld',
+    'trashed_notice' => 'Dit record is verwijderd op :date. Herstel het om het weer te kunnen gebruiken of te bewerken.',
     'unknown' => 'Onbekend',
 
     'create_form_action_label' => 'Opslaan',

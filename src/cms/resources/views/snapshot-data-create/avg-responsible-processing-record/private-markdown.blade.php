@@ -10,11 +10,15 @@
 - **{{ __('processing_record.name') }}**: {!! Str::toSingleLineEscapedString($record->name) !!}
 - **{{ __('general.data_collection_source') }}**: {{ __(sprintf('core_entity_level.%s', $record->data_collection_source->value)) }}
 - **{{ __('avg_responsible_processing_record_service.model_singular') }}**: {!! Str::toSingleLineEscapedString($record->avgResponsibleProcessingRecordService?->name) !!}
+- **{{ __('domain.model_singular') }}**: {!! Str::toSingleLineEscapedString($record->domain?->name, '-') !!}
+- **{{ __('department.model_singular') }}**: {!! Str::toSingleLineEscapedString($record->department?->name, '-') !!}
 - **{{ __('tag.model_plural') }}**: {!! $record->tags->isEmpty() ? '-' : Str::toSingleLineEscapedString($record->tags->implode(', ')) !!}
 - **{{ __('general.review_at') }}**: {{ DateFormat::toDate($record->review_at) }}
 - **{{ __('general.parent') }}**: {!! Str::toSingleLineEscapedString($record->parent?->getNumber(), '-') !!}
 
 ## {{ __('avg_responsible_processing_record.step_responsible') }}
+
+- **{{ __('processing_record.responsible_ministries') }}**: {!! Str::toSingleLineEscapedString(\App\Enums\Ministry::joinLabels($record->responsible_ministries), '-') !!}
 
 <!--- #App\Models\Responsible# --->
 

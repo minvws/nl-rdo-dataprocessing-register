@@ -5,11 +5,15 @@
 - **Naam verwerking**: laboriosam
 - **Primair / Secundair**: Secundair
 - **AVG Verantwoordelijke Dienst**: In modi dolore aspernatur nobis ullam magni minus ipsum\.
+- **Domein**: Zorg
+- **Afdeling**: Centrum Infectieziektebestrijding
 - **Labels**: -
 - **Periodieke review**: 21-07-2001
 - **Hoofdverwerking**: -
 
 ## Verwerkingsverantwoordelijke
+
+- **Verantwoordelijke minister(s)**: Minister van Volksgezondheid, Welzijn en Sport, Minister van Justitie en Veiligheid
 
 <!--- #App\Models\Responsible# --->
 
@@ -19,7 +23,7 @@
 
 <!--- #App\Models\Processor# --->
 
-## Ontvanger
+## Ontvangers
 
 <!--- #App\Models\Receiver# --->
 
@@ -27,7 +31,7 @@
 
 - Geen
 
-## Betrokkenen en gegevens
+## Betrokkenen, persoonsgegevens &amp; bewaartermijn
 
 - Geen
 
@@ -51,7 +55,7 @@
 - **Gebruikt u pseudonimisering**: ja
   - **Pseudonimisering**: Aut porro et nulla\.
 
-## Doorgifte
+## Internationale doorgifte
 
 - **Doorgifte buiten EER**: nee
 

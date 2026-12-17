@@ -14,6 +14,7 @@ use App\Collections\SystemCollection;
 use App\Collections\TagCollection;
 use App\Components\Uuid\UuidInterface;
 use App\Enums\CoreEntityDataCollectionSource;
+use App\Enums\Ministry;
 use App\Enums\ProcessingRecordPriority;
 use App\Models\Casts\UuidCast;
 use App\Models\Concerns\HasAvgGoals;
@@ -21,6 +22,7 @@ use App\Models\Concerns\HasChildren;
 use App\Models\Concerns\HasContactPersons;
 use App\Models\Concerns\HasDataBreachRecords;
 use App\Models\Concerns\HasDocuments;
+use App\Models\Concerns\HasDomainAndDepartment;
 use App\Models\Concerns\HasEntityNumber;
 use App\Models\Concerns\HasFgRemark;
 use App\Models\Concerns\HasOrganisation;
@@ -45,9 +47,11 @@ use App\Models\Contracts\Publishable;
 use App\Models\Contracts\Reviewable;
 use App\Models\Contracts\TenantAware;
 use Database\Factories\Avg\AvgResponsibleProcessingRecordFactory;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /**
  * @property string $name
@@ -81,6 +85,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $measures_description
  * @property CoreEntityDataCollectionSource $data_collection_source
  * @property ProcessingRecordPriority|null $priority
+ * @property Collection<int, Ministry>|null $responsible_ministries
  * @property string|null $published_at
  *
  * @property-read AvgResponsibleProcessingRecordService|null $avgResponsibleProcessingRecordService
@@ -100,6 +105,7 @@ class AvgResponsibleProcessingRecord extends Model implements Cloneable, EntityN
     use HasContactPersons;
     use HasDataBreachRecords;
     use HasDocuments;
+    use HasDomainAndDepartment;
     use HasEntityNumber;
     /** @use HasFactory<AvgResponsibleProcessingRecordFactory> */
     use HasFactory;
@@ -127,6 +133,7 @@ class AvgResponsibleProcessingRecord extends Model implements Cloneable, EntityN
 
         'data_collection_source',
         'priority',
+        'responsible_ministries',
         'name',
         'service',
         'responsibility_distribution',
@@ -181,6 +188,7 @@ class AvgResponsibleProcessingRecord extends Model implements Cloneable, EntityN
             'public_from' => 'datetime',
             'data_collection_source' => CoreEntityDataCollectionSource::class,
             'priority' => ProcessingRecordPriority::class,
+            'responsible_ministries' => AsEnumCollection::of(Ministry::class),
         ];
     }
 

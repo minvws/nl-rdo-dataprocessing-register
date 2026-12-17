@@ -6,13 +6,24 @@ namespace App\Filament\Resources\WpgProcessingRecordResource;
 
 use App\Filament\Tables\Actions\RecordRowActions;
 use App\Filament\Tables\Columns\CreatedAtColumn;
+use App\Filament\Tables\Columns\DataBreachCountColumn;
+use App\Filament\Tables\Columns\DepartmentColumn;
+use App\Filament\Tables\Columns\DocumentCountColumn;
+use App\Filament\Tables\Columns\DomainColumn;
 use App\Filament\Tables\Columns\EntityNumber;
 use App\Filament\Tables\Columns\ExpiringDateColumn;
+use App\Filament\Tables\Columns\IconColumn;
 use App\Filament\Tables\Columns\ImportNumberColumn;
+use App\Filament\Tables\Columns\ProcessorsColumn;
+use App\Filament\Tables\Columns\ResponsiblesColumn;
 use App\Filament\Tables\Columns\SnapshotStatusColumn;
+use App\Filament\Tables\Columns\SystemsColumn;
+use App\Filament\Tables\Columns\TagsColumn;
 use App\Filament\Tables\Columns\UpdatedAtColumn;
 use App\Filament\Tables\ContactPersonFilter;
+use App\Filament\Tables\DepartmentFilter;
 use App\Filament\Tables\DocumentFilter;
+use App\Filament\Tables\DomainFilter;
 use App\Filament\Tables\PriorityFilter;
 use App\Filament\Tables\ProcessorFilter;
 use App\Filament\Tables\ResponsibleFilter;
@@ -20,6 +31,7 @@ use App\Filament\Tables\SnapshotStateFilter;
 use App\Filament\Tables\SystemFilter;
 use App\Filament\Tables\TagFilter;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 use function __;
@@ -41,6 +53,27 @@ class WpgProcessingRecordResourceTable
                     ->label(__('general.review_at')),
                 TextColumn::make('priority')
                     ->label(__('processing_record.priority')),
+                DomainColumn::make(),
+                DepartmentColumn::make(),
+                DocumentCountColumn::make(),
+                SystemsColumn::make(),
+                TagsColumn::make(),
+                ResponsiblesColumn::make(),
+                ProcessorsColumn::make(),
+                TextColumn::make('wpgProcessingRecordService.name')
+                    ->label(__('wpg_processing_record_service.model_singular'))
+                    ->toggleable(isToggledHiddenByDefault: true),
+                DataBreachCountColumn::make(),
+                IconColumn::make('geb_pia')
+                    ->label(__('wpg_processing_record.geb_pia'))
+                    ->boolean()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('decision_making')
+                    ->label(__('wpg_processing_record.decision_making'))
+                    ->boolean()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 ImportNumberColumn::make(),
                 CreatedAtColumn::make(),
                 UpdatedAtColumn::make(),
@@ -57,7 +90,11 @@ class WpgProcessingRecordResourceTable
                 ProcessorFilter::make(),
                 SystemFilter::make(),
                 TagFilter::make(),
+                DomainFilter::make(),
+                DepartmentFilter::make(),
                 PriorityFilter::make(),
+                TernaryFilter::make('geb_pia')
+                    ->label(__('wpg_processing_record.geb_pia')),
                 ContactPersonFilter::make(),
                 DocumentFilter::make(),
             ]);

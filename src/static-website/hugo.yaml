@@ -1,13 +1,15 @@
-languageCode: nl-NL
+locale: nl-NL
 title: Verwerkingsregister
-theme: manon
 markup:
-  goldmark:
-    renderer:
-      unsafe: false
+    goldmark:
+        renderer:
+            unsafe: false
 outputs:
-  home:
-    - HTML
-    - JSON
+    home:
+        - HTML
+        - JSON
 params:
-  debug: false
+    debug: false
+security:
+    allowContent:
+        - "! ^text/org$"

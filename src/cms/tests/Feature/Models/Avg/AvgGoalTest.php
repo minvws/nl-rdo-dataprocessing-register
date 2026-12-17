@@ -7,6 +7,7 @@ namespace Tests\Feature\Models\Avg;
 use App\Models\Avg\AvgGoal;
 use App\Models\Avg\AvgProcessorProcessingRecord;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
+use Illuminate\Support\Str;
 
 use function expect;
 use function fake;
@@ -40,4 +41,12 @@ it('can retrieve the display name', function (): void {
 
     expect($avgGoal->getDisplayName())
         ->toBe($goal);
+});
+
+it('stores a long goal', function (): void {
+    $goal = Str::random(10_000);
+
+    $avgGoal = AvgGoal::factory()->create(['goal' => $goal]);
+
+    expect($avgGoal->refresh()->goal)->toBe($goal);
 });
