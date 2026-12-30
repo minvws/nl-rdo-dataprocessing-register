@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use App\Enums\Authorization\Role;
+use App\Facades\Authorization;
 use App\Filament\Widgets\FgRemarksWidget;
 use App\Models\Avg\AvgResponsibleProcessingRecord;
 use App\Models\Principal;
 use App\Services\AuthenticationService;
+use App\Services\AuthorizationService;
+use Tests\Helpers\ConfigTestHelper;
 use Tests\Helpers\Model\OrganisationTestHelper;
 
 it('shows the form field', function (): void {
@@ -84,4 +87,25 @@ it('handles submit', function (): void {
 
     expect($avgResponsibleProcessingRecord->fgRemark->body)
         ->toBe($body);
+});
+
+it('does not save when the permission is revoked after the widget was opened', function (): void {
+    $organisation = OrganisationTestHelper::create();
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()
+        ->recycle($organisation)
+        ->create();
+
+    $widget = $this->asFilamentOrganisationUser($organisation)
+        ->createLivewireTestable(FgRemarksWidget::class, ['record' => $avgResponsibleProcessingRecord]);
+
+    ConfigTestHelper::set('permissions.roles_and_permissions', []);
+    $this->app->forgetInstance(AuthorizationService::class);
+    Authorization::clearResolvedInstances();
+
+    $widget
+        ->set('data', ['body' => fake()->sentence()])
+        ->assertForbidden();
+
+    expect($avgResponsibleProcessingRecord->refresh()->fgRemark)
+        ->toBeNull();
 });

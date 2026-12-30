@@ -49,7 +49,7 @@ readonly class SnapshotDataMarkdownRenderer
             $markdown = $markdown->replace($templateTag, $relatedSnapshotsMarkdown);
         }
 
-        return $markdown->markdown()->toString();
+        return Str::sanitizeHtml($markdown->markdown()->toString());
     }
 
     /**

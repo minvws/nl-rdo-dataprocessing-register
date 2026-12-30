@@ -33,7 +33,9 @@ interface SnapshotSource
     public function getLatestSnapshot(): ?Snapshot;
 
     /**
-     * @param Builder<Model> $query
+     * @template TModel of Model
+     *
+     * @param Builder<TModel> $query
      */
     public function whereLatestSnapshotState(Builder $query, ?string $state): void;
 

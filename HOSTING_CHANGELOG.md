@@ -19,7 +19,7 @@ volgende tools nodig:
 
 | tool              | versie  |                                      installatie |                                                   bestanden |
 | ----------------- | :-----: | -----------------------------------------------: | ----------------------------------------------------------: |
-| Hugo **extended** | 0.170.1 | [install guide](https://gohugo.io/installation/) |  [release files](https://github.com/gohugoio/hugo/releases) |
+| Hugo **extended** | 0.171.1 | [install guide](https://gohugo.io/installation/) |  [release files](https://github.com/gohugoio/hugo/releases) |
 | Pagefind          |  1.6.0  | [install guide](https://pagefind.app/docs/installation/) | [release files](https://github.com/Pagefind/pagefind/releases) |
 
 Er zal periodiek een build plaatsvinden die alle HTML bestanden update
@@ -47,10 +47,19 @@ ze de code van de meest recente release uitvoeren.
 
 ## DEVELOP
 
-- Voor deployment moet Hugo **extended** bijgewerkt worden naar versie 0.170.1. Deze release werkt niet meer met Hugo 0.121.1, en Hugo 0.170.1 niet met eerdere releases: werk Hugo en de applicatie tegelijk bij.
+## 1.28.0
+
+- Na deployment moeten de bestaande caches verwijderd worden: `php artisan optimize:clear`
+- Na de deployment moeten voor deze release alle worker processen opnieuw opgestart worden
+- Na het herstarten van de worker moet eenmalig de statische website opnieuw opgebouwd worden: `php artisan static-website:refresh`
+
+## 1.27.0
+
+- Voor deployment moet Hugo **extended** bijgewerkt worden naar versie 0.171.1. Deze release werkt niet meer met Hugo 0.121.1, en Hugo 0.171.1 niet met eerdere releases: werk Hugo en de applicatie tegelijk bij.
 - Voor deployment moet Pagefind 1.6.0 geïnstalleerd worden, zodat het `pagefind` commando beschikbaar is voor de queue worker. Pagefind maakt na elke build van de publieke website de zoekindex. Zonder Pagefind wordt de website gewoon gepubliceerd, maar dan zonder zoekfunctie.
 - Als de publieke website een Content-Security-Policy heeft, moet `script-src` ook `'wasm-unsafe-eval'` toestaan; de zoekfunctie gebruikt WebAssembly.
 - Dart sass is niet meer nodig op de hostingomgeving: de stylesheet van de publieke website zit kant-en-klaar in de release
+- De `MINIO_*` env-vars worden niet meer gelezen en mogen verwijderd worden. De S3-opslag gebruikt alleen `AWS_*`, `UPLOADS_BUCKET` en `EXPORTS_BUCKET`
 - Functioneel beheer moet na deployment per organisatie de verantwoordelijke minister(s) instellen (Organisaties > bewerken). Deze worden standaard ingevuld bij een nieuwe verwerking; zonder instelling blijft het veld leeg.
 - Na deployment moeten de bestaande caches verwijderd worden: `php artisan optimize:clear`
 - Na de deployment moeten voor deze release alle worker processen opnieuw opgestart worden

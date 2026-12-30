@@ -41,7 +41,7 @@ it('creates new buckets', function (): void {
     $exportsClient->expects('doesBucketExistV2')->with($exportsBucket)->andReturn(false);
     $exportsClient->expects('createBucket')->with(['Bucket' => $exportsBucket])->andReturn([]);
 
-    $this->artisan('minio:setup')
+    $this->artisan('storage:setup')
         ->expectsOutput(sprintf('Bucket %s created successfully.', $uploadsBucket))
         ->expectsOutput(sprintf('Bucket %s created successfully.', $exportsBucket))
         ->assertSuccessful();
@@ -59,7 +59,7 @@ it('handles existing buckets', function (): void {
     $uploadsClient->expects('doesBucketExistV2')->with($uploadsBucket)->andReturn(true);
     $exportsClient->expects('doesBucketExistV2')->with($exportsBucket)->andReturn(true);
 
-    $this->artisan('minio:setup')
+    $this->artisan('storage:setup')
         ->expectsOutput(sprintf('Bucket %s already exists.', $uploadsBucket))
         ->expectsOutput(sprintf('Bucket %s already exists.', $exportsBucket))
         ->assertSuccessful();
@@ -75,7 +75,7 @@ it('handles errors', function (): void {
         ->with($uploadsBucket)
         ->andThrow(new Exception('Connection error'));
 
-    $this->artisan('minio:setup')
+    $this->artisan('storage:setup')
         ->expectsOutput(sprintf('Error with bucket %s: Connection error', $uploadsBucket))
         ->assertFailed();
 });
@@ -86,7 +86,7 @@ it('fails when disk is not S3 compatible', function (): void {
     $nonS3Disk = new stdClass();
     Storage::shouldReceive('disk')->with('media-library')->once()->andReturn($nonS3Disk);
 
-    $this->artisan('minio:setup')
+    $this->artisan('storage:setup')
         ->expectsOutput('Disk media-library does not expose an S3 client.')
         ->assertFailed();
 });

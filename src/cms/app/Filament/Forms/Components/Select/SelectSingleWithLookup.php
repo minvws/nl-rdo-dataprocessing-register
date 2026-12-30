@@ -7,7 +7,9 @@ namespace App\Filament\Forms\Components\Select;
 use App\Enums\Authorization\Permission;
 use App\Facades\Authentication;
 use App\Facades\Authorization;
+use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -47,13 +49,14 @@ class SelectSingleWithLookup extends Select
                     ->required(),
                 Hidden::make('enabled')
                     ->default(true),
-                Hidden::make('organisation_id')
-                    ->default(Authentication::organisation()->id->toString()),
             ])
+            ->createOptionAction(static function (Action $action): Action {
+                return $action->authorize(Authorization::hasPermission(Permission::LOOKUP_LIST_CREATE));
+            })
             ->createOptionUsing(static function (array $data) use ($relatedModel): string {
                 Assert::isMap($data);
 
-                $key = $relatedModel::create($data)->getRouteKey();
+                $key = $relatedModel::create(FormHelper::addOrganisation($data))->getRouteKey();
                 Assert::string($key);
 
                 return $key;

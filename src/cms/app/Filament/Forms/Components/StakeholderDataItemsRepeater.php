@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components;
 
-use App\Facades\Authentication;
 use App\Filament\Forms\Components\Repeater\ConfirmRepeaterItemDelete;
 use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -24,6 +22,7 @@ class StakeholderDataItemsRepeater extends Repeater
         return parent::make($name ?? 'stakeholder_data_items')
             ->label(__('stakeholder_data_item.model_plural'))
             ->relationship('stakeholderDataItems', TenantScoped::getAsClosure())
+            ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addOrganisation(...))
             ->schema(self::getStakeholderDataItemSchema())
             ->defaultItems(0)
             ->collapsible()
@@ -78,8 +77,6 @@ class StakeholderDataItemsRepeater extends Repeater
                 ->rows(3)
                 ->columnSpanFull()
                 ->maxLength(512),
-            Hidden::make('organisation_id')
-                ->default(Authentication::organisation()->id->toString()),
         ];
     }
 }

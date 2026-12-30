@@ -31,7 +31,7 @@ PHPMD. Their configuration lives in `src/cms/`.
 | --- | --- | --- |
 | PHP | Extensions `fileinfo`, `pdo`, `sockets` and `zip`. Plus `exiftool` on the system | `src/cms/composer.json`, `src/cms/Dockerfile` |
 | PostgreSQL | Primary datastore | `src/cms/docker-compose.yml` |
-| S3 compatible object storage | Uploaded documents and the generated website. MinIO locally and in CI | `src/cms/config/filesystems.php` |
+| S3 compatible object storage | Uploaded documents and the generated website. RustFS locally and in CI | `src/cms/config/filesystems.php` |
 | ClamAV | Every upload is scanned before it is stored | `src/cms/docker-compose.yml` |
 | SMTP | Login links, approval requests and expiry notifications | `docs/environment_variables.md` |
 | Queue worker | Queues `high`, `default` and `low` | `src/cms/composer.json` (`queue-listen`) |

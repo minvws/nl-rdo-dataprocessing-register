@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components\Repeater;
 
-use App\Facades\Authentication;
 use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +21,7 @@ class AvgGoalsRepeater extends Repeater
         return parent::make($name ?? 'avgGoals')
             ->label(__('avg_goal.model_plural'))
             ->relationship(modifyQueryUsing: TenantScoped::getAsClosure())
+            ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addOrganisation(...))
             ->schema(self::getAvgGoalSchema())
             ->defaultItems(0)
             ->collapsible()
@@ -60,8 +59,6 @@ class AvgGoalsRepeater extends Repeater
                 ->label(__('avg_goal.remarks'))
                 ->columnSpanFull()
                 ->required(),
-            Hidden::make('organisation_id')
-                ->default(Authentication::organisation()->id->toString()),
         ];
     }
 }

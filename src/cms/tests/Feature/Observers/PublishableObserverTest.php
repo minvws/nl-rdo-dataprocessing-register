@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Event;
 
+use function expect;
 use function fake;
 use function it;
 
@@ -99,3 +100,16 @@ it('dispatches the build-event when needed if publishable is restored', function
     'public_from yesterday' => [CarbonImmutable::yesterday(), true],
     'public_from tomorrow' => [CarbonImmutable::tomorrow(), false],
 ]);
+
+it('is not published again when it is restored', function (): void {
+    $avgResponsibleProcessingRecord = AvgResponsibleProcessingRecord::factory()->createQuietly([
+        'public_from' => CarbonImmutable::yesterday(),
+    ]);
+    $avgResponsibleProcessingRecord->deleteQuietly();
+
+    $avgResponsibleProcessingRecord->restore();
+
+    expect($avgResponsibleProcessingRecord->refresh())
+        ->public_from->toBeNull()
+        ->trashed()->toBeFalse();
+});

@@ -114,7 +114,12 @@ trait IsPublishable
         }
     }
 
-    final public function observeDeletedOrRestored(): void
+    final public function observeRestoring(): void
+    {
+        $this->public_from = null;
+    }
+
+    final public function observeDeleted(): void
     {
         if ($this->public_from !== null && $this->public_from->isPast()) {
             $this->dispatchBuildEvent();

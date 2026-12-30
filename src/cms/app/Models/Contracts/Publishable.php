@@ -43,5 +43,7 @@ interface Publishable extends SnapshotSource
 
     public function observeUpdated(): void;
 
-    public function observeDeletedOrRestored(): void;
+    public function observeRestoring(): void;
+
+    public function observeDeleted(): void;
 }

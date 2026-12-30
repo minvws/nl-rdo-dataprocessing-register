@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components;
 
-use App\Facades\Authentication;
 use App\Filament\Forms\Components\Repeater\ConfirmRepeaterItemDelete;
+use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -26,6 +25,7 @@ class WpgGoalsRepeater extends Repeater
         return parent::make($name ?? 'wpgGoals')
             ->label(__('wpg_goal.model_plural'))
             ->relationship(modifyQueryUsing: TenantScoped::getAsClosure())
+            ->mutateRelationshipDataBeforeCreateUsing(FormHelper::addOrganisation(...))
             ->schema(self::getWpgGoalSchema())
             ->defaultItems(0)
             ->collapsible()
@@ -56,8 +56,6 @@ class WpgGoalsRepeater extends Repeater
                 ->label(__('wpg_goal.explanation'))
                 ->columnSpanFull()
                 ->required(),
-            Hidden::make('organisation_id')
-                ->default(Authentication::organisation()->id->toString()),
         ];
     }
 

@@ -7,8 +7,12 @@ namespace Filament\Actions;
 use App\Enums\CoreEntityDataCollectionSource;
 use App\Enums\YesNoUnknown;
 use App\Filament\Actions\Exports\ExportColumn;
+use App\Filament\Exports\AvgResponsibleProcessingRecordExporter;
+use App\Models\Avg\AvgResponsibleProcessingRecord;
+use App\Models\Domain;
 use App\Services\DateFormatService;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Exports\Models\Export;
 use Tests\Helpers\HtmlableLabel;
 
 use function expect;
@@ -62,4 +66,15 @@ it('can format enum that implements hasLabel', function (): void {
 
     expect($output)
         ->toBe($enum->getLabel());
+});
+
+it('escapes values that spreadsheet software reads as a formula', function (): void {
+    $domain = Domain::factory()->create(['name' => '=1+1']);
+    $record = AvgResponsibleProcessingRecord::factory()
+        ->for($domain)
+        ->create(['name' => '@SUM(1)']);
+    $exporter = new AvgResponsibleProcessingRecordExporter(new Export(), ['domain.name' => 'domain', 'name' => 'name'], []);
+
+    expect($exporter($record))
+        ->toBe(["'=1+1", "'@SUM(1)"]);
 });

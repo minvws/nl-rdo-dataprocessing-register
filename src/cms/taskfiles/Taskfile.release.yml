@@ -5,8 +5,8 @@ version: '3.48.0'
   # Release automation
   # Gebruik: task release VERSION=v1.2.3
   # SQL-bestanden voor de hostingpartij worden automatisch gegenereerd uit de
-  # Laravel-migraties (db:wipe, sql-execute, sql-generate) als onderdeel van dit
-  # releaseproces; dit is geen handmatige developer-stap meer. .db_requirements
+  # Laravel-migraties (sql-execute, sql-generate op een tijdelijke database) als
+  # onderdeel van dit releaseproces; dit is geen handmatige developer-stap meer. .db_requirements
   # wordt alleen bijgewerkt als deze release daadwerkelijk een schemawijziging bevat.
   # ─────────────────────────────────────────────
 
@@ -70,11 +70,28 @@ tasks:
         set -e
         ROOT=$(git rev-parse --show-toplevel)
 
-        echo "LET OP: dit wist en herbouwt de lokale Sail-database (db:wipe)."
-        echo "Database wordt gereset en opnieuw opgebouwd vanuit de bestaande SQL-bestanden..."
-        vendor/bin/sail artisan db:wipe
-        vendor/bin/sail artisan sql-execute
-        vendor/bin/sail artisan sql-generate {{.VERSION}}
+        # Draait op een tijdelijke database in de lokale pgsql-container, los van de
+        # databaseverbinding in .env en van gecachte configuratie.
+        DB_NAME="vwr_release_sql"
+        drop_database() {
+          vendor/bin/sail exec -T pgsql sh -c "dropdb --if-exists --force -U \"\$POSTGRES_USER\" $DB_NAME"
+        }
+        artisan() {
+          vendor/bin/sail exec -T -u sail \
+            -e APP_CONFIG_CACHE=/tmp/vwr-release-sql-config.php \
+            -e DATABASE_URL= \
+            -e DB_HOST=pgsql \
+            -e DB_PORT=5432 \
+            -e DB_DATABASE="$DB_NAME" \
+            web php artisan "$@"
+        }
+        trap drop_database EXIT
+
+        echo "Tijdelijke database $DB_NAME wordt opgebouwd vanuit de bestaande SQL-bestanden..."
+        drop_database
+        vendor/bin/sail exec -T pgsql sh -c "createdb -U \"\$POSTGRES_USER\" $DB_NAME"
+        artisan sql-execute
+        artisan sql-generate {{.VERSION}}
 
         # sql-generate zou alleen database/sql/{{.VERSION}}/ en .db_requirements mogen
         # aanmaken/wijzigen; eerder (805bc743) overschreef het ook bestaande SQL-bestanden
@@ -216,8 +233,8 @@ tasks:
         echo "VITE_PORT=15173" >> "$APP_DIR/.env"
         echo "FORWARD_MAILPIT_PORT=11025" >> "$APP_DIR/.env"
         echo "FORWARD_MAILPIT_DASHBOARD_PORT=18025" >> "$APP_DIR/.env"
-        echo "MINIO_PORT=19000" >> "$APP_DIR/.env"
-        echo "MINIO_CONSOLE_PORT=19001" >> "$APP_DIR/.env"
+        echo "FORWARD_RUSTFS_PORT=19000" >> "$APP_DIR/.env"
+        echo "FORWARD_RUSTFS_CONSOLE_PORT=19001" >> "$APP_DIR/.env"
         echo "WWWUSER=$(id -u)" >> "$APP_DIR/.env"
         echo "WWWGROUP=$(id -g)" >> "$APP_DIR/.env"
 
@@ -344,8 +361,8 @@ tasks:
         echo "VITE_PORT=15174" >> "$APP_DIR/.env"
         echo "FORWARD_MAILPIT_PORT=11026" >> "$APP_DIR/.env"
         echo "FORWARD_MAILPIT_DASHBOARD_PORT=18026" >> "$APP_DIR/.env"
-        echo "MINIO_PORT=19002" >> "$APP_DIR/.env"
-        echo "MINIO_CONSOLE_PORT=19003" >> "$APP_DIR/.env"
+        echo "FORWARD_RUSTFS_PORT=19002" >> "$APP_DIR/.env"
+        echo "FORWARD_RUSTFS_CONSOLE_PORT=19003" >> "$APP_DIR/.env"
         echo "WWWUSER=$(id -u)" >> "$APP_DIR/.env"
         echo "WWWGROUP=$(id -g)" >> "$APP_DIR/.env"
 

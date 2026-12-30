@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components;
 
-use App\Facades\Authentication;
+use App\Filament\Forms\FormHelper;
 use App\Filament\TenantScoped;
 use App\Rules\CurrentOrganisation;
 use Closure;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
@@ -50,18 +49,14 @@ class SelectMultipleWithLookup extends Select
         return parent::make($name)
             ->relationship($relationshipName, $titleAttribute, TenantScoped::getAsClosure())
             ->createOptionForm(static function (Select $component) use ($formSchema): array {
-                return [
-                    ...($formSchema instanceof Closure ? $formSchema($component) : $formSchema),
-                    Hidden::make('organisation_id')
-                        ->default(Authentication::organisation()->id->toString()),
-                ];
+                return $formSchema instanceof Closure ? $formSchema($component) : $formSchema;
             })
             ->createOptionUsing(static function (Select $component, array $data, Schema $schema): string {
                 Assert::isMap($data);
                 $relationship = self::getEloquentRelationship($component);
 
                 $record = $relationship->getRelated();
-                $record->fill($data);
+                $record->fill(FormHelper::addOrganisation($data));
                 $record->save();
 
                 $schema->model($record)->saveRelationships();

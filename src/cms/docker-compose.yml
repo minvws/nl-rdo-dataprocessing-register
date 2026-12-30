@@ -27,7 +27,7 @@ services:
         depends_on:
             - pgsql
             - clamav
-            - minio-setup
+            - storage-setup
 
     pgsql:
         image: 'postgres:15'
@@ -69,29 +69,29 @@ services:
             - sail
         platform: 'linux/amd64'
 
-    minio:
-        image: 'ghcr.io/minvws/nl-rdo-dataprocessing-register-private/minio:release.2025-09-07t16-13-09z'
+    rustfs:
+        image: 'ghcr.io/rustfs/rustfs:1.1.0'
         ports:
-            - '${MINIO_PORT:-9000}:9000'
-            - '${MINIO_CONSOLE_PORT:-9001}:9001'
+            - '${FORWARD_RUSTFS_PORT:-9000}:9000'
+            - '${FORWARD_RUSTFS_CONSOLE_PORT:-9001}:9001'
         environment:
-            MINIO_ROOT_USER: '${MINIO_ROOT_USER:-minioadmin}'
-            MINIO_ROOT_PASSWORD: '${MINIO_ROOT_PASSWORD:-minioadmin}'
+            RUSTFS_ACCESS_KEY: '${AWS_ACCESS_KEY_ID}'
+            RUSTFS_SECRET_KEY: '${AWS_SECRET_ACCESS_KEY}'
+            RUSTFS_REGION: '${AWS_DEFAULT_REGION}'
         volumes:
-            - 'sail-minio:/minio_root'
+            - 'sail-rustfs:/data'
         networks:
             - sail
-        command: minio server /minio_root --console-address ":9001"
         healthcheck:
-            test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
-            interval: 30s
-            timeout: 20s
-            retries: 3
+            test: [ "CMD", "curl", "-f", "http://localhost:9000/health" ]
+            interval: 5s
+            timeout: 5s
+            retries: 12
 
-    minio-setup:
+    storage-setup:
         image: sail-8.4-hugo/app
         depends_on:
-            minio:
+            rustfs:
                 condition: service_healthy
         volumes:
             - '.:/var/www/html'
@@ -100,7 +100,7 @@ services:
         entrypoint: ["/bin/sh", "-c"]
         command:
             - |
-                php artisan minio:setup
+                php artisan storage:setup
                 exit 0
 
 networks:
@@ -110,5 +110,5 @@ networks:
 volumes:
     sail-pgsql:
         driver: local
-    sail-minio:
+    sail-rustfs:
         driver: local

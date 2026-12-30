@@ -124,7 +124,7 @@ it('names the record in the restore modal heading', function (): void {
     $this->asFilamentOrganisationUser($organisation)
         ->createLivewireTestable(Trash::class)
         ->set('activeTab', 'system')
-        ->mountAction(TestAction::make('restore')->table($system))
+        ->mountAction(TestAction::make('restore')->table($system->getKey()->toString()))
         ->assertMountedActionModalSee('Salarissysteem herstellen');
 });
 

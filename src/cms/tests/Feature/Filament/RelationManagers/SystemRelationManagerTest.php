@@ -45,7 +45,10 @@ it('links the edit action to the edit page of the system', function (): void {
             'ownerRecord' => $avgResponsibleProcessingRecord,
             'pageClass' => EditAvgResponsibleProcessingRecord::class,
         ])
-        ->assertActionHasUrl(TestAction::make('edit')->table($system), SystemResource::getUrl('edit', ['record' => $system]));
+        ->assertActionHasUrl(
+            TestAction::make('edit')->table($system->getKey()->toString()),
+            SystemResource::getUrl('edit', ['record' => $system]),
+        );
 });
 
 it('shows all records without pagination on the edit page', function (string $pageClass, bool $paginated): void {

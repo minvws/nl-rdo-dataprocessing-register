@@ -49,13 +49,13 @@ class WpgProcessingRecordExporter extends Exporter
             ExportColumn::make('responsible_ministries')
                 ->label(__('processing_record.responsible_ministries'))
                 ->formatStateUsing(static fn (?Collection $state): ?string => Ministry::joinLabels($state)),
-            ExportColumn::make('responsibles.name')
+            self::relatedSnapshotSourceColumn('responsibles.name')
                 ->label(__('responsible.model_plural')),
 
             // verwerker
             ExportColumn::make('has_processors')
                 ->label(__('wpg_processing_record.has_processors')),
-            ExportColumn::make('processors.name')
+            self::relatedSnapshotSourceColumn('processors.name')
                 ->label(__('processor.model_plural')),
 
             // ontvanger
@@ -139,7 +139,7 @@ class WpgProcessingRecordExporter extends Exporter
             // systemen / applicaties
             ExportColumn::make('has_systems')
                 ->label(__('wpg_processing_record.has_systems')),
-            ExportColumn::make('systems.name')
+            self::relatedSnapshotSourceColumn('systems.name')
                 ->label(__('system.model_plural')),
 
             // beveiliging
@@ -165,7 +165,7 @@ class WpgProcessingRecordExporter extends Exporter
             // contactpersoon
             ExportColumn::make('users.name')
                 ->label(__('contact_person.form_title_users')),
-            ExportColumn::make('contactPersons.name')
+            self::relatedSnapshotSourceColumn('contactPersons.name')
                 ->label(__('contact_person.form_title_contact_persons')),
 
             // opmerkingen

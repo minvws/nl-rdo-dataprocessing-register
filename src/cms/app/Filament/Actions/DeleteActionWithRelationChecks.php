@@ -7,6 +7,7 @@ namespace App\Filament\Actions;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 use function __;
@@ -19,7 +20,9 @@ class DeleteActionWithRelationChecks extends DeleteAction
 
         $this->action(function (array $data, Model $record): void {
             try {
-                $record->delete();
+                DB::transaction(static function () use ($record): void {
+                    $record->delete();
+                });
             } catch (Throwable) {
                 Notification::make()
                     ->danger()

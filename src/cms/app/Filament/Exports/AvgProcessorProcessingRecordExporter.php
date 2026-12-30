@@ -49,17 +49,17 @@ class AvgProcessorProcessingRecordExporter extends Exporter
             ExportColumn::make('responsible_ministries')
                 ->label(__('processing_record.responsible_ministries'))
                 ->formatStateUsing(static fn (?Collection $state): ?string => Ministry::joinLabels($state)),
-            ExportColumn::make('responsibles.name')
+            self::relatedSnapshotSourceColumn('responsibles.name')
                 ->label(__('responsible.model_plural')),
 
             // subverwerkers
             ExportColumn::make('has_processors')
                 ->label(__('avg_processor_processing_record.has_processors')),
-            ExportColumn::make('processors.name')
+            self::relatedSnapshotSourceColumn('processors.name')
                 ->label(__('processor.model_plural')),
 
             // ontvanger
-            ExportColumn::make('receivers.description')
+            self::relatedSnapshotSourceColumn('receivers.description')
                 ->label(__('receiver.model_plural')),
 
             // doel & grondslag
@@ -93,7 +93,7 @@ class AvgProcessorProcessingRecordExporter extends Exporter
             // systemen / applicaties
             ExportColumn::make('has_systems')
                 ->label(__('avg_processor_processing_record.has_systems')),
-            ExportColumn::make('systems.description')
+            self::relatedSnapshotSourceColumn('systems.description')
                 ->label(__('system.model_plural')),
 
             // beveiliging
@@ -129,7 +129,7 @@ class AvgProcessorProcessingRecordExporter extends Exporter
             // contactpersoon
             ExportColumn::make('users.name')
                 ->label(__('contact_person.form_title_users')),
-            ExportColumn::make('contactPersons.name')
+            self::relatedSnapshotSourceColumn('contactPersons.name')
                 ->label(__('contact_person.form_title_contact_persons')),
 
             // opmerkingen

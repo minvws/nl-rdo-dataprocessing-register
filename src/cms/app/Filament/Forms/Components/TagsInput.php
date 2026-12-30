@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Forms\Components;
 
 use App\Enums\Authorization\Permission;
-use App\Facades\Authentication;
 use App\Facades\Authorization;
+use App\Filament\Forms\FormHelper;
 use App\Filament\Resources\TagResource\TagResourceForm;
 use App\Filament\TenantScoped;
 use App\Models\Tag;
@@ -16,7 +16,6 @@ use Filament\Schemas\Components\Component;
 use Webmozart\Assert\Assert;
 
 use function __;
-use function array_merge;
 
 class TagsInput extends Select
 {
@@ -32,10 +31,9 @@ class TagsInput extends Select
             ->preload()
             ->createOptionForm(self::createTagOptionsForm())
             ->createOptionUsing(static function (array $data): string {
-                $tagData = array_merge($data, ['organisation_id' => Authentication::organisation()->id->toString()]);
-                Assert::isMap($tagData);
+                Assert::isMap($data);
 
-                return Tag::create($tagData)->id->toString();
+                return Tag::create(FormHelper::addOrganisation($data))->id->toString();
             });
     }
 

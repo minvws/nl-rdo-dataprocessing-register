@@ -8,6 +8,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 use function __;
@@ -21,10 +22,10 @@ class DeleteBulkActionWithRelationChecks extends DeleteBulkAction
         $this->action(function (): void {
             $this->process(static function (Collection $records) {
                 return $records->each(static function (Model $record) {
-                    // @codeCoverageIgnoreStart
-                    // asserting query-exception in a (test)transaction will not work
                     try {
-                        return $record->delete();
+                        return DB::transaction(static function () use ($record): ?bool {
+                            return $record->delete();
+                        });
                     } catch (Throwable) {
                         Notification::make()
                             ->danger()
@@ -32,7 +33,6 @@ class DeleteBulkActionWithRelationChecks extends DeleteBulkAction
                             ->body(__('error.delete_abort_constraints_not_empty'))
                             ->send();
                     }
-                    // @codeCoverageIgnoreEnd
                 });
             });
 

@@ -8,6 +8,7 @@ use App\Enums\YesNoUnknown;
 use App\Services\DateFormatService;
 use BackedEnum;
 use Carbon\CarbonInterface;
+use Closure;
 use Filament\Actions\Exports\ExportColumn as FilamentExportColumn;
 use Filament\Support\Contracts\HasLabel;
 use Illuminate\Contracts\Support\Htmlable;
@@ -16,6 +17,8 @@ use function is_bool;
 
 class ExportColumn extends FilamentExportColumn
 {
+    protected bool|Closure|null $shouldPreventFormulaInjection = true;
+
     public function formatState(mixed $state): mixed
     {
         if (is_bool($state)) {

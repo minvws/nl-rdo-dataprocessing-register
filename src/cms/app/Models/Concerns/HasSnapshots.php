@@ -98,7 +98,9 @@ trait HasSnapshots
     }
 
     /**
-     * @param Builder<Model> $query
+     * @template TModel of Model
+     *
+     * @param Builder<TModel> $query
      */
     final public function whereLatestSnapshotState(Builder $query, ?string $state): void
     {

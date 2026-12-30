@@ -210,3 +210,31 @@ it('renders related processors by name, without the email address stored in olde
         ->toContain('Acme BV')
         ->not->toContain('info@acme.example');
 });
+
+it('removes active html from snapshots and keeps the markup of the templates', function (): void {
+    $snapshot = Snapshot::factory()
+        ->for(AvgResponsibleProcessingRecord::factory(), 'snapshotSource')
+        ->create();
+
+    /** @var SnapshotDataMarkdownRenderer $snapshotDataMarkdownRenderer */
+    $snapshotDataMarkdownRenderer = $this->app->get(SnapshotDataMarkdownRenderer::class);
+
+    $html = $snapshotDataMarkdownRenderer->fromSnapshotMarkdown(
+        $snapshot,
+        Markdown::fromString(<<<'MARKDOWN'
+            - <img src=x onerror=alert&lpar;1&rpar; alt=x\>
+            - <a href="javascript:alert&lpar;1&rpar;">link</a>
+            - <iframe src="https://example.com"></iframe>
+
+            <script>alert(1)</script>
+
+            Er is <u>geen</u> sprake van **doorgifte**.
+            MARKDOWN),
+        SnapshotDataSection::PUBLIC,
+    );
+
+    expect($html)
+        ->not->toContain('onerror', 'javascript:', '<iframe', '<script')
+        ->toContain('<u>geen</u>')
+        ->toContain('<strong>doorgifte</strong>');
+});

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Console\Commands\MinIO;
+namespace App\Console\Commands;
 
 use App\Config\Config;
 use Aws\S3\S3Client;
@@ -15,13 +15,13 @@ use Throwable;
 use function sprintf;
 
 /**
- * Command to create MinIO buckets for file storage and exports.
+ * Command to create the buckets for file storage and exports.
  *
- * This command connects to a MinIO instance using configured S3-compatible credentials
- * and creates the required storage bucket if it doesn't already exist.
+ * This command connects to the configured S3-compatible storage
+ * and creates each required bucket if it doesn't already exist.
  */
-#[AsCommand(name: 'minio:setup', description: 'Create MinIO buckets for file storage')]
-class CreateMinIOBucketsCommand extends Command
+#[AsCommand(name: 'storage:setup', description: 'Create the buckets for file storage')]
+class StorageSetup extends Command
 {
     private const array DISKS = ['media-library', 'filament'];
 

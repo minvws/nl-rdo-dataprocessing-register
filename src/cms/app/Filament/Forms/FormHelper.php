@@ -8,6 +8,7 @@ use App\Facades\Authentication;
 use Closure;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Collection;
+use Webmozart\Assert\Assert;
 
 use function in_array;
 use function is_array;
@@ -18,11 +19,25 @@ class FormHelper
     public static function addAuthFields(): Closure
     {
         return static function (array $data) {
-            $data['organisation_id'] = Authentication::organisation()->id->toString();
+            Assert::isMap($data);
+
+            $data = self::addOrganisation($data);
             $data['user_id'] = Authentication::user()->id;
 
             return $data;
         };
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    public static function addOrganisation(array $data): array
+    {
+        $data['organisation_id'] = Authentication::organisation()->id->toString();
+
+        return $data;
     }
 
     public static function fieldValuesContainValue(
